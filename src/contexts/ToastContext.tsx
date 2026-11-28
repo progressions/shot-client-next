@@ -14,7 +14,13 @@
  * @module contexts/ToastContext
  */
 
-import { createContext, useContext, useState } from "react"
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from "react"
 
 import type { Toast } from "@/types"
 import { defaultToast } from "@/types"
@@ -24,12 +30,9 @@ interface ToastProviderProps {
 }
 
 /**
- * Context type for toast notification functionality.
- * Provides methods to display success, error, info, and warning messages.
+ * Context type for toast action functions (stable across renders).
  */
-interface ToastContextType {
-  /** Current toast state including open status, message, and severity */
-  toast: Toast
+interface ToastActionsContextType {
   /** Closes the currently displayed toast */
   closeToast: () => void
   /** Displays a success toast with a green indicator */
@@ -42,8 +45,15 @@ interface ToastContextType {
   toastWarning: (message: string) => void
 }
 
-const defaultContext: ToastContextType = {
-  toast: defaultToast,
+/**
+ * Full toast context type including current toast state (for toast renderer).
+ */
+interface ToastContextType extends ToastActionsContextType {
+  /** Current toast state including open status, message, and severity */
+  toast: Toast
+}
+
+const defaultActions: ToastActionsContextType = {
   closeToast: () => {},
   toastSuccess: (_message: string) => {},
   toastError: (_message?: string) => {},
@@ -51,66 +61,66 @@ const defaultContext: ToastContextType = {
   toastWarning: (_message: string) => {},
 }
 
-const ToastContext = createContext<ToastContextType>(defaultContext)
+const ToastStateContext = createContext<Toast>(defaultToast)
+const ToastActionsContext =
+  createContext<ToastActionsContextType>(defaultActions)
 
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toast, setToast] = useState<Toast>(defaultToast)
 
-  const toastSuccess = (message: string) => {
-    setToast({ open: true, message: message, severity: "success" })
-  }
+  const toastSuccess = useCallback((message: string) => {
+    setToast({ open: true, message, severity: "success" })
+  }, [])
 
-  const toastError = (message = "There was an error.") => {
-    setToast({ open: true, message: message, severity: "error" })
-  }
+  const toastError = useCallback((message = "There was an error.") => {
+    setToast({ open: true, message, severity: "error" })
+  }, [])
 
-  const toastInfo = (message: string) => {
-    setToast({ open: true, message: message, severity: "info" })
-  }
+  const toastInfo = useCallback((message: string) => {
+    setToast({ open: true, message, severity: "info" })
+  }, [])
 
-  const toastWarning = (message: string) => {
-    setToast({ open: true, message: message, severity: "warning" })
-  }
+  const toastWarning = useCallback((message: string) => {
+    setToast({ open: true, message, severity: "warning" })
+  }, [])
 
-  const closeToast = (): void => {
-    setToast((prevToast: Toast) => {
-      return { ...prevToast, open: false }
-    })
-  }
+  const closeToast = useCallback((): void => {
+    setToast((prevToast: Toast) => ({ ...prevToast, open: false }))
+  }, [])
+
+  const actions = useMemo<ToastActionsContextType>(
+    () => ({
+      closeToast,
+      toastSuccess,
+      toastError,
+      toastInfo,
+      toastWarning,
+    }),
+    [closeToast, toastSuccess, toastError, toastInfo, toastWarning]
+  )
 
   return (
-    <ToastContext.Provider
-      value={{
-        toast,
-        closeToast,
-        toastSuccess,
-        toastError,
-        toastInfo,
-        toastWarning,
-      }}
-    >
-      {children}
-    </ToastContext.Provider>
+    <ToastActionsContext.Provider value={actions}>
+      <ToastStateContext.Provider value={toast}>
+        {children}
+      </ToastStateContext.Provider>
+    </ToastActionsContext.Provider>
   )
 }
 
 /**
- * Hook to access toast notification functions.
- * Must be used within a ToastProvider.
- *
- * @returns Toast context with methods: toastSuccess, toastError, toastInfo, toastWarning, closeToast
- *
- * @example
- * ```tsx
- * const { toastSuccess, toastError } = useToast()
- *
- * // After successful API call
- * toastSuccess("Character saved successfully")
- *
- * // After failed API call
- * toastError("Failed to save character")
- * ```
+ * Hook to access toast state + actions (only for the toast display component).
  */
-export function useToast(): ToastContextType {
-  return useContext(ToastContext)
+export function useToastState(): ToastContextType {
+  const toast = useContext(ToastStateContext)
+  const actions = useContext(ToastActionsContext)
+  return { toast, ...actions }
+}
+
+/**
+ * Hook to access stable toast notification functions without subscribing to toast state changes.
+ * Components calling useToast() will NOT re-render when toasts open or close.
+ */
+export function useToast(): ToastActionsContextType {
+  return useContext(ToastActionsContext)
 }

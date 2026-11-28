@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useMemo, useEffect, useRef } from "react"
+import dynamic from "next/dynamic"
 import { List, Box } from "@mui/material"
 import {
   MenuBar,
@@ -16,8 +17,13 @@ import {
   CheeseItPanel,
   SpeedCheckPanel,
 } from "@/components/encounters"
-import { LocationsPanel } from "@/components/encounters/locations"
 import PopOutWindow from "@/components/ui/PopOutWindow"
+
+// Lazy-load LocationsPanel (1,500+ lines + @dnd-kit/core) only when opened
+const LocationsPanel = dynamic(
+  () => import("@/components/encounters/locations/LocationsPanel"),
+  { ssr: false }
+)
 import { useEncounter } from "@/contexts"
 import { useToast } from "@/contexts"
 import { useLocalStorage } from "@/contexts/LocalStorageContext"

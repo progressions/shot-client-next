@@ -17,42 +17,78 @@
  * @module contexts/AppContext
  */
 
-import { createContext, useContext, useState } from "react"
+import { createContext, useContext, useMemo, useState } from "react"
 import { Client } from "@/lib"
-import { defaultUser, defaultCampaign, type Campaign } from "@/types"
+import {
+  defaultUser,
+  defaultCampaign,
+  type Campaign,
+  type CampaignCableData,
+} from "@/types"
 import { initialUserState } from "@/reducers"
 import type { AppContextType, AppProviderProps } from "./types"
 import { useCampaignState } from "./hooks/useCampaignState"
 import { useWebSocketSubscriptions } from "./hooks/useWebSocketSubscriptions"
 import { useAuthState } from "./hooks/useAuthState"
 
-const AppContext = createContext<AppContextType>({
+type AuthClientContextType = Pick<
+  AppContextType,
+  | "client"
+  | "jwt"
+  | "user"
+  | "loading"
+  | "error"
+  | "currentUserState"
+  | "dispatchCurrentUser"
+  | "refreshUser"
+>
+
+type CampaignContextType = Pick<
+  AppContextType,
+  | "campaign"
+  | "setCurrentCampaign"
+  | "updateCampaign"
+  | "hasCampaign"
+  | "subscription"
+  | "subscribeToEntity"
+  | "subscribeToNotifications"
+>
+
+const defaultAuthClientContext: AuthClientContextType = {
   client: Client(),
   jwt: "",
   user: defaultUser,
-  campaign: null,
-  subscription: null,
-  campaignData: null,
-  currentUserState: initialUserState,
-  dispatchCurrentUser: () => {},
-  setCurrentCampaign: async (camp: Campaign | null) => camp || defaultCampaign,
-  updateCampaign: () => {},
-  subscribeToEntity: () => () => {},
-  subscribeToNotifications: () => () => {},
-  refreshUser: async () => {},
   loading: true,
   error: null,
+  currentUserState: initialUserState,
+  dispatchCurrentUser: () => {},
+  refreshUser: async () => {},
+}
+
+const defaultCampaignContext: CampaignContextType = {
+  campaign: null,
+  setCurrentCampaign: async (camp: Campaign | null) => camp || defaultCampaign,
+  updateCampaign: () => {},
   hasCampaign: false,
-})
+  subscription: null,
+  subscribeToEntity: () => () => {},
+  subscribeToNotifications: () => () => {},
+}
+
+const AuthClientContext = createContext<AuthClientContextType>(
+  defaultAuthClientContext
+)
+const CampaignStateContext = createContext<CampaignContextType>(
+  defaultCampaignContext
+)
+const CampaignDataContext = createContext<CampaignCableData | null>(null)
 
 /**
  * Application context provider.
  *
- * Composes authentication, campaign, and WebSocket state management
- * into a single context provider.
- *
- * @param children - Child components
- * @param initialUser - Optional initial user for SSR
+ * Splits auth/client, campaign state/subscriptions, and rapidly changing WebSocket
+ * campaignData into separate memoized contexts so `useClient()` consumers never
+ * re-render on WebSocket broadcasts.
  */
 export function AppProvider({ children, initialUser }: AppProviderProps) {
   // Campaign state - managed at top level for cross-hook access
@@ -66,7 +102,6 @@ export function AppProvider({ children, initialUser }: AppProviderProps) {
   })
 
   // Campaign management (setCurrentCampaign, updateCampaign)
-  // Uses the shared campaign state from above
   const campaignState = useCampaignState({
     userId: auth.user.id,
     client: auth.client,
@@ -75,8 +110,6 @@ export function AppProvider({ children, initialUser }: AppProviderProps) {
   })
 
   // WebSocket subscriptions
-  // Pass loading state to prevent subscribing with stale cached campaign data
-  // before the API confirms the actual current campaign
   const ws = useWebSocketSubscriptions({
     userId: auth.user.id,
     campaignId: campaign?.id,
@@ -86,110 +119,118 @@ export function AppProvider({ children, initialUser }: AppProviderProps) {
   })
 
   const hasCampaign = Boolean(campaign?.id && campaign.id.trim() !== "")
-
-  // Combine errors from auth and campaign operations
   const combinedError = auth.error || error
 
+  const authClientValue = useMemo<AuthClientContextType>(
+    () => ({
+      client: auth.client,
+      jwt: auth.jwt || "",
+      user: auth.user,
+      loading: auth.loading,
+      error: combinedError,
+      currentUserState: auth.state,
+      dispatchCurrentUser: auth.dispatch,
+      refreshUser: auth.refreshUser,
+    }),
+    [
+      auth.client,
+      auth.jwt,
+      auth.user,
+      auth.loading,
+      combinedError,
+      auth.state,
+      auth.dispatch,
+      auth.refreshUser,
+    ]
+  )
+
+  const campaignValue = useMemo<CampaignContextType>(
+    () => ({
+      campaign,
+      setCurrentCampaign: campaignState.setCurrentCampaign,
+      updateCampaign: campaignState.updateCampaign,
+      hasCampaign,
+      subscription: ws.subscription,
+      subscribeToEntity: ws.subscribeToEntity,
+      subscribeToNotifications: ws.subscribeToNotifications,
+    }),
+    [
+      campaign,
+      campaignState.setCurrentCampaign,
+      campaignState.updateCampaign,
+      hasCampaign,
+      ws.subscription,
+      ws.subscribeToEntity,
+      ws.subscribeToNotifications,
+    ]
+  )
+
   return (
-    <AppContext.Provider
-      value={{
-        // Auth domain
-        client: auth.client,
-        jwt: auth.jwt || "",
-        user: auth.user,
-        loading: auth.loading,
-        error: combinedError,
-        currentUserState: auth.state,
-        dispatchCurrentUser: auth.dispatch,
-        refreshUser: auth.refreshUser,
-
-        // Campaign domain
-        campaign,
-        setCurrentCampaign: campaignState.setCurrentCampaign,
-        updateCampaign: campaignState.updateCampaign,
-        hasCampaign,
-
-        // WebSocket domain
-        subscription: ws.subscription,
-        campaignData: ws.campaignData,
-        subscribeToEntity: ws.subscribeToEntity,
-        subscribeToNotifications: ws.subscribeToNotifications,
-      }}
-    >
-      {children}
-    </AppContext.Provider>
+    <AuthClientContext.Provider value={authClientValue}>
+      <CampaignStateContext.Provider value={campaignValue}>
+        <CampaignDataContext.Provider value={ws.campaignData}>
+          {children}
+        </CampaignDataContext.Provider>
+      </CampaignStateContext.Provider>
+    </AuthClientContext.Provider>
   )
 }
 
 /**
  * Hook to access the full application context.
- * Provides user, campaign, client, and all app-level state.
- *
- * @returns Full AppContextType with all properties
- *
- * @example
- * ```tsx
- * const { user, campaign, refreshUser, hasCampaign } = useApp()
- * ```
  */
 export function useApp(): AppContextType {
-  return useContext(AppContext)
+  const auth = useContext(AuthClientContext)
+  const camp = useContext(CampaignStateContext)
+  const campaignData = useContext(CampaignDataContext)
+  return useMemo(
+    () => ({
+      ...auth,
+      ...camp,
+      campaignData,
+    }),
+    [auth, camp, campaignData]
+  )
 }
 
 /**
  * Hook to access the API client and authentication state.
- * Use when you need to make API calls or check user authentication.
- *
- * @returns Object with client, jwt, user, and user state management
- *
- * @example
- * ```tsx
- * const { client, user } = useClient()
- * const characters = await client.getCharacters()
- * ```
+ * Subscribes ONLY to AuthClientContext, so consumers do NOT re-render on
+ * campaign or WebSocket campaignData updates.
  */
 export function useClient() {
   const { client, jwt, user, currentUserState, dispatchCurrentUser } =
-    useContext(AppContext)
-  return { client, jwt, user, currentUserState, dispatchCurrentUser }
+    useContext(AuthClientContext)
+  return useMemo(
+    () => ({ client, jwt, user, currentUserState, dispatchCurrentUser }),
+    [client, jwt, user, currentUserState, dispatchCurrentUser]
+  )
 }
 
 /**
- * Hook to access campaign state and real-time subscriptions.
- * Use for campaign-scoped operations and WebSocket updates.
- *
- * @returns Object with campaign, subscription, campaignData, and management functions
- *
- * @example
- * ```tsx
- * const { campaign, setCurrentCampaign, campaignData } = useCampaign()
- *
- * // Switch campaigns
- * await setCurrentCampaign(newCampaign)
- *
- * // Access real-time updates
- * if (campaignData?.character) {
- *   // Handle character update from WebSocket
- * }
- * ```
+ * Hook to access campaign state and entity/notification subscription helpers
+ * WITHOUT re-rendering on every incoming WebSocket campaignData tick.
+ */
+export function useCampaignStateContext() {
+  return useContext(CampaignStateContext)
+}
+
+/**
+ * Hook to access campaign state and real-time subscriptions (including campaignData).
  */
 export function useCampaign() {
-  const {
-    campaign,
-    subscription,
-    campaignData,
-    setCurrentCampaign,
-    updateCampaign,
-    subscribeToEntity,
-    subscribeToNotifications,
-  } = useContext(AppContext)
-  return {
-    campaign,
-    subscription,
-    campaignData,
-    setCurrentCampaign,
-    updateCampaign,
-    subscribeToEntity,
-    subscribeToNotifications,
-  }
+  const camp = useContext(CampaignStateContext)
+  const campaignData = useContext(CampaignDataContext)
+  return useMemo(
+    () => ({
+      campaign: camp.campaign,
+      subscription: camp.subscription,
+      campaignData,
+      setCurrentCampaign: camp.setCurrentCampaign,
+      updateCampaign: camp.updateCampaign,
+      subscribeToEntity: camp.subscribeToEntity,
+      subscribeToNotifications: camp.subscribeToNotifications,
+    }),
+    [camp, campaignData]
+  )
 }

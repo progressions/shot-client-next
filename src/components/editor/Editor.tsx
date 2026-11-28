@@ -4,7 +4,7 @@ import StarterKit from "@tiptap/starter-kit"
 import CustomMention from "@/components/editor/CustomMention"
 import styles from "@/components/editor/Editor.module.scss"
 import { RichTextEditor } from "mui-tiptap"
-import { useCallback, useRef, useEffect } from "react"
+import { useCallback, useMemo, useRef, useEffect } from "react"
 import suggestion from "./suggestion.js"
 import type { EditorChangeEvent } from "@/types"
 import { useClient } from "@/contexts"
@@ -49,15 +49,18 @@ export default function Editor({ name, value, onChange }: EditorProps) {
     }
   }, [value])
 
-  const extensions = [
-    StarterKit.configure({
-      mention: false,
-    }),
-    CustomMention.configure({
-      HTMLAttributes: { class: styles.mention },
-      suggestion: suggestion(user, client),
-    }),
-  ]
+  const extensions = useMemo(
+    () => [
+      StarterKit.configure({
+        mention: false,
+      }),
+      CustomMention.configure({
+        HTMLAttributes: { class: styles.mention },
+        suggestion: suggestion(user, client),
+      }),
+    ],
+    [user, client]
+  )
   return (
     <Box
       sx={{

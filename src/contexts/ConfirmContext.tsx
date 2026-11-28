@@ -15,14 +15,19 @@
  * @module contexts/ConfirmContext
  */
 
-import { createContext, useContext, useState, useCallback, useRef } from "react"
+import {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useMemo,
+  useRef,
+} from "react"
 
 import type { ConfirmOptions, ConfirmState } from "@/types"
 import { defaultConfirmState, defaultConfirmOptions } from "@/types"
 
-interface ConfirmContextType {
-  /** Current confirm dialog state */
-  confirmState: ConfirmState
+interface ConfirmActionsContextType {
   /** Opens confirm dialog and returns Promise<boolean> */
   confirm: (options: ConfirmOptions | string) => Promise<boolean>
   /** Handles user confirmation */
@@ -31,14 +36,20 @@ interface ConfirmContextType {
   handleCancel: () => void
 }
 
-const defaultContext: ConfirmContextType = {
-  confirmState: defaultConfirmState,
+interface ConfirmContextType extends ConfirmActionsContextType {
+  /** Current confirm dialog state */
+  confirmState: ConfirmState
+}
+
+const defaultActions: ConfirmActionsContextType = {
   confirm: async () => false,
   handleConfirm: () => {},
   handleCancel: () => {},
 }
 
-const ConfirmContext = createContext<ConfirmContextType>(defaultContext)
+const ConfirmStateContext = createContext<ConfirmState>(defaultConfirmState)
+const ConfirmActionsContext =
+  createContext<ConfirmActionsContextType>(defaultActions)
 
 export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   const [confirmState, setConfirmState] =
@@ -77,48 +88,36 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
     setConfirmState(defaultConfirmState)
   }, [])
 
+  const actions = useMemo<ConfirmActionsContextType>(
+    () => ({
+      confirm,
+      handleConfirm,
+      handleCancel,
+    }),
+    [confirm, handleConfirm, handleCancel]
+  )
+
   return (
-    <ConfirmContext.Provider
-      value={{
-        confirmState,
-        confirm,
-        handleConfirm,
-        handleCancel,
-      }}
-    >
-      {children}
-    </ConfirmContext.Provider>
+    <ConfirmActionsContext.Provider value={actions}>
+      <ConfirmStateContext.Provider value={confirmState}>
+        {children}
+      </ConfirmStateContext.Provider>
+    </ConfirmActionsContext.Provider>
   )
 }
 
 /**
- * Hook to access confirmation dialog functionality.
- * Must be used within a ConfirmProvider.
- *
- * @returns ConfirmContext with confirm() function
- *
- * @example
- * ```tsx
- * const { confirm } = useConfirm()
- *
- * const handleDelete = async () => {
- *   const confirmed = await confirm({
- *     title: "Delete Character",
- *     message: `Are you sure you want to delete ${character.name}?`,
- *     confirmText: "Delete",
- *     confirmColor: "error",
- *     destructive: true,
- *   })
- *
- *   if (confirmed) {
- *     await client.deleteCharacter(character.id)
- *   }
- * }
- *
- * // Or simple string usage:
- * const confirmed = await confirm("Are you sure?")
- * ```
+ * Hook to access confirmation dialog state + handlers (only for GlobalConfirmDialog).
  */
-export function useConfirm(): ConfirmContextType {
-  return useContext(ConfirmContext)
+export function useConfirmState(): ConfirmContextType {
+  const confirmState = useContext(ConfirmStateContext)
+  const actions = useContext(ConfirmActionsContext)
+  return { confirmState, ...actions }
+}
+
+/**
+ * Hook to access confirmation dialog actions without subscribing to dialog open/close state.
+ */
+export function useConfirm(): ConfirmActionsContextType {
+  return useContext(ConfirmActionsContext)
 }

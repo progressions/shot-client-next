@@ -7,7 +7,13 @@
  * @module contexts/AppContext
  */
 
-export { AppProvider, useApp, useClient, useCampaign } from "./AppContext"
+export {
+  AppProvider,
+  useApp,
+  useClient,
+  useCampaign,
+  useCampaignStateContext,
+} from "./AppContext"
 export type {
   AppContextType,
   AppProviderProps,

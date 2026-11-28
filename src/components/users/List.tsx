@@ -1,5 +1,4 @@
 "use client"
-import { useRouter } from "next/navigation"
 import { useEffect, useCallback, useState } from "react"
 import { Box } from "@mui/material"
 import type { User, Faction, PaginationMeta } from "@/types"
@@ -35,7 +34,6 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const { client } = useClient()
   const { campaignData, subscribeToEntity } = useCampaign()
   const { saveLocally } = useLocalStorage()
-  const router = useRouter()
   const [viewMode, setViewMode] = useState<"table" | "mobile">(
     initialIsMobile ? "mobile" : "table"
   )
@@ -98,11 +96,11 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
 
   useEffect(() => {
     const url = `/users?${queryParams(filters)}`
-    router.push(url, {
-      scroll: false,
-    })
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", url)
+    }
     fetchUsers(filters)
-  }, [filters, fetchUsers, router, viewMode])
+  }, [filters, fetchUsers])
 
   useEffect(() => {
     saveLocally("userViewMode", viewMode)

@@ -1,10 +1,10 @@
 "use client"
 
 import { Snackbar, Alert } from "@mui/material"
-import { useToast } from "@/contexts/ToastContext"
+import { useToastState } from "@/contexts/ToastContext"
 
 export default function PopupToast() {
-  const { toast, closeToast } = useToast()
+  const { toast, closeToast } = useToastState()
   return (
     <Snackbar open={toast.open} onClose={closeToast} autoHideDuration={6000}>
       <Alert severity={toast.severity}>{toast.message}</Alert>

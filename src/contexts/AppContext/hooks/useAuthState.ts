@@ -152,7 +152,23 @@ export function useAuthState({
           }
         }
 
-        const userResponse = await client.getCurrentUser()
+        // Fetch user and current campaign in parallel to avoid a sequential startup waterfall.
+        // Wrap with Promise.resolve().then(...) so rejections are always captured and mocks
+        // returning undefined don't throw before Promise.all settles.
+        const [userResult, campaignResult] = await Promise.all([
+          Promise.resolve()
+            .then(() => client.getCurrentUser())
+            .then(res => ({ ok: true as const, res }))
+            .catch(err => ({ ok: false as const, err })),
+          Promise.resolve()
+            .then(() => client.getCurrentCampaign())
+            .then(res => ({ ok: true as const, res }))
+            .catch(err => ({ ok: false as const, err })),
+        ])
+        if (!userResult.ok) {
+          throw userResult.err
+        }
+        const userResponse = userResult.res
         const { data: userData } = userResponse || {}
         if (!userData) {
           setError("Failed to fetch user data")
@@ -182,25 +198,11 @@ export function useAuthState({
         dispatch({ type: UserActions.USER, payload: userData })
         localStorage.setItem(getUserStorageKey(jwt!), JSON.stringify(userData))
 
-        // Load cached campaign for immediate display
-        const cachedCampaign = localStorage.getItem(
-          getCampaignStorageKey(userData.id)
-        )
-        if (cachedCampaign) {
-          const parsedCampaign = JSON.parse(cachedCampaign)
-          const normalizedCampaign = normalizeStoredCampaign(parsedCampaign)
-          if (
-            normalizedCampaign &&
-            normalizedCampaign.id &&
-            normalizedCampaign.id !== defaultCampaign.id
-          ) {
-            setCampaign(normalizedCampaign)
-          }
+        if (!campaignResult.ok) {
+          throw campaignResult.err
         }
 
-        // Always fetch fresh campaign data from API
-        const campaignResponse = await client.getCurrentCampaign()
-        const { data: campaignData } = campaignResponse || {}
+        const { data: campaignData } = campaignResult.res || {}
         if (!campaignData) {
           setError("No campaign data available")
           setCampaign(defaultCampaign)

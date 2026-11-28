@@ -1,9 +1,8 @@
 "use client"
-import { useRouter } from "next/navigation"
 import { useRef, useEffect, useCallback, useState } from "react"
 import { Box } from "@mui/material"
 import type { Vehicle, Faction, PaginationMeta } from "@/types"
-import { useCampaign, useClient, useLocalStorage } from "@/contexts"
+import { useCampaignStateContext, useClient, useLocalStorage } from "@/contexts"
 import { FormActions, useForm } from "@/reducers"
 import { Icon, MainHeader } from "@/components/ui"
 import { queryParams } from "@/lib"
@@ -34,9 +33,8 @@ export type FormStateData = {
 
 export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const { client } = useClient()
-  const { subscribeToEntity } = useCampaign()
+  const { subscribeToEntity } = useCampaignStateContext()
   const { saveLocally } = useLocalStorage()
-  const router = useRouter()
   const [viewMode, setViewMode] = useState<"table" | "mobile">(
     initialIsMobile ? "mobile" : "table"
   )
@@ -92,11 +90,11 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
       return
     }
     const url = `/vehicles?${queryParams(filters)}`
-    router.push(url, {
-      scroll: false,
-    })
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", url)
+    }
     fetchVehicles(filters)
-  }, [filters, fetchVehicles, router, viewMode])
+  }, [filters, fetchVehicles])
 
   // Listen for vehicle creation events to refresh the list
   useEffect(() => {

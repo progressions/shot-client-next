@@ -16,12 +16,29 @@
  * @module contexts/EncounterContext
  */
 
-import { createContext, useContext, useEffect, useState } from "react"
-import { v4 as uuidv4 } from "uuid"
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import type { Entity, Encounter, Weapon, Schtick } from "@/types"
 import { FormStateType, FormActions, useForm } from "@/reducers"
-import { useCampaign, useClient } from "@/contexts/AppContext"
+import { useCampaignStateContext, useClient } from "@/contexts/AppContext"
 import { useEntity } from "@/hooks"
+
+function generateActionId(): string {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID()
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
 
 /**
  * Animation transition settings for encounter UI changes.
@@ -71,7 +88,7 @@ export function EncounterProvider({
   children: React.ReactNode
 }) {
   const { client } = useClient()
-  const { campaignData } = useCampaign()
+  const { subscribeToEntity } = useCampaignStateContext()
   const { formState: encounterState, dispatchForm: dispatchEncounter } =
     useForm<FormStateData>({
       encounter,
@@ -85,84 +102,117 @@ export function EncounterProvider({
     dispatchEncounter
   )
   const currentShot = contextEncounter?.shots?.[0]?.shot
-  const [localAction, setLocalAction] = useState<string | null>(null)
+  const localActionRef = useRef<string | null>(null)
+  const contextEncounterRef = useRef(contextEncounter)
+  contextEncounterRef.current = contextEncounter
+
   const [selectedActorId, setSelectedActorId] = useState<string | null>(null)
   const [selectedActorShot, setSelectedActorShot] = useState<number | null>(
     null
   )
 
-  const setSelectedActor = (actorId: string | null, shot: number | null) => {
-    setSelectedActorId(actorId)
-    setSelectedActorShot(shot)
-  }
+  const setSelectedActor = useCallback(
+    (actorId: string | null, shot: number | null) => {
+      setSelectedActorId(actorId)
+      setSelectedActorShot(shot)
+    },
+    []
+  )
 
   // Clear selection only when switching to a different encounter
   useEffect(() => {
-    // Only clear if we're actually switching encounters, not just updating the same one
     if (contextEncounter && contextEncounter.id !== encounter.id) {
       setSelectedActorId(null)
       setSelectedActorShot(null)
     }
   }, [encounter.id, contextEncounter?.id])
 
-  const encounterClient: EncounterClient = {
-    async spendShots(entity: Entity, shotCost: number) {
-      if (!contextEncounter) {
-        console.error("No encounter available")
+  const encounterClient = useMemo<EncounterClient>(
+    () => ({
+      async spendShots(entity: Entity, shotCost: number) {
+        const activeEncounter = contextEncounterRef.current
+        if (!activeEncounter) {
+          console.error("No encounter available")
+          return
+        }
+        const actionId = generateActionId()
+        localActionRef.current = actionId
+        try {
+          const response = await client.spendShots(
+            activeEncounter,
+            entity,
+            shotCost,
+            actionId
+          )
+          if (response.data) {
+            dispatchEncounter({
+              type: FormActions.UPDATE,
+              name: "encounter",
+              value: response.data as Encounter,
+            })
+          } else {
+            throw new Error("No data in response")
+          }
+        } catch (err) {
+          console.error("Error acting entity:", err)
+          dispatchEncounter({
+            type: FormActions.EDIT,
+            name: "error",
+            value: "Failed to update shot",
+          })
+        } finally {
+          localActionRef.current = null
+        }
+      },
+    }),
+    [client, dispatchEncounter]
+  )
+
+  // Subscribe directly to encounter WebSocket updates (avoids contextEncounter dependency loop)
+  useEffect(() => {
+    return subscribeToEntity("encounter", incoming => {
+      const updated = incoming as Encounter | null
+      if (
+        !updated ||
+        typeof updated !== "object" ||
+        updated.id !== encounter.id
+      ) {
         return
       }
-      const actionId = uuidv4()
-      setLocalAction(actionId)
-      try {
-        const response = await client.spendShots(
-          contextEncounter,
-          entity,
-          shotCost,
-          actionId
-        )
-        if (response.data) {
-          dispatchEncounter({
-            type: FormActions.UPDATE,
-            name: "encounter",
-            value: response.data as Encounter,
-          })
-        } else {
-          throw new Error("No data in response")
-        }
-      } catch (err) {
-        console.error("Error acting entity:", err)
-        dispatchEncounter({
-          type: FormActions.EDIT,
-          name: "error",
-          value: "Failed to update shot",
-        })
-      } finally {
-        setLocalAction(null)
-      }
-    },
-  }
-
-  useEffect(() => {
-    if (campaignData?.encounter && campaignData.encounter.id === encounter.id) {
-      if (localAction && campaignData.encounter.action_id === localAction) {
-        setLocalAction(null)
+      if (
+        localActionRef.current &&
+        updated.action_id === localActionRef.current
+      ) {
+        localActionRef.current = null
         return
       }
       dispatchEncounter({
         type: FormActions.UPDATE,
         name: "encounter",
-        value: campaignData.encounter,
+        value: updated,
       })
+    })
+  }, [encounter.id, subscribeToEntity, dispatchEncounter])
+
+  // Compute sorted ID keys so associations only re-fetch when encounter ID or its weapon/schtick set changes
+  const { weaponIdsKey, schtickIdsKey } = useMemo(() => {
+    const weaponIds = new Set<string>()
+    const schtickIds = new Set<string>()
+    encounter.shots?.forEach(shot => {
+      shot.characters?.forEach(character => {
+        character.weapon_ids?.forEach(id => weaponIds.add(id))
+        character.schtick_ids?.forEach(id => schtickIds.add(id))
+      })
+    })
+    return {
+      weaponIdsKey: Array.from(weaponIds).sort().join(","),
+      schtickIdsKey: Array.from(schtickIds).sort().join(","),
     }
-  }, [
-    encounter?.id,
-    campaignData,
-    contextEncounter,
-    dispatchEncounter,
-    localAction,
-  ])
+  }, [encounter])
 
   useEffect(() => {
+    let cancelled = false
+
     async function fetchAssociations() {
       dispatchEncounter({
         type: FormActions.EDIT,
@@ -170,41 +220,27 @@ export function EncounterProvider({
         value: true,
       })
       try {
-        const weaponIds = new Set<string>()
-        const schtickIds = new Set<string>()
-        encounter.shots.forEach(shot => {
-          shot.characters.forEach(character => {
-            character.weapon_ids?.forEach(id => weaponIds.add(id))
-            character.schtick_ids?.forEach(id => schtickIds.add(id))
-          })
-        })
         const [weaponsResponse, schticksResponse] = await Promise.all([
-          weaponIds.size > 0
+          weaponIdsKey
             ? client.getWeaponsBatch({
                 per_page: 1000,
-                ids: Array.from(weaponIds).join(","),
+                ids: weaponIdsKey,
               })
             : Promise.resolve({ data: { weapons: [] } }),
-          schtickIds.size > 0
+          schtickIdsKey
             ? client.getSchticksBatch({
                 per_page: 1000,
-                ids: Array.from(schtickIds).join(","),
+                ids: schtickIdsKey,
               })
             : Promise.resolve({ data: { schticks: [] } }),
         ])
-        const weaponsMap = weaponsResponse.data.weapons.reduce(
-          (acc: { [id: string]: Weapon }, weapon: Weapon) => ({
-            ...acc,
-            [weapon.id]: weapon,
-          }),
-          {}
+        if (cancelled) return
+
+        const weaponsMap: { [id: string]: Weapon } = Object.fromEntries(
+          weaponsResponse.data.weapons.map((w: Weapon) => [w.id, w])
         )
-        const schticksMap = schticksResponse.data.schticks.reduce(
-          (acc: { [id: string]: Schtick }, schtick: Schtick) => ({
-            ...acc,
-            [schtick.id]: schtick,
-          }),
-          {}
+        const schticksMap: { [id: string]: Schtick } = Object.fromEntries(
+          schticksResponse.data.schticks.map((s: Schtick) => [s.id, s])
         )
         dispatchEncounter({
           type: FormActions.UPDATE,
@@ -222,6 +258,7 @@ export function EncounterProvider({
           value: null,
         })
       } catch (err) {
+        if (cancelled) return
         console.error("Failed to load associations", err)
         dispatchEncounter({
           type: FormActions.EDIT,
@@ -229,36 +266,61 @@ export function EncounterProvider({
           value: "Failed to load associations",
         })
       } finally {
-        dispatchEncounter({
-          type: FormActions.EDIT,
-          name: "loading",
-          value: false,
-        })
+        if (!cancelled) {
+          dispatchEncounter({
+            type: FormActions.EDIT,
+            name: "loading",
+            value: false,
+          })
+        }
       }
     }
+
     fetchAssociations()
-  }, [client, encounter, dispatchEncounter])
+    return () => {
+      cancelled = true
+    }
+  }, [client, encounter.id, weaponIdsKey, schtickIdsKey, dispatchEncounter])
+
+  const contextValue = useMemo<EncounterContextType>(
+    () => ({
+      encounterState,
+      dispatchEncounter,
+      encounter: contextEncounter,
+      weapons,
+      schticks,
+      loading,
+      error,
+      updateEncounter: updateEntity,
+      deleteEncounter: deleteEntity,
+      changeAndSaveEncounter: handleChangeAndSave,
+      currentShot,
+      ec: encounterClient,
+      selectedActorId,
+      selectedActorShot,
+      setSelectedActor,
+    }),
+    [
+      encounterState,
+      dispatchEncounter,
+      contextEncounter,
+      weapons,
+      schticks,
+      loading,
+      error,
+      updateEntity,
+      deleteEntity,
+      handleChangeAndSave,
+      currentShot,
+      encounterClient,
+      selectedActorId,
+      selectedActorShot,
+      setSelectedActor,
+    ]
+  )
 
   return (
-    <EncounterContext.Provider
-      value={{
-        encounterState,
-        dispatchEncounter,
-        encounter: contextEncounter,
-        weapons,
-        schticks,
-        loading,
-        error,
-        updateEncounter: updateEntity,
-        deleteEncounter: deleteEntity,
-        changeAndSaveEncounter: handleChangeAndSave,
-        currentShot,
-        ec: encounterClient,
-        selectedActorId,
-        selectedActorShot,
-        setSelectedActor,
-      }}
-    >
+    <EncounterContext.Provider value={contextValue}>
       {children}
     </EncounterContext.Provider>
   )
