@@ -19,6 +19,8 @@ export type FormStateData = {
   categories: string[]
   meta: PaginationMeta
   filters: {
+    visibility?: string
+    [key: string]: unknown
     sort: string
     order: string
     page: number
@@ -42,7 +44,7 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const isInitialRender = useRef(true)
 
   const fetchWeapons = useCallback(
-    async filters => {
+    async (filters: Record<string, unknown>) => {
       try {
         const response = await client.getWeapons(filters)
         dispatchForm({

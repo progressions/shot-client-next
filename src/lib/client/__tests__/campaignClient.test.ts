@@ -54,7 +54,7 @@ describe("createCampaignClient", () => {
     delete: mockDelete,
     requestFormData: mockRequestFormData,
     request: jest.fn(),
-  }
+  } as unknown as ReturnType<typeof createBaseClient>
 
   const mockJWT = "test-jwt-token"
   const deps = {
@@ -62,7 +62,7 @@ describe("createCampaignClient", () => {
     api: mockApi,
     apiV2: mockApiV2,
     queryParams: mockQueryParams,
-  }
+  } as unknown as Parameters<typeof createCampaignClient>[0]
 
   let campaignClient: ReturnType<typeof createCampaignClient>
 
@@ -76,7 +76,7 @@ describe("createCampaignClient", () => {
     const mockCampaign: Campaign = {
       id: "campaign-123",
       name: "Test Campaign",
-      description: null,
+      description: "",
       active: true,
       user_id: "user-456",
       gamemaster_id: "user-456",
@@ -90,6 +90,7 @@ describe("createCampaignClient", () => {
         admin: false,
         gamemaster: true,
         current_campaign_id: "campaign-123",
+        image_url: "",
         created_at: "2024-01-01T00:00:00Z",
         updated_at: "2024-01-01T00:00:00Z",
         entity_class: "User",
@@ -194,7 +195,7 @@ describe("createCampaignClient", () => {
       campaign_id: "campaign-123",
       user_id: "user-456",
       redeemed: false,
-      redeemed_at: null,
+      redeemed_at: undefined,
       created_at: "2024-01-01T00:00:00Z",
       updated_at: "2024-01-01T00:00:00Z",
     }
@@ -245,7 +246,7 @@ describe("createCampaignClient", () => {
       campaign_id: "campaign-123",
       user_id: "user-456",
       redeemed: false,
-      redeemed_at: null,
+      redeemed_at: undefined,
       created_at: "2024-01-01T00:00:00Z",
       updated_at: "2024-01-01T00:00:00Z",
     }
@@ -298,7 +299,7 @@ describe("createCampaignClient", () => {
       campaign_id: "campaign-123",
       user_id: "user-456",
       redeemed: false,
-      redeemed_at: null,
+      redeemed_at: undefined,
       created_at: "2024-01-01T00:00:00Z",
       updated_at: "2024-01-01T00:00:00Z",
     }

@@ -25,8 +25,19 @@ import {
   useRef,
   useState,
 } from "react"
-import type { Entity, Encounter, Weapon, Schtick } from "@/types"
-import { FormStateType, FormActions, useForm } from "@/reducers"
+import type {
+  Entity,
+  Encounter,
+  Weapon,
+  Schtick,
+  EditorChangeEvent,
+} from "@/types"
+import {
+  FormStateType,
+  FormActions,
+  type FormStateAction,
+  useForm,
+} from "@/reducers"
 import { useCampaignStateContext, useClient } from "@/contexts/AppContext"
 import { useEntity } from "@/hooks"
 
@@ -46,14 +57,14 @@ function generateActionId(): string {
 export const encounterTransition = {
   duration: 1,
   ease: "easeInOut",
-}
+} as const
 
 const EncounterContext = createContext<EncounterContextType | undefined>(
   undefined
 )
 
 type FormStateData = {
-  encounter: Encounter | null
+  encounter: Encounter
   weapons: { [id: string]: Weapon }
   schticks: { [id: string]: Schtick }
 }
@@ -63,16 +74,20 @@ interface EncounterClient {
 }
 
 interface EncounterContextType {
-  encounter: Encounter | null
+  encounter: Encounter
   weapons: { [id: string]: Weapon }
   schticks: { [id: string]: Schtick }
   loading: boolean
-  error: string | null
+  error: string | null | undefined
   encounterState: FormStateType<FormStateData>
-  dispatchEncounter: React.Dispatch<FormActions>
+  dispatchEncounter: (action: FormStateAction<FormStateData>) => void
   updateEncounter: (entity: Encounter) => void
   deleteEncounter: () => void
-  changeAndSaveEncounter: (event: React.ChangeEvent<HTMLInputElement>) => void
+  changeAndSaveEncounter: (
+    event:
+      | React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+      | EditorChangeEvent
+  ) => void
   currentShot: number | undefined
   ec: EncounterClient
   selectedActorId: string | null
@@ -318,7 +333,7 @@ export function EncounterProvider({
     () => ({
       encounterState,
       dispatchEncounter,
-      encounter: contextEncounter,
+      encounter: contextEncounter ?? encounter,
       weapons,
       schticks,
       loading,
@@ -326,7 +341,7 @@ export function EncounterProvider({
       updateEncounter: updateEntity,
       deleteEncounter: deleteEntity,
       changeAndSaveEncounter: handleChangeAndSave,
-      currentShot,
+      currentShot: currentShot ?? undefined,
       ec: encounterClient,
       selectedActorId,
       selectedActorShot,

@@ -1,4 +1,5 @@
 "use client"
+import type { Vehicle } from "@/types"
 import { GridColDef } from "@mui/x-data-grid"
 import { Box } from "@mui/material"
 import { FormStateType, FormStateAction } from "@/reducers"

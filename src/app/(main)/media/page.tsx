@@ -2,8 +2,10 @@ import { redirect } from "next/navigation"
 import { List } from "@/components/media-library"
 import { requireCampaign, getCurrentUser, getServerClient } from "@/lib/server"
 import type {
+  MediaImage,
   MediaLibraryFilters,
   MediaLibrarySortField,
+  MediaLibraryStats,
   SortOrder,
 } from "@/types"
 
@@ -126,9 +128,9 @@ export default async function MediaLibraryPage({
   }
 
   // Fetch with error handling - fall back to empty data if request fails
-  let images: (typeof import("@/types"))["MediaImage"][] = []
+  let images: MediaImage[] = []
   let meta = { total_pages: 1, current_page: 1, total_count: 0 }
-  let stats = {
+  let stats: MediaLibraryStats = {
     total: 0,
     orphan: 0,
     attached: 0,
@@ -142,7 +144,14 @@ export default async function MediaLibraryPage({
     const response = await client.getMediaLibrary(initialFilters)
     if (response?.data) {
       images = response.data.images || []
-      meta = response.data.meta || meta
+      meta = response.data.meta
+        ? {
+            total_pages: response.data.meta.total_pages,
+            current_page:
+              response.data.meta.current_page ?? response.data.meta.page ?? 1,
+            total_count: response.data.meta.total_count,
+          }
+        : meta
       stats = response.data.stats || stats
     }
   } catch (error) {

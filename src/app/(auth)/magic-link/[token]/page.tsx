@@ -26,7 +26,7 @@ export default function PlayerViewMagicLinkPage() {
   const { dispatchCurrentUser } = useClient()
   const redirectTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
-  const token = params.token as string
+  const token = (params?.token as string) || ""
 
   useEffect(() => {
     // Cleanup redirect timeout on unmount

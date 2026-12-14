@@ -1,18 +1,19 @@
 "use client"
 
-import type { Entity } from "@/types"
+import type { Entity, Faction } from "@/types"
 import { useState, useEffect } from "react"
 import { FactionAutocomplete } from "@/components/autocomplete"
 
-type EditFactionProps = {
-  entity: Entity
-  updateEntity: (entity: Entity) => void
+type EditFactionProps<T extends Entity = Entity> = {
+  entity: T
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  updateEntity: (entity: any) => void
 }
 
-export default function EditFaction({
+export default function EditFaction<T extends Entity = Entity>({
   entity,
   updateEntity,
-}: EditFactionProps) {
+}: EditFactionProps<T>) {
   const [faction, setFaction] = useState(entity.faction)
 
   // Sync local state with entity prop changes from WebSocket
@@ -20,7 +21,7 @@ export default function EditFaction({
     setFaction(entity.faction)
   }, [entity.faction])
 
-  const handleFactionChange = async (value: string | null) => {
+  const handleFactionChange = async (value: Faction | null) => {
     if (!value) return
 
     const updatedEntity = {
@@ -36,7 +37,7 @@ export default function EditFaction({
     <FactionAutocomplete
       value={faction?.id || ""}
       onChange={handleFactionChange}
-      exclude={[entity.faction_id]}
+      exclude={entity.faction_id ? [entity.faction_id] : []}
     />
   )
 }

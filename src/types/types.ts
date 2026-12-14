@@ -7,6 +7,8 @@
  * - Plus some types that remain here for now
  */
 
+import type { ActionValues } from "./character"
+
 // Re-export API types
 export type {
   ServerErrorResponse,
@@ -41,6 +43,7 @@ export type {
   Location,
   Shot,
   Archetype,
+  VehicleArchetype,
   WeaponCategory,
   SchtickCategory,
   SchtickPath,
@@ -73,7 +76,9 @@ export type {
   SkillValues,
   Advancement,
   ChaseRelationship,
+  VehicleDescriptionValues,
 } from "./resources"
+export { VehicleDescriptionKeys } from "./resources"
 
 // Re-export default factory data used across tests and services
 export {
@@ -86,12 +91,27 @@ export {
   defaultCampaign,
   defaultParty,
   defaultFaction,
+  defaultSwerve,
 } from "./defaults"
 
 // Re-export character enums
 export { CharacterTypes } from "./character"
 
 // Types that remain in this file for now
+export type Position = "near" | "far"
+export type ExplodingDiceRolls = [number[], number]
+
+export interface AttackRoll {
+  boxcars: boolean
+  swerve: number
+  actionResult: number
+  wayAwfulFailure: boolean
+  outcome?: number
+  success?: boolean
+  smackdown?: number
+  wounds?: number
+}
+
 export interface CharacterJson {
   name: string
   type: import("./resources").CharacterType
@@ -102,6 +122,16 @@ export interface CharacterJson {
   toughness: number
   speed: number
   fortune: number
+  damage?: number
+  nicknames?: string
+  age?: string
+  height?: string
+  weight?: string
+  hairColor?: string
+  eyeColor?: string
+  styleOfDress?: string
+  appearance?: string
+  melodramaticHook?: string
   task: string
   keywords: string[]
   skills: string[]
@@ -117,13 +147,18 @@ export interface CharacterJson {
   active: boolean
 }
 
-export interface VehicleActionValues {
-  [key: string]: number | string
-  Acceleration: number
-  Maneuverability: number
-  TopSpeed: number
-  Frame: number
-  Crunch: number
+export interface VehicleActionValues extends ActionValues {
+  Acceleration?: number
+  Handling?: number
+  Squeal?: number
+  Maneuverability?: number
+  TopSpeed?: number
+  Frame?: number
+  Crunch?: number
+  "Chase Points"?: number
+  "Condition Points"?: number
+  Position?: string
+  Pursuer?: string
 }
 
 export interface VehicleDescription {
@@ -139,10 +174,10 @@ export interface VehicleDescription {
 // Game roll structure
 export interface Swerve {
   result: number
-  positiveRolls: number[]
-  negativeRolls: number[]
-  positive: number
-  negative: number
+  positiveRolls?: number[]
+  negativeRolls?: number[]
+  positive: number | null
+  negative: number | null
   boxcars: boolean
 }
 
@@ -161,12 +196,7 @@ export interface MetaType {
   [key: string]: number
 }
 
-export interface PaginationMeta {
-  current_page: number
-  total_pages: number
-  per_page: number
-  total_count: number
-}
+export type { PaginationMeta, BackendErrorResponse } from "./responses"
 
 export interface CacheRefreshType {
   [key: string]: string

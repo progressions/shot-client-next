@@ -11,14 +11,9 @@
 import { useState, useEffect, useRef } from "react"
 import pluralize from "pluralize"
 import { collectionNames } from "@/lib/maps"
-import type { Fight } from "@/types"
+import type { Entity, Fight } from "@/types"
+import type { Client } from "@/lib"
 import { filterConfigs } from "@/lib/filterConfigs"
-
-interface Client {
-  [key: string]: (
-    params: Record<string, unknown>
-  ) => Promise<{ data: Record<string, unknown> }>
-}
 
 /**
  * Hook to fetch and manage child entity data from API.
@@ -42,17 +37,16 @@ interface Client {
 export function useChildEntities(
   childEntityName: keyof typeof filterConfigs,
   childIds: (string | number)[],
-  parentEntity: Fight,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  parentEntity: Fight | Entity | any,
   client: Client
 ) {
   const collection = collectionNames[childEntityName]
   const pluralChildEntityName = pluralize(childEntityName)
 
-  const [childEntities, setChildEntities] = useState(() => {
+  const [childEntities, setChildEntities] = useState<Entity[]>(() => {
     const shots = parentEntity.shots
-    const parentCollection = parentEntity[
-      collection as keyof Fight
-    ] as unknown[]
+    const parentCollection = parentEntity[collection] as Entity[]
 
     if (Array.isArray(parentCollection) && parentCollection.length) {
       return parentCollection
@@ -60,20 +54,20 @@ export function useChildEntities(
     if (childEntityName === "Character" && Array.isArray(shots)) {
       return shots
         .map(shot => shot.character)
-        .filter(Boolean)
+        .filter((c): c is NonNullable<typeof c> => Boolean(c))
         .map(character => ({
           ...character,
           entity_class: character.entity_class || "Character",
-        }))
+        })) as Entity[]
     }
     if (childEntityName === "Vehicle" && Array.isArray(shots)) {
       return shots
         .map(shot => shot.vehicle)
-        .filter(Boolean)
+        .filter((v): v is NonNullable<typeof v> => Boolean(v))
         .map(vehicle => ({
           ...vehicle,
           entity_class: vehicle.entity_class || "Vehicle",
-        }))
+        })) as Entity[]
     }
     return []
   })
@@ -100,7 +94,8 @@ export function useChildEntities(
 
       try {
         const funcName = `get${pluralChildEntityName}`
-        const getFunc = client[funcName]
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const getFunc = (client as Record<string, any>)[funcName]
 
         if (typeof getFunc !== "function") {
           console.error(`Function ${funcName} does not exist on client`)
@@ -117,12 +112,9 @@ export function useChildEntities(
         })
 
         // Map fetched entities back to childIds order, preserving duplicates
-        const fetchedEntities = response.data[collection] || []
-        const entityMap = new Map(
-          fetchedEntities.map((entity: { id: string | number }) => [
-            entity.id,
-            entity,
-          ])
+        const fetchedEntities = (response.data[collection] || []) as Entity[]
+        const entityMap = new Map<string | number, Entity>(
+          fetchedEntities.map((entity: Entity) => [entity.id, entity])
         )
         const missingIds: (string | number)[] = []
         const orderedEntities = childIds
@@ -133,7 +125,7 @@ export function useChildEntities(
             }
             return entity
           })
-          .filter(Boolean)
+          .filter((e): e is Entity => Boolean(e))
 
         if (missingIds.length > 0) {
           console.warn(`Missing ${childEntityName} entities for some IDs`, {

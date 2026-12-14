@@ -63,11 +63,13 @@ const IconWrapper = styled(Box)(({ theme }) => ({
   border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
 }))
 
-const FeatureTitle = styled(Typography)(({ theme }) => ({
-  fontWeight: 700,
-  marginBottom: theme.spacing(1.5),
-  color: "#fff",
-}))
+const FeatureTitle = styled(Typography)<{ component?: React.ElementType }>(
+  ({ theme }) => ({
+    fontWeight: 700,
+    marginBottom: theme.spacing(1.5),
+    color: "#fff",
+  })
+)
 
 const features = [
   {

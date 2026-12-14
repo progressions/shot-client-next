@@ -18,13 +18,18 @@ import { CharacterLink } from "@/components/ui"
 
 interface AttackerBarProps {
   formState: { data: AttackFormData }
-  dispatchForm: (action: {
-    type: string
-    name?: string
-    value?: unknown
-    updates?: Partial<AttackFormData>
-  }) => void
-  attacker: Character | null
+  dispatchForm: (
+    action:
+      | {
+          type: string
+          name?: string
+          value?: unknown
+          updates?: Partial<AttackFormData>
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        }
+      | any
+  ) => void
+  attacker?: Character | null
   attackerWeapons: Weapon[]
   selectedTargetIds: string[]
   allShots: { character?: Character }[]

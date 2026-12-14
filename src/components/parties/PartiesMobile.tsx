@@ -1,4 +1,5 @@
 "use client"
+import type { Party } from "@/types"
 import { Stack, Typography } from "@mui/material"
 import { PartyDetail } from "@/components/parties"
 import { useToast } from "@/contexts"
@@ -6,7 +7,7 @@ import { useToast } from "@/contexts"
 interface PartiesMobileProps {
   formState: {
     data: {
-      parties: Array<unknown> // Replace unknown with specific type if available
+      parties: Array<Party> // Replace unknown with specific type if available
     }
   }
 }

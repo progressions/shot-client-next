@@ -226,7 +226,7 @@ export function useWebSocketSubscriptions({
         },
       }
     )
-    setSubscription(sub)
+    setSubscription(sub as unknown as Subscription)
     return () => {
       sub.unsubscribe()
       setSubscription(null)

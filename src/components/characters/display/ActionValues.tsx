@@ -5,10 +5,13 @@ import { ActionValue } from "@/components/characters"
 
 type ActionValuesProps = {
   character: Character
-  size: "small" | "large"
+  size?: "small" | "large"
 }
 
-export default function ActionValues({ character, size }: ActionValuesProps) {
+export default function ActionValues({
+  character,
+  size = "large",
+}: ActionValuesProps) {
   const isMook = CS.isMook(character)
 
   return (

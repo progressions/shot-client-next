@@ -138,7 +138,7 @@ describe("EntityTaskToggle", () => {
       let resolvePromise: () => void
       mockHandleChangeAndSave.mockImplementation(
         () =>
-          new Promise(resolve => {
+          new Promise<void>(resolve => {
             resolvePromise = resolve
           })
       )
@@ -212,7 +212,7 @@ describe("EntityTaskToggle", () => {
       let resolvePromise: () => void
       mockHandleChangeAndSave.mockImplementation(
         () =>
-          new Promise(resolve => {
+          new Promise<void>(resolve => {
             resolvePromise = resolve
           })
       )

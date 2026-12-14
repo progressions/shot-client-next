@@ -16,6 +16,7 @@ import type { Character } from "@/types"
 interface SpeedCheckPanelProps {
   selectedCharacter: Character | null
   onComplete?: () => void
+  onClose?: () => void
 }
 
 export default function SpeedCheckPanel({
@@ -279,7 +280,7 @@ export default function SpeedCheckPanel({
             borderColor="warning.main"
             disabled={submitting}
             showShotNumbers={true}
-            filterFunction={character =>
+            filterFunction={(character: Character) =>
               !!character.status?.includes("cheesing_it")
             }
           >

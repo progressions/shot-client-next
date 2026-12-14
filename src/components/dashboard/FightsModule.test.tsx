@@ -26,11 +26,16 @@ jest.mock("@/components/badges", () => ({
   ),
 }))
 
-jest.mock("@/components/dashboard", () => ({
-  ErrorModule: ({ message }: { message: string }) => (
+jest.mock("@/components/dashboard/ErrorModule", () => ({
+  __esModule: true,
+  default: ({ message }: { message: string }) => (
     <div data-testid="error-module">{message}</div>
   ),
-  ModuleHeader: ({ title }: { title: string }) => (
+}))
+
+jest.mock("@/components/dashboard/ModuleHeader", () => ({
+  __esModule: true,
+  default: ({ title }: { title: string }) => (
     <div data-testid="module-header">{title}</div>
   ),
 }))

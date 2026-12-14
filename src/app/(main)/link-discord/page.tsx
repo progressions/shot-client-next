@@ -25,7 +25,7 @@ export default function LinkDiscordPage() {
   const [message, setMessage] = useState("")
   const [error, setError] = useState<string | null>(null)
 
-  const code = searchParams.get("code")
+  const code = searchParams?.get("code") ?? null
 
   const linkDiscord = useCallback(async () => {
     if (!code) return

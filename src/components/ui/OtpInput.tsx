@@ -106,7 +106,10 @@ export function OtpInput({
   )
 
   const handleKeyDown = useCallback(
-    (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    (
+      index: number,
+      e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>
+    ) => {
       if (e.key === "Backspace") {
         e.preventDefault()
         const currentDigits = getDigitsArray(value)

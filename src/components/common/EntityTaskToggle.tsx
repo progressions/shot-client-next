@@ -6,10 +6,14 @@ import { useToast } from "@/contexts"
 import type { Entity } from "@/types"
 
 interface EntityTaskToggleProps {
-  entity: Entity
+  entity: {
+    id: string
+    entity_class?: string
+    task?: boolean | null
+  }
   handleChangeAndSave?: (
     event: React.ChangeEvent<HTMLInputElement>
-  ) => Promise<void>
+  ) => Promise<void> | void
   onChange?: (checked: boolean) => void
 }
 
@@ -19,13 +23,11 @@ export function EntityTaskToggle({
   onChange,
 }: EntityTaskToggleProps) {
   const { toastSuccess, toastError } = useToast()
-  // @ts-expect-error - task exists on Person and Vehicle which make up Entity
   const [isTask, setIsTask] = useState(entity.task ?? false)
   const [loading, setLoading] = useState(false)
 
   // Sync local state when entity prop changes (e.g. after a save or subscription update)
   useEffect(() => {
-    // @ts-expect-error - task exists on Person and Vehicle
     setIsTask(entity.task ?? false)
   }, [entity.task])
 

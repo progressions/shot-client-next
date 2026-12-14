@@ -31,6 +31,7 @@ type FormStateData = {
 }
 
 interface ShowProperties {
+  initialIsMobile?: boolean
   fight: Fight
 }
 
@@ -39,7 +40,6 @@ export default function Show({ fight: initialFight }: ShowProperties) {
   const { client, user } = useClient()
   const { formState, dispatchForm } = useForm<FormStateData>({
     entity: initialFight,
-    errors: {},
   })
 
   // Party state for AddParty component

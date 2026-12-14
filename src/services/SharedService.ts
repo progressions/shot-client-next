@@ -26,11 +26,11 @@ const SharedService = {
     return character.name
   },
 
-  type: function (character: Character | Vehicle): CharacterTypes {
+  type: function (character?: Character | Vehicle | null): CharacterTypes {
     return this.otherActionValue(character, "Type") as CharacterTypes
   },
 
-  archetype: function (character: Character | Vehicle): CharacterTypes {
+  archetype: function (character: Character | Vehicle): string {
     return this.otherActionValue(character, "Archetype") as string
   },
 
@@ -48,46 +48,47 @@ const SharedService = {
     return character.entity_class === "Vehicle"
   },
 
-  isFriendly: function (character: Character | Vehicle): boolean {
+  isFriendly: function (character?: Character | Vehicle | null): boolean {
     return this.isType(character, [CharacterTypes.PC, CharacterTypes.Ally])
   },
 
-  isUnfriendly: function (character: Character | Vehicle): boolean {
+  isUnfriendly: function (character?: Character | Vehicle | null): boolean {
     return !this.isFriendly(character)
   },
 
-  isMook: function (character: Character | Vehicle): boolean {
+  isMook: function (character?: Character | Vehicle | null): boolean {
     return this.isType(character, CharacterTypes.Mook)
   },
 
-  isPC: function (character: Character | Vehicle): boolean {
+  isPC: function (character?: Character | Vehicle | null): boolean {
     return this.isType(character, CharacterTypes.PC)
   },
 
-  isAlly: function (character: Character | Vehicle): boolean {
+  isAlly: function (character?: Character | Vehicle | null): boolean {
     return this.isType(character, CharacterTypes.Ally)
   },
 
-  isBoss: function (character: Character | Vehicle): boolean {
+  isBoss: function (character?: Character | Vehicle | null): boolean {
     return this.isType(character, CharacterTypes.Boss)
   },
 
-  isFeaturedFoe: function (character: Character | Vehicle): boolean {
+  isFeaturedFoe: function (character?: Character | Vehicle | null): boolean {
     return this.isType(character, CharacterTypes.FeaturedFoe)
   },
 
-  isUberBoss: function (character: Character | Vehicle): boolean {
+  isUberBoss: function (character?: Character | Vehicle | null): boolean {
     return this.isType(character, CharacterTypes.UberBoss)
   },
 
-  isTask: function (character: Character | Vehicle): boolean {
-    return !!character.task
+  isTask: function (character?: Character | Vehicle | null): boolean {
+    return !!character?.task
   },
 
   isType: function (
-    character: Character | Vehicle,
+    character: Character | Vehicle | null | undefined,
     type: string | string[]
   ): boolean {
+    if (!character) return false
     if (Array.isArray(type)) {
       return type.includes(this.type(character))
     }
@@ -120,7 +121,7 @@ const SharedService = {
 
   // Unadjusted for Impairment
   rawActionValue: function (
-    character: Character | Vehicle,
+    character: Character | Vehicle | null | undefined,
     key: string
   ): number {
     if (!character?.action_values) return 0
@@ -129,7 +130,7 @@ const SharedService = {
 
   // Use when fetching action values other than numbers.
   otherActionValue: function (
-    character: Character | Vehicle,
+    character: Character | Vehicle | null | undefined,
     key: string
   ): string {
     try {
@@ -142,13 +143,15 @@ const SharedService = {
 
   descriptionValue: function (
     character: Character | Vehicle,
-    key: keyof VehicleDescriptionValues
+    key: string
   ): string {
-    return character.description?.[key] || ""
+    return (
+      (character.description as Record<string, string | undefined>)?.[key] || ""
+    )
   },
 
   faction: function (character: Character | Vehicle): Faction | null {
-    return character.faction
+    return character.faction ?? null
   },
 
   factionName: function (character: Character | Vehicle): string {
@@ -249,43 +252,43 @@ const SharedService = {
 
   // Update values, makes changes to the character
 
-  addImpairments: function (
-    character: Character | Vehicle,
+  addImpairments: function <T extends Character | Vehicle>(
+    character: T,
     value: number
-  ): Character | Vehicle {
+  ): T {
     const impairments = this.impairments(character)
     return this.updateValue(character, "impairments", impairments + value)
   },
 
-  updateActionValue: function (
-    character: Character | Vehicle,
+  updateActionValue: function <T extends Character | Vehicle>(
+    character: T,
     key: string,
     value: number | string
-  ): Character | Vehicle {
+  ): T {
     return {
       ...character,
       action_values: {
         ...character.action_values,
         [key]: value,
       },
-    } as Character | Vehicle
+    } as T
   },
 
-  updateValue: function (
-    character: Character | Vehicle,
+  updateValue: function <T extends Character | Vehicle>(
+    character: T,
     key: string,
     value: number | string
-  ): Character | Vehicle {
+  ): T {
     return {
       ...character,
       [key]: value,
-    } as Character | Vehicle
+    } as T
   },
 
-  setInitiative(
-    character: Character | Vehicle,
+  setInitiative<T extends Character | Vehicle>(
+    character: T,
     initiative: number
-  ): Character | Vehicle {
+  ): T {
     const initiativePenalty = parseToNumber(character.current_shot || 0)
     const init = parseToNumber(initiative)
     const updatedInit = Math.max(0, init + initiativePenalty)
@@ -293,10 +296,10 @@ const SharedService = {
     return this.updateValue(character, "current_shot", updatedInit)
   },
 
-  rollInitiative(
-    character: Character | Vehicle,
+  rollInitiative<T extends Character | Vehicle>(
+    character: T,
     roll?: number | null
-  ): Character | Vehicle {
+  ): T {
     const dieResult = roll || Dice.rollDie()
     const accelerationValue = character?.driving?.id
       ? this.actionValue(character?.driving, "Acceleration")
@@ -310,10 +313,10 @@ const SharedService = {
     return this.updateValue(character, "current_shot", initiative)
   },
 
-  killMooks: function (
-    character: Character | Vehicle,
+  killMooks: function <T extends Character | Vehicle>(
+    character: T,
     mooks: number
-  ): Character | Vehicle {
+  ): T {
     const originalMooks = this.mooks(character)
     return this.updateValue(
       character,

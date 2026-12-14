@@ -16,7 +16,7 @@ const NONE_VALUE = "__NONE__"
 type StringAutocompleteProps = {
   model: string
   value: AutocompleteOption | string | null
-  onChange: (value: AutocompleteOption | string | null) => void
+  onChange: (value: string | null) => void
   records: AutocompleteOption[] | string[]
   allowNone?: boolean
   sx?: Record<string, unknown>
@@ -61,7 +61,9 @@ export function StringAutocomplete({
       options={options}
       getOptionLabel={option => String(option.name)}
       value={options.find(option => option.id === value) || null}
-      onChange={(event, newValue) => onChange(newValue ? newValue.id : null)}
+      onChange={(event, newValue) =>
+        onChange(newValue ? String(newValue.id) : null)
+      }
       isOptionEqualToValue={(option, val) => option.id === val.id}
       groupBy={groupBy}
       renderGroup={renderGroup}

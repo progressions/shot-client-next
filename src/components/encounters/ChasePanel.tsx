@@ -16,6 +16,7 @@ import ChaseResolution from "./chases/ChaseResolution"
 
 interface ChasePanelProps {
   onComplete?: () => void
+  onClose?: () => void
   preselectedCharacter?: Character
 }
 
@@ -75,7 +76,7 @@ export default function ChasePanel({
         ? 2
         : 3
       : 3, // Set based on character type
-    attacker: preselectedCharacter || undefined,
+    attacker: preselectedCharacter || ({} as Vehicle),
     vehicle: getAttackerVehicle(),
   })
 
@@ -193,7 +194,7 @@ export default function ChasePanel({
             )
 
             const action = {
-              type: FormActions.UPDATE,
+              type: FormActions.UPDATE as const,
               name: "position",
               value: relationship.position,
             }

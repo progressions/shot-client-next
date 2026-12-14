@@ -1,6 +1,7 @@
 "use client"
 import { useState, useEffect } from "react"
 import { useApp } from "@/contexts"
+import type { Fight } from "@/types"
 import EntityLink from "./EntityLink"
 import dynamic from "next/dynamic"
 
@@ -12,7 +13,7 @@ type FightLinkProperties = {
   fight: Fight
   data?: string | object
   disablePopup?: boolean
-  children: React.ReactNode
+  children?: React.ReactNode
   sx?: React.CSSProperties
 }
 

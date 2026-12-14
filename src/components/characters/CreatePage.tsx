@@ -93,7 +93,7 @@ export default function CreatePage({ templates = [] }: CreatePageProps) {
           {/* Search Bar */}
           <Box sx={{ mb: 3 }}>
             <Grid container spacing={2} alignItems="center">
-              <Grid item xs={12} sm={6} md={4}>
+              <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                 <TextField
                   fullWidth
                   variant="outlined"

@@ -28,9 +28,11 @@ export interface FilterOption {
 }
 
 interface EntityFiltersProps {
-  filters: Record<string, boolean | string>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  filters: Record<string, any>
   options: FilterOption[]
-  onFiltersUpdate: (filters: Record<string, string | boolean | null>) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onFiltersUpdate: (filters: Record<string, any>) => void
   title?: string
 }
 

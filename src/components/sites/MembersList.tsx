@@ -1,8 +1,7 @@
 "use client"
 
 import type { Site } from "@/types"
-import { useClient } from "@/contexts"
-import { InfoLink, ListManager } from "@/components/ui"
+import { Icon, InfoLink, Manager } from "@/components/ui"
 
 type MembersListProperties = {
   site: Site
@@ -10,24 +9,11 @@ type MembersListProperties = {
 }
 
 export default function MembersList({ site, setSite }: MembersListProperties) {
-  const { client } = useClient()
-
-  async function update(siteId: string, formData: FormData) {
-    try {
-      const response = await client.updateSite(siteId, formData)
-      setSite(response.data)
-    } catch (error) {
-      console.error("Error updating site:", error)
-      throw error
-    }
-  }
-
   return (
-    <ListManager
-      parent={site}
-      name="Site"
-      collectionName="characters"
-      collection_ids="character_ids"
+    <Manager
+      icon={<Icon keyword="Characters" size="24" />}
+      parentEntity={site}
+      childEntityName="Character"
       title="Site Members"
       description={
         <>
@@ -36,7 +22,7 @@ export default function MembersList({ site, setSite }: MembersListProperties) {
           <InfoLink info="Attuned" /> to it.{" "}
         </>
       }
-      updateParent={update}
+      onListUpdate={setSite}
     />
   )
 }

@@ -22,15 +22,18 @@ jest.mock("next/navigation", () => ({
 }))
 
 // Mock window.location
-delete (window as unknown).location
-window.location = { href: "" } as unknown
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+delete (window as any).location
+window.location = { href: "" } as unknown as string & Location
 
 // Mock fetch for logout API
 global.fetch = jest.fn()
 
 describe("AppContext - Authentication Conflict Detection", () => {
-  let mockClient: unknown
-  let mockRouter: unknown
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let mockClient: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let mockRouter: any
 
   beforeEach(() => {
     // Clear all mocks and storage

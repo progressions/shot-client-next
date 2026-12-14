@@ -94,8 +94,6 @@ export default function Show({
         const response = await client.updateCharacter(character.id, formData)
         setCharacter(response.data)
         toastSuccess("Character updated successfully")
-
-        return response.data
       } catch (error) {
         setCharacter(previousCharacter)
         toastError("Failed to update character")

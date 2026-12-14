@@ -80,12 +80,23 @@ export function useImageGeneration({
     PROVIDER_NAMES[providerName ?? ""] ?? providerName ?? "AI service"
   const { client } = useClient()
   const [pending, setPending] = useState(false)
-  const [subscription, setSubscription] = useState<Subscription | null>(null)
+  type ChannelSub =
+    | (Subscription & { disconnect?: () => void })
+    | { disconnect?: () => void; unsubscribe?: () => void }
+  const cleanupSub = (sub: ChannelSub | null) => {
+    if (!sub) return
+    if (typeof sub.disconnect === "function") {
+      sub.disconnect()
+    } else if (typeof sub.unsubscribe === "function") {
+      sub.unsubscribe()
+    }
+  }
+  const [subscription, setSubscription] = useState<ChannelSub | null>(null)
 
   useEffect(() => {
     return () => {
       if (subscription) {
-        subscription.disconnect()
+        cleanupSub(subscription)
       }
     }
   }, [subscription])
@@ -95,10 +106,10 @@ export function useImageGeneration({
     dispatchForm({ type: FormActions.SUBMIT })
     setPending(true)
     if (subscription) {
-      subscription.disconnect()
+      cleanupSub(subscription)
       setSubscription(null)
     }
-    let activeSub: Subscription | null = null
+    let activeSub: ChannelSub | null = null
     try {
       // Subscribe BEFORE firing HTTP trigger so fast WebSocket completions are never missed
       const sub = client.consumer().subscriptions.create(
@@ -118,14 +129,14 @@ export function useImageGeneration({
                   payload: "Images generated successfully",
                 })
                 setPending(false)
-                sub.disconnect()
+                cleanupSub(sub)
               } catch (parseError) {
                 const errorMessage = "Invalid JSON response from server"
                 console.error("Failed to parse image URLs JSON:", parseError)
                 handleError(new Error(errorMessage), dispatchForm)
                 onError?.(errorMessage)
                 setPending(false)
-                sub.disconnect()
+                cleanupSub(sub)
               }
             } else if (data.status === "credit_exhausted" && data.error) {
               // Handle billing/quota limit errors with a user-friendly message
@@ -134,13 +145,13 @@ export function useImageGeneration({
               handleError(new Error(errorMessage), dispatchForm)
               onError?.(errorMessage)
               setPending(false)
-              sub.disconnect()
+              cleanupSub(sub)
             } else if (data.status === "error" && data.error) {
               console.error("WebSocket error:", data.error)
               handleError(new Error(data.error), dispatchForm)
               onError?.(data.error)
               setPending(false)
-              sub.disconnect()
+              cleanupSub(sub)
             }
           },
         }
@@ -150,7 +161,7 @@ export function useImageGeneration({
       await client.generateAiImages({ entity })
     } catch (err) {
       if (activeSub) {
-        activeSub.disconnect()
+        cleanupSub(activeSub)
         setSubscription(null)
       }
       const errorMessage =

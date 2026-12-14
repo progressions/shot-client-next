@@ -73,13 +73,13 @@ describe("useApp Hook", () => {
           {app.currentUserState ? "true" : "false"}
         </div>
         <div data-testid="has-dispatch">
-          {app.dispatchCurrentUser ? "true" : "false"}
+          {typeof app.dispatchCurrentUser === "function" ? "true" : "false"}
         </div>
         <div data-testid="has-set-campaign">
-          {app.setCurrentCampaign ? "true" : "false"}
+          {typeof app.setCurrentCampaign === "function" ? "true" : "false"}
         </div>
         <div data-testid="has-subscribe-entity">
-          {app.subscribeToEntity ? "true" : "false"}
+          {typeof app.subscribeToEntity === "function" ? "true" : "false"}
         </div>
       </div>
     )
@@ -208,7 +208,7 @@ describe("useClient Hook", () => {
           {client.currentUserState ? "true" : "false"}
         </div>
         <div data-testid="has-dispatch">
-          {client.dispatchCurrentUser ? "true" : "false"}
+          {typeof client.dispatchCurrentUser === "function" ? "true" : "false"}
         </div>
       </div>
     )
@@ -271,10 +271,10 @@ describe("useCampaign Hook", () => {
           {campaign.campaignData ? "true" : "false"}
         </div>
         <div data-testid="has-set-campaign">
-          {campaign.setCurrentCampaign ? "true" : "false"}
+          {typeof campaign.setCurrentCampaign === "function" ? "true" : "false"}
         </div>
         <div data-testid="has-subscribe-entity">
-          {campaign.subscribeToEntity ? "true" : "false"}
+          {typeof campaign.subscribeToEntity === "function" ? "true" : "false"}
         </div>
       </div>
     )

@@ -7,7 +7,7 @@ import { useClient } from "@/contexts"
 import UserLink from "../ui/links/UserLink"
 
 export default function UserPopup({ id }: PopupProps) {
-  const { currentUser, client } = useClient()
+  const { user: currentUser, client } = useClient()
   const [user, setUser] = useState<User>(defaultUser)
 
   useEffect(() => {

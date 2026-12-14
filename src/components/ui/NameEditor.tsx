@@ -5,19 +5,21 @@ import { useState, useEffect } from "react"
 import { FormControl, FormHelperText } from "@mui/material"
 import { TextField } from "./TextField"
 
-type NameEditorProps = {
-  entity: Entity
-  setEntity: (entity: Entity) => void
-  updateEntity: (updatedEntity: Entity) => Promise<void>
+type NameEditorProps<T extends Entity = Entity> = {
+  entity: T
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setEntity: (entity: any) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  updateEntity?: (updatedEntity: any) => Promise<void> | void
   onValidationChange?: (isValid: boolean) => void
 }
 
-export function NameEditor({
+export function NameEditor<T extends Entity = Entity>({
   entity,
   setEntity,
   updateEntity = async () => {},
   onValidationChange,
-}: NameEditorProps) {
+}: NameEditorProps<T>) {
   const [name, setName] = useState<string>(entity.name || "")
   const [nameError, setNameError] = useState<string>("")
   const [serverError, setServerError] = useState<string>("")
@@ -55,7 +57,7 @@ export function NameEditor({
       try {
         await updateEntity(updatedEntity)
       } catch (error) {
-        setServerError(error.message)
+        setServerError(error instanceof Error ? error.message : String(error))
       }
     }
   }

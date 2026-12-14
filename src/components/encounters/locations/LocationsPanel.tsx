@@ -214,43 +214,45 @@ export default function LocationsPanel({
       shot: number | null
     }> = []
 
-    encounter.shots.forEach((shotGroup: Record<string, unknown>) => {
-      const shotNumber = shotGroup.shot as number | null
+    ;(encounter.shots as unknown as Record<string, unknown>[]).forEach(
+      (shotGroup: Record<string, unknown>) => {
+        const shotNumber = shotGroup.shot as number | null
 
-      // Get characters from this shot group
-      if (shotGroup.characters && Array.isArray(shotGroup.characters)) {
-        shotGroup.characters.forEach((char: Record<string, unknown>) => {
-          characters.push({
-            character: {
-              id: char.id as string,
-              name: char.name as string,
-              shot_id: char.shot_id as string,
-              image_url: char.image_url as string | null | undefined,
-              character_type: char.character_type as string | undefined,
-              count: char.count as number | undefined,
-              color: char.color as string | undefined,
-            },
-            shot: shotNumber,
+        // Get characters from this shot group
+        if (shotGroup.characters && Array.isArray(shotGroup.characters)) {
+          shotGroup.characters.forEach((char: Record<string, unknown>) => {
+            characters.push({
+              character: {
+                id: char.id as string,
+                name: char.name as string,
+                shot_id: char.shot_id as string,
+                image_url: char.image_url as string | null | undefined,
+                character_type: char.character_type as string | undefined,
+                count: char.count as number | undefined,
+                color: char.color as string | undefined,
+              },
+              shot: shotNumber,
+            })
           })
-        })
-      }
+        }
 
-      // Get vehicles from this shot group
-      if (shotGroup.vehicles && Array.isArray(shotGroup.vehicles)) {
-        shotGroup.vehicles.forEach((veh: Record<string, unknown>) => {
-          characters.push({
-            vehicle: {
-              id: veh.id as string,
-              name: veh.name as string,
-              shot_id: veh.shot_id as string | undefined,
-              image_url: veh.image_url as string | null | undefined,
-              color: veh.color as string | undefined,
-            },
-            shot: shotNumber,
+        // Get vehicles from this shot group
+        if (shotGroup.vehicles && Array.isArray(shotGroup.vehicles)) {
+          shotGroup.vehicles.forEach((veh: Record<string, unknown>) => {
+            characters.push({
+              vehicle: {
+                id: veh.id as string,
+                name: veh.name as string,
+                shot_id: veh.shot_id as string | undefined,
+                image_url: veh.image_url as string | null | undefined,
+                color: veh.color as string | undefined,
+              },
+              shot: shotNumber,
+            })
           })
-        })
+        }
       }
-    })
+    )
 
     return characters
   }, [encounter?.shots])

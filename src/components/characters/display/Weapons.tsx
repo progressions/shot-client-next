@@ -11,7 +11,9 @@ type WeaponsProperties = {
     Character,
     "id" | "user" | "weapon_ids" | "weapons" | "equipped_weapon_id"
   >
-  updateCharacter: (character: Character) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setCharacter?: (character: any) => void
+  updateCharacter?: (character: Character) => void | Promise<void>
   manage?: boolean
 }
 
@@ -32,7 +34,7 @@ export default function Weapons({
         const formData = new FormData()
         formData.append("character[equipped_weapon_id]", weaponId || "")
         const response = await client.updateCharacter(character.id, formData)
-        updateCharacter(response.data)
+        updateCharacter?.(response.data)
         toastSuccess(
           weaponId ? "Weapon equipped successfully" : "Weapon unequipped"
         )

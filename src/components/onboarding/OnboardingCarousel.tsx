@@ -104,7 +104,7 @@ export const OnboardingCarousel: React.FC<OnboardingCarouselProps> = ({
 
     // If already on the relevant page, trigger drawer opening
     if (isOnRelevantPage) {
-      const eventMap = {
+      const eventMap: Record<string, string | null> = {
         "activate-campaign": null, // Campaign activation doesn't use a drawer
         faction: "openFactionDrawer",
         fight: "openFightDrawer",

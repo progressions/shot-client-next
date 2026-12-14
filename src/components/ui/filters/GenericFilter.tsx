@@ -28,14 +28,18 @@ interface GenericFilterProps {
   entity: keyof typeof filterConfigs
   formState: {
     data: {
-      filters: Record<string, string | boolean | null>
-      [key: string]: unknown
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      filters?: Record<string, any>
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      [key: string]: any
     }
   }
-  onChange?: (value: AutocompleteOption | null) => void
-  onFiltersUpdate?: (filters: Record<string, string | boolean | null>) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onChange?: (value: any) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onFiltersUpdate?: (filters: Record<string, any>) => void
   omit?: string[]
-  excludeIds?: string[]
+  excludeIds?: Array<string | number>
 }
 
 export function GenericFilter({
@@ -63,7 +67,8 @@ export function GenericFilter({
     return debounce(
       (
         value: string,
-        currentFilters: Record<string, string | boolean | null>
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        currentFilters: Record<string, any>
       ) => {
         onFiltersUpdate({
           ...currentFilters,
@@ -86,19 +91,26 @@ export function GenericFilter({
 
   const changeFilter = (
     name: string,
-    newValue: AutocompleteOption | string | null,
+    newValue: { id: string | number; name?: string } | string | null,
     isEntity: boolean = false
   ) => {
-    const updatedFilters = {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const updatedFilters: Record<string, any> = {
       ...filters,
       page: 1,
     }
     if (isEntity) {
-      updatedFilters[name] = newValue ? newValue.id : ""
-      updatedFilters[name.replace("_id", "")] = newValue
+      const entityOpt =
+        newValue && typeof newValue === "object"
+          ? { id: String(newValue.id), name: newValue.name || "" }
+          : null
+      updatedFilters[name] = entityOpt ? entityOpt.id : ""
+      updatedFilters[name.replace("_id", "")] = entityOpt
     } else {
       updatedFilters[name] =
-        newValue && typeof newValue === "object" ? newValue.id : newValue || ""
+        newValue && typeof newValue === "object"
+          ? String(newValue.id)
+          : newValue || ""
     }
     onFiltersUpdate?.(updatedFilters)
   }
@@ -233,7 +245,7 @@ export function GenericFilter({
             changeFilter(field.name + "_id", newValue, true)
           }
           onInputChange={
-            debouncedSearchUpdate && field.name === primaryField.name
+            debouncedSearchUpdate && field.name === primaryField?.name
               ? (_event, newValue, reason) => {
                   inputValueRef.current = newValue ?? ""
                   const shouldUpdateSearch =
@@ -241,13 +253,13 @@ export function GenericFilter({
                     reason === "clear" ||
                     (reason === "reset" && !newValue)
                   if (shouldUpdateSearch) {
-                    debouncedSearchUpdate(newValue ?? "", filters)
+                    debouncedSearchUpdate(newValue ?? "", filters || {})
                   }
                 }
               : undefined
           }
           onBlur={
-            debouncedSearchUpdate && field.name === primaryField.name
+            debouncedSearchUpdate && field.name === primaryField?.name
               ? () => {
                   if (!inputValueRef.current) {
                     // Cancel any pending debounced search and clear immediately
@@ -293,6 +305,7 @@ export function GenericFilter({
       {config.fields.map(field => renderField(field))}
       {!omit.includes("add") &&
         primaryField &&
+        primaryFieldId &&
         primaryField.type === "entity" && (
           <Box sx={{ flexShrink: 0 }}>
             <AddButton

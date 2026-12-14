@@ -22,7 +22,7 @@ jest.mock("@/contexts", () => ({
 describe("EncounterActionBar", () => {
   const mockOnAction = jest.fn()
 
-  const mockCharacter: Character = {
+  const mockCharacter = {
     id: "char1",
     shot_id: "shot_1",
     name: "Alice",
@@ -33,7 +33,7 @@ describe("EncounterActionBar", () => {
     },
     wounds: 0,
     impairments: 0,
-  }
+  } as unknown as Character
 
   beforeEach(() => {
     jest.clearAllMocks()
@@ -91,7 +91,7 @@ describe("EncounterActionBar", () => {
       const characterInVehicle = {
         ...mockCharacter,
         driving: { id: "vehicle1", name: "Car" },
-      }
+      } as unknown as Character
 
       render(
         <EncounterActionBar
@@ -160,7 +160,7 @@ describe("EncounterActionBar", () => {
       const characterInVehicle = {
         ...mockCharacter,
         driving: { id: "vehicle1", name: "Car" },
-      }
+      } as unknown as Character
 
       render(
         <EncounterActionBar

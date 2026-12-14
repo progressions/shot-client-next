@@ -12,7 +12,7 @@ import { useClient, useToast, useApp } from "@/contexts"
 
 export interface OnboardingModuleProps {
   user: {
-    onboarding_progress: OnboardingProgress
+    onboarding_progress?: OnboardingProgress
   }
 }
 
@@ -54,11 +54,14 @@ export const OnboardingModule: React.FC<OnboardingModuleProps> = ({ user }) => {
         )
       } else {
         // OnboardingCarousel is shown - dismiss current milestone or entire onboarding
-        if (onboarding_progress.next_milestone?.timestamp_field) {
+        const milestoneField =
+          onboarding_progress.next_milestone?.timestamp_field ||
+          onboarding_progress.next_milestone?.timestampField
+        if (milestoneField) {
           // Dismiss current milestone by setting its timestamp field
-          dismissField = onboarding_progress.next_milestone.timestamp_field
+          dismissField = milestoneField
           console.log(
-            `Dismissing current milestone (${onboarding_progress.next_milestone.key}) by setting ${dismissField}`
+            `Dismissing current milestone (${onboarding_progress.next_milestone?.key}) by setting ${dismissField}`
           )
         } else {
           // No specific milestone, dismiss entire onboarding
@@ -153,7 +156,7 @@ export const OnboardingModule: React.FC<OnboardingModuleProps> = ({ user }) => {
             }}
           >
             <DismissButton />
-            <CampaignOnboarding currentPath={pathname} />
+            <CampaignOnboarding currentPath={pathname || ""} />
           </Paper>
         </Box>
       </Slide>
@@ -195,7 +198,7 @@ export const OnboardingModule: React.FC<OnboardingModuleProps> = ({ user }) => {
           <DismissButton />
           <OnboardingCarousel
             progress={onboarding_progress}
-            currentPath={pathname}
+            currentPath={pathname || ""}
           />
         </Paper>
       </Box>

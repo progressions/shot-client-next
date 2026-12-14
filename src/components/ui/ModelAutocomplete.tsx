@@ -26,7 +26,8 @@ type ModelAutocompleteProps = {
   onInputChange?: (
     event: React.SyntheticEvent,
     value: string,
-    reason: "input" | "reset" | "clear"
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    reason: any
   ) => void
   /** Optional callback for input blur events */
   onBlur?: (event: React.FocusEvent<HTMLElement>) => void

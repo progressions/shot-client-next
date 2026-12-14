@@ -31,7 +31,9 @@ export default function BasePanel({
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
-        {icon && React.cloneElement(icon as React.ReactElement, { size: 24 })}
+        {icon &&
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          React.cloneElement(icon as React.ReactElement<any>, { size: 24 })}
         <Typography variant="h6" component="h2">
           {title}
         </Typography>

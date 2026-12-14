@@ -59,7 +59,7 @@ export interface MediaLibraryStats {
   attached: number
   uploaded: number
   ai_generated: number
-  notion_imported: number
+  notion_imported?: number
   total_size_bytes: number
 }
 
@@ -67,6 +67,7 @@ export interface MediaLibraryListResponse {
   images: MediaImage[]
   meta: {
     page: number
+    current_page?: number
     per_page: number
     total_count: number
     total_pages: number
@@ -86,7 +87,7 @@ export type SortOrder = "asc" | "desc"
 export interface MediaLibraryFilters {
   status?: MediaImageStatus | "all"
   source?: MediaImageSource | "all"
-  entity_type?: MediaImageEntityType | ""
+  entity_type?: MediaImageEntityType | string
   sort?: MediaLibrarySortField
   order?: SortOrder
   page?: number

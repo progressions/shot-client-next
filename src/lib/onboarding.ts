@@ -5,6 +5,7 @@ export interface OnboardingMilestone {
   targetPages: string[]
   targetElement: string
   timestampField: keyof OnboardingProgress
+  timestamp_field?: keyof OnboardingProgress
   suggestedName?: string
 }
 

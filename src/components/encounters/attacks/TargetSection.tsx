@@ -10,7 +10,7 @@ import {
 } from "@mui/material"
 import { useTheme } from "@mui/material/styles"
 import { CS, CES } from "@/services"
-import type { TargetSectionProps, Encounter } from "@/types"
+import type { TargetSectionProps, Encounter, DefenseChoice } from "@/types"
 import { NumberField } from "@/components/ui"
 import CharacterSelector from "../CharacterSelector"
 import { getDefenseModifiersText } from "./defenseModifierUtils"
@@ -589,7 +589,9 @@ export default function TargetSection({
                                   [targetId]: dodgeDefense,
                                 }
 
-                                const newDefenseChoices = {
+                                const newDefenseChoices: {
+                                  [targetId: string]: DefenseChoice
+                                } = {
                                   ...defenseChoicePerTarget,
                                   [targetId]: "dodge",
                                 }
@@ -666,7 +668,9 @@ export default function TargetSection({
                                       [targetId]: dodgeDefense,
                                     }
 
-                                    const newDefenseChoices = {
+                                    const newDefenseChoices: {
+                                      [targetId: string]: DefenseChoice
+                                    } = {
                                       ...defenseChoicePerTarget,
                                       [targetId]: "fortune",
                                     }
@@ -815,7 +819,9 @@ export default function TargetSection({
                                       [targetId]: dodgeDefense,
                                     }
 
-                                    const newDefenseChoices = {
+                                    const newDefenseChoices: {
+                                      [targetId: string]: DefenseChoice
+                                    } = {
                                       ...defenseChoicePerTarget,
                                       [targetId]: "dodge",
                                     }

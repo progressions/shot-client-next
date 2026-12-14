@@ -284,30 +284,26 @@ describe("DiceService", () => {
       expect(typeof result.boxcars).toBe("boolean")
 
       // All rolls should be between 1-6
-      result.positiveRolls.forEach(roll => {
+      const positiveRolls = result.positiveRolls ?? []
+      const negativeRolls = result.negativeRolls ?? []
+      positiveRolls.forEach(roll => {
         expect(roll).toBeGreaterThanOrEqual(1)
         expect(roll).toBeLessThanOrEqual(6)
       })
-      result.negativeRolls.forEach(roll => {
+      negativeRolls.forEach(roll => {
         expect(roll).toBeGreaterThanOrEqual(1)
         expect(roll).toBeLessThanOrEqual(6)
       })
 
       // Totals should match sum of rolls
-      const positiveSum = result.positiveRolls.reduce(
-        (sum, roll) => sum + roll,
-        0
-      )
-      const negativeSum = result.negativeRolls.reduce(
-        (sum, roll) => sum + roll,
-        0
-      )
+      const positiveSum = positiveRolls.reduce((sum, roll) => sum + roll, 0)
+      const negativeSum = negativeRolls.reduce((sum, roll) => sum + roll, 0)
       expect(result.positive).toBe(positiveSum)
       expect(result.negative).toBe(negativeSum)
       expect(result.result).toBe(positiveSum - negativeSum)
 
       // Boxcars logic
-      if (result.positiveRolls[0] === 6 && result.negativeRolls[0] === 6) {
+      if (positiveRolls[0] === 6 && negativeRolls[0] === 6) {
         expect(result.boxcars).toBe(true)
       } else {
         expect(result.boxcars).toBe(false)

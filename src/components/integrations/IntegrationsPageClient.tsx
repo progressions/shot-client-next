@@ -83,7 +83,7 @@ export default function IntegrationsPageClient({
               Current Campaign: <strong>{campaign?.name}</strong>
             </Alert>
 
-            {hasAdminPermission ? (
+            {hasAdminPermission && campaign ? (
               <NotionIntegrationPanel campaign={campaign} />
             ) : (
               <Alert severity="warning" icon={<Icon keyword="Warning" />}>

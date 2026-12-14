@@ -13,7 +13,8 @@ import type { FormStateType } from "@/reducers"
 type EditJunctureCategoryProps = {
   weapon: Weapon
   updateWeapon: (weapon: Weapon) => Promise<void>
-  state: FormStateType<Weapon>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  state: FormStateType<any>
 }
 
 export default function EditJunctureCategory({

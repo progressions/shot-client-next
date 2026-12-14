@@ -36,13 +36,13 @@ interface ActionZoneProps {
   // Target info
   selectedTargetIds: string[]
   allShots: Shot[]
-  attacker: Character | null
+  attacker?: Character | null
 
   // Multi-target
   showMultiTargetResults: boolean
   multiTargetResults: Array<{
     targetId: string
-    outcome: number
+    outcome?: number
     wounds: number
   }>
 

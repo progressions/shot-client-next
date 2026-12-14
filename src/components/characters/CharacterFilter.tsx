@@ -26,10 +26,11 @@ type OmitType =
 type CharacterFilterProps = {
   // value is the ID of the selected character
   value?: string | null
-  setSelectedChild: (character: Character | null) => void
+  setSelectedChild?: (character: Character | null) => void
   addMember?: (character: Character) => void
   dispatch?: React.Dispatch<FormStateData>
-  omit: OmitType[]
+  omit?: OmitType[]
+  exclude?: string[]
   // Optional initial character type to pre-populate the filter
   defaultCharacterType?: string | null
 }

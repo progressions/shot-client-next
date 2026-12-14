@@ -11,7 +11,9 @@ export const OnboardingClientWrapper: React.FC = () => {
 
   // Hide onboarding module on Player View - keep that view focused on gameplay
   // Use [^/]+ to match both numeric IDs and UUIDs
-  const isPlayerView = /^\/encounters\/[^/]+\/play\/[^/]+$/.test(pathname)
+  const isPlayerView = pathname
+    ? /^\/encounters\/[^/]+\/play\/[^/]+$/.test(pathname)
+    : false
 
   // Only show onboarding for gamemasters - players don't need to set up campaigns
   if (

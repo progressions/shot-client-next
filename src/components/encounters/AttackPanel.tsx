@@ -26,6 +26,7 @@ import { useAttackPanelController } from "./attacks/useAttackPanelController"
 
 interface AttackPanelProps {
   onComplete?: () => void
+  onClose?: () => void
   preselectedAttacker: Character
 }
 

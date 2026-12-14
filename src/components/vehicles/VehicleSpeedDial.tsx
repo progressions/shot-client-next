@@ -1,5 +1,7 @@
 "use client"
 
+import type { CloseReason, OpenReason } from "@mui/material/SpeedDial"
+
 import FileDownloadIcon from "@mui/icons-material/FileDownload"
 import DeleteIcon from "@mui/icons-material/Delete"
 import ContentCopyIcon from "@mui/icons-material/ContentCopy"
@@ -71,7 +73,8 @@ export default function VehicleSpeedDial({
     setExportingPdf(true)
     try {
       const filename = `${(vehicle.name || "vehicle").replace(/\s+/g, "_")}.pdf`
-      const response = await client.getVehiclePdf(vehicle)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const response = await (client as any).getVehiclePdf?.(vehicle)
       const data = response.data
       const pdfBlob = new Blob([data], { type: "application/pdf" })
       const url = window.URL.createObjectURL(pdfBlob)
@@ -168,7 +171,10 @@ Action Values: ${JSON.stringify(vehicle.actionValues, null, 2)}
       }
     }
 
-  const handleOpen = (_event: SyntheticEvent, reason: string) => {
+  const handleOpen = (
+    _event: SyntheticEvent<unknown, Event>,
+    reason: OpenReason
+  ) => {
     if (reason !== "toggle") {
       return
     }
@@ -176,7 +182,10 @@ Action Values: ${JSON.stringify(vehicle.actionValues, null, 2)}
     setSpeedDialOpen(true)
   }
 
-  const handleClose = (_event: SyntheticEvent, reason: string) => {
+  const handleClose = (
+    _event: SyntheticEvent<unknown, Event>,
+    reason: CloseReason
+  ) => {
     if (reason === "escapeKeyDown") {
       setPersist(false)
       setSpeedDialOpen(false)

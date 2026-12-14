@@ -29,6 +29,7 @@ import { FormActions, useForm } from "@/reducers"
 import { createBacklinksFetcher } from "@/lib/backlinks"
 
 interface ShowProperties {
+  initialIsMobile?: boolean
   adventure: Adventure
 }
 

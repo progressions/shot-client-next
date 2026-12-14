@@ -149,7 +149,11 @@ export default function VehicleDetail({
   const handleLocationSave = async () => {
     try {
       // Update the shot location
-      await client.updateShotLocation(encounter, vehicle.shot_id, newLocation)
+      await client.updateShotLocation(
+        encounter,
+        vehicle.shot_id || "",
+        newLocation
+      )
       toastSuccess(`Updated location for ${vehicle.name}`)
       setLocationDialogOpen(false)
     } catch (error) {

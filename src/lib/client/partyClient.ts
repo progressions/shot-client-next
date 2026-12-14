@@ -32,8 +32,8 @@ export function createPartyClient(deps: ClientDependencies) {
   } = createBaseClient(deps)
 
   async function addCharacterToParty(
-    party: Party | string,
-    character: Character | string
+    party: Party | { id: string } | string,
+    character: Character | { id: string } | string
   ): Promise<AxiosResponse<Party>> {
     const partyId = typeof party === "string" ? party : party.id
     const characterId = typeof character === "string" ? character : character.id
@@ -43,8 +43,8 @@ export function createPartyClient(deps: ClientDependencies) {
   }
 
   async function addVehicleToParty(
-    party: Party | string,
-    vehicle: Vehicle | string
+    party: Party | { id: string } | string,
+    vehicle: Vehicle | { id: string } | string
   ): Promise<AxiosResponse<Party>> {
     const partyId = typeof party === "string" ? party : party.id
     const vehicleId = typeof vehicle === "string" ? vehicle : vehicle.id
@@ -52,7 +52,7 @@ export function createPartyClient(deps: ClientDependencies) {
   }
 
   async function removeCharacterFromParty(
-    party: Party | string,
+    party: Party | { id: string } | string,
     membershipId: string
   ): Promise<AxiosResponse<void>> {
     const partyId = typeof party === "string" ? party : party.id
@@ -60,7 +60,7 @@ export function createPartyClient(deps: ClientDependencies) {
   }
 
   async function removeVehicleFromParty(
-    party: Party | string,
+    party: Party | { id: string } | string,
     membershipId: string
   ): Promise<AxiosResponse<void>> {
     const partyId = typeof party === "string" ? party : party.id
@@ -76,14 +76,14 @@ export function createPartyClient(deps: ClientDependencies) {
   }
 
   async function getParty(
-    party: Party | string,
+    party: Party | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<Party>> {
     return get(apiV2.parties(party), {}, cacheOptions)
   }
 
   async function deleteParty(
-    party: Party | string
+    party: Party | { id: string } | string
   ): Promise<AxiosResponse<void>> {
     return delete_(apiV2.parties(party))
   }
@@ -110,21 +110,21 @@ export function createPartyClient(deps: ClientDependencies) {
   }
 
   async function syncPartyToNotion(
-    party: Party | string
+    party: Party | { id: string } | string
   ): Promise<AxiosResponse<Party>> {
     const partyId = typeof party === "string" ? party : party.id
     return post(`${apiV2.parties({ id: partyId })}/sync`)
   }
 
   async function syncPartyFromNotion(
-    party: Party | string
+    party: Party | { id: string } | string
   ): Promise<AxiosResponse<Party>> {
     const partyId = typeof party === "string" ? party : party.id
     return post(apiV2.syncPartyFromNotion({ id: partyId }))
   }
 
   async function getNotionSyncLogsForParty(
-    party: Party | string,
+    party: Party | { id: string } | string,
     parameters: Parameters_ = {},
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<NotionSyncLogsResponse>> {
@@ -138,7 +138,7 @@ export function createPartyClient(deps: ClientDependencies) {
   }
 
   async function pruneNotionSyncLogsForParty(
-    party: Party | string,
+    party: Party | { id: string } | string,
     daysOld: number = 30
   ): Promise<
     AxiosResponse<{ pruned_count: number; days_old: number; message: string }>
@@ -158,8 +158,8 @@ export function createPartyClient(deps: ClientDependencies) {
   }
 
   async function addPartyToFight(
-    party: Party | string,
-    fight: Fight | string
+    party: Party | { id: string } | string,
+    fight: Fight | { id: string } | string
   ): Promise<AxiosResponse<Party>> {
     return post(api.addPartyToFight(party, fight))
   }
@@ -173,7 +173,7 @@ export function createPartyClient(deps: ClientDependencies) {
   }
 
   async function applyTemplate(
-    party: Party | string,
+    party: Party | { id: string } | string,
     templateKey: string
   ): Promise<AxiosResponse<Party>> {
     const partyId = typeof party === "string" ? party : party.id
@@ -183,7 +183,7 @@ export function createPartyClient(deps: ClientDependencies) {
   }
 
   async function addSlot(
-    party: Party | string,
+    party: Party | { id: string } | string,
     slot: {
       role: PartyRole
       character_id?: string | null
@@ -196,7 +196,7 @@ export function createPartyClient(deps: ClientDependencies) {
   }
 
   async function updateSlot(
-    party: Party | string,
+    party: Party | { id: string } | string,
     slotId: string,
     attrs: {
       role?: PartyRole
@@ -210,7 +210,7 @@ export function createPartyClient(deps: ClientDependencies) {
   }
 
   async function removeSlot(
-    party: Party | string,
+    party: Party | { id: string } | string,
     slotId: string
   ): Promise<AxiosResponse<void>> {
     const partyId = typeof party === "string" ? party : party.id
@@ -218,7 +218,7 @@ export function createPartyClient(deps: ClientDependencies) {
   }
 
   async function reorderSlots(
-    party: Party | string,
+    party: Party | { id: string } | string,
     slotIds: string[]
   ): Promise<AxiosResponse<Party>> {
     const partyId = typeof party === "string" ? party : party.id
@@ -228,7 +228,7 @@ export function createPartyClient(deps: ClientDependencies) {
   }
 
   async function populateSlot(
-    party: Party | string,
+    party: Party | { id: string } | string,
     slotId: string,
     characterId: string
   ): Promise<AxiosResponse<Party>> {
@@ -236,7 +236,7 @@ export function createPartyClient(deps: ClientDependencies) {
   }
 
   async function clearSlot(
-    party: Party | string,
+    party: Party | { id: string } | string,
     slotId: string
   ): Promise<AxiosResponse<Party>> {
     return updateSlot(party, slotId, { character_id: null, vehicle_id: null })

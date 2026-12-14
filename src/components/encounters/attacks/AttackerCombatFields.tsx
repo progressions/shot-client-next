@@ -17,12 +17,8 @@ import { NumberField } from "@/components/ui"
 
 interface AttackerCombatFieldsProps {
   formState: { data: AttackFormData }
-  dispatchForm: (action: {
-    type: string
-    name?: string
-    value?: unknown
-    updates?: Partial<AttackFormData>
-  }) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  dispatchForm: (action: any) => void
   attacker: Character | null
   attackerWeapons: Weapon[]
   selectedTargetIds: string[]

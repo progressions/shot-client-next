@@ -37,7 +37,13 @@ export function createSchtickClient(deps: ClientDependencies) {
   async function getSchtickCategories(
     parameters: Parameters_ = {},
     cacheOptions: CacheOptions = {}
-  ): Promise<AxiosResponse<{ categories: string[] }>> {
+  ): Promise<
+    AxiosResponse<{
+      categories?: string[]
+      general?: string[]
+      core?: string[]
+    }>
+  > {
     const query = queryParams(parameters)
     return get(`${apiV2.schtickCategories()}?${query}`, {}, cacheOptions)
   }
@@ -51,7 +57,7 @@ export function createSchtickClient(deps: ClientDependencies) {
   }
 
   async function getSchtick(
-    schtick: Schtick | string,
+    schtick: Schtick | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<Schtick>> {
     return get(apiV2.schticks(schtick), {}, cacheOptions)
@@ -78,7 +84,7 @@ export function createSchtickClient(deps: ClientDependencies) {
   }
 
   async function getCharacterSchticks(
-    character: Character | string,
+    character: Character | { id: string } | string,
     parameters: Parameters_ = {},
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<SchticksResponse>> {
@@ -91,7 +97,7 @@ export function createSchtickClient(deps: ClientDependencies) {
   }
 
   async function addSchtick(
-    character: Character | string,
+    character: Character | { id: string } | string,
     schtick: Schtick
   ): Promise<AxiosResponse<Character>> {
     return post(apiV2.characterSchticks(character), { schtick: schtick })
@@ -102,8 +108,8 @@ export function createSchtickClient(deps: ClientDependencies) {
   }
 
   async function removeSchtick(
-    character: Character | string,
-    schtick: Schtick | string
+    character: Character | { id: string } | string,
+    schtick: Schtick | { id: string } | string
   ): Promise<AxiosResponse<void>> {
     return delete_(apiV2.characterSchticks(character, schtick))
   }

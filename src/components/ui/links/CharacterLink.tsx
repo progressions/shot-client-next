@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react"
 import { useApp } from "@/contexts"
 import { usePathname } from "next/navigation"
+import type { Character } from "@/types"
 import EntityLink from "./EntityLink"
 import dynamic from "next/dynamic"
 
@@ -14,11 +15,14 @@ const CharacterPopup = dynamic(
 
 type CharacterLinkProperties = {
   character: Character
+  href?: string
   data?: string | object
   disablePopup?: boolean
-  children: React.ReactNode
-  sx?: React.CSSProperties
+  children?: React.ReactNode
+  sx?: React.CSSProperties | Record<string, unknown>
   noUnderline?: boolean
+  "data-mention-id"?: string
+  "data-mention-class-name"?: string
 }
 
 export default function CharacterLink({

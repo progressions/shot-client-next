@@ -18,6 +18,8 @@ export type FormStateData = {
   seasons: number[]
   meta: PaginationMeta
   filters: {
+    visibility?: string
+    [key: string]: unknown
     sort: string
     order: string
     page: number
@@ -66,7 +68,7 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
   ])
 
   const fetchFights = useCallback(
-    async filters => {
+    async (filters: Record<string, unknown>) => {
       if (isFetching.current) return
       isFetching.current = true
       try {

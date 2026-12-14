@@ -19,6 +19,8 @@ export type FormStateData = {
   archetypes: string[]
   meta: PaginationMeta
   filters: {
+    visibility?: string
+    [key: string]: unknown
     sort: string
     order: string
     campaign_type: string
@@ -44,7 +46,7 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const isInitialRender = useRef(true)
 
   const fetchCampaigns = useCallback(
-    async filters => {
+    async (filters: Record<string, unknown>) => {
       try {
         console.log("🔄 Fetching campaigns with filters:", filters)
         const response = await client.getCampaigns(filters)
@@ -61,7 +63,11 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
         })
       } catch (error) {
         console.error("❌ Fetch campaigns error:", error)
-        console.error("Error details:", error.response?.data || error.message)
+        const err = error as {
+          response?: { data?: unknown }
+          message?: string
+        }
+        console.error("Error details:", err?.response?.data || err?.message)
       }
     },
     [client, dispatchForm]

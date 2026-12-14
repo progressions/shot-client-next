@@ -1,11 +1,12 @@
 "use client"
+import type { Campaign } from "@/types"
 
 import { Stack, Typography } from "@mui/material"
 import { CampaignDetail } from "@/components/campaigns"
 import { useToast } from "@/contexts"
 
 type CampaignsMobileProps = {
-  formState
+  formState: { data: { campaigns: Campaign[] } }
 }
 
 export default function CampaignsMobile({ formState }: CampaignsMobileProps) {

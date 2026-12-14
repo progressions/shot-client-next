@@ -54,7 +54,7 @@ const StyledBox = styled(Box)(({ theme }) => ({
 
 interface JoinFightButtonProps {
   fight: Fight
-  onClick: () => void
+  onClick?: () => void
 }
 
 export const JoinFightButton = ({ fight }: JoinFightButtonProps) => {

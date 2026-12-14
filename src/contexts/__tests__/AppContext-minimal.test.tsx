@@ -320,7 +320,7 @@ describe("WebSocket Subscription Management", () => {
           {campaignData ? "has-data" : "no-data"}
         </div>
         <div data-testid="has-subscribe-function">
-          {subscribeToEntity ? "true" : "false"}
+          {typeof subscribeToEntity === "function" ? "true" : "false"}
         </div>
       </div>
     )

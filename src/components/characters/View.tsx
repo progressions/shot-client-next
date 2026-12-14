@@ -9,6 +9,7 @@ import type { FormStateData } from "@/components/characters/List"
 import type { FilterOption } from "@/components/ui/filters/EntityFilters"
 
 interface ViewProps {
+  initialIsMobile?: boolean
   viewMode: "table" | "mobile"
   formState: FormStateType<FormStateData>
   dispatchForm: (action: FormStateAction<FormStateData>) => void
@@ -18,7 +19,7 @@ export default function View({ viewMode, formState, dispatchForm }: ViewProps) {
   const { user } = useApp()
 
   const updateFilters = useCallback(
-    filters => {
+    (filters: Record<string, unknown>) => {
       dispatchForm({
         type: FormActions.UPDATE,
         name: "filters",
@@ -68,9 +69,10 @@ export default function View({ viewMode, formState, dispatchForm }: ViewProps) {
   }
 
   // Build current filter values including search and other GenericFilter fields
-  const currentFilters: Record<string, boolean | string | null> = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const currentFilters: Record<string, any> = {
     visibility:
-      formState.data.filters.visibility ||
+      (formState.data.filters.visibility as string) ||
       (formState.data.filters.show_hidden === true ? "all" : "visible"),
     ...formState.data.filters, // Include all filters for GenericFilter fields
   }
@@ -78,7 +80,7 @@ export default function View({ viewMode, formState, dispatchForm }: ViewProps) {
   // Add template_filter value if admin
   if (user?.admin) {
     currentFilters.template_filter =
-      formState.data.filters.template_filter || "non-templates"
+      (formState.data.filters.template_filter as string) || "non-templates"
   }
 
   return (

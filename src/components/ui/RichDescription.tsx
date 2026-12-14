@@ -241,7 +241,7 @@ export function RichDescription({
         </MuiLink>
       ),
       img: ({ src, alt }) => {
-        if (!src) return null
+        if (!src || typeof src !== "string") return null
         return (
           <Box
             component="img"

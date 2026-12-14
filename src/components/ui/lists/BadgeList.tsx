@@ -84,7 +84,10 @@ export function BadgeList({
   return (
     <Stack direction="column" spacing={1} sx={{ mt: 2 }}>
       {!items.length && (
-        <Badge entity={{ name: "No items found" }} disableAvatar={true}>
+        <Badge
+          entity={{ id: "empty", name: "No items found" }}
+          disableAvatar={true}
+        >
           No items found
         </Badge>
       )}

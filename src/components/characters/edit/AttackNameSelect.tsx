@@ -2,13 +2,14 @@
 
 import type { Character } from "@/types"
 import { useEffect } from "react"
-import { Select, MenuItem } from "@mui/material"
+import { Select, MenuItem, type SelectChangeEvent } from "@mui/material"
 import { CS } from "@/services"
 
 type AttackValueEditProps = {
   attack: string
   name: string
-  value: number | string | null
+  size?: "small" | "large"
+  value?: number | string | null
   character: Character
   setCharacter: (character: Character) => void
   updateCharacter: (updatedCharacter: Character) => Promise<void>
@@ -48,10 +49,8 @@ export default function AttackValueEdit({
     return ""
   }
 
-  const handleAttackNameChange = (
-    event: React.ChangeEvent<{ value: unknown }>
-  ) => {
-    const newName = event.target.value as string
+  const handleAttackNameChange = (event: SelectChangeEvent<string>) => {
+    const newName = event.target.value
     setSelectedName(newName)
   }
 
@@ -65,7 +64,7 @@ export default function AttackValueEdit({
         sites: undefined,
         schticks: undefined,
         parties: undefined,
-      })
+      } as unknown as Character)
     }
   }
 

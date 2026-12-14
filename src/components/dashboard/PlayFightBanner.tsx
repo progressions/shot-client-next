@@ -66,7 +66,7 @@ export default function FightBanner({ fight }: FightProperties) {
         <Typography variant="h5" color="white" textAlign="center" gutterBottom>
           <FightName fight={fight} />
         </Typography>
-        <RichTextRenderer html={fight.description} />
+        <RichTextRenderer html={fight.description || ""} />
         <JoinFightButton fight={fight} />
       </Box>
     </Box>

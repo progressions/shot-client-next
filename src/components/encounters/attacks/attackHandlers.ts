@@ -24,8 +24,9 @@ type AttackFormState = {
 interface MultiTargetResult {
   targetId: string
   targetName: string
-  defense: number
-  toughness: number
+  defense?: number
+  toughness?: number
+  outcome?: number
   wounds: number
 }
 

@@ -2,10 +2,10 @@ import { Alert as MuiAlert } from "@mui/material"
 import { SystemStyleObject, Theme } from "@mui/system"
 
 type AlertProps = {
-  status: {
+  status?: {
     severity: "error" | "warning" | "info" | "success"
     message: string
-  }
+  } | null
   sx?: SystemStyleObject<Theme>
 }
 

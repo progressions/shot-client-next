@@ -1,10 +1,11 @@
 import { AxiosError } from "axios"
 import type { BackendErrorResponse } from "@/types"
-import { FormActions } from "@/reducers"
+import { FormActions, type FormStateAction } from "@/reducers"
 
 export function handleError(
   err: Error | AxiosError<BackendErrorResponse> | unknown,
-  dispatchForm: (action: { type: FormActions; payload?: unknown }) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  dispatchForm: (action: FormStateAction<any>) => void
 ) {
   let errorMessage = "An unexpected error occurred"
   if (err instanceof AxiosError) {

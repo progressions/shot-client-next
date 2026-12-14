@@ -20,6 +20,7 @@ import type { User } from "@/types"
 
 type FormStateData = User & {
   image?: File | null
+  imagePreview?: string | null
 }
 
 interface ProfileFormProps {
@@ -141,7 +142,7 @@ export default function ProfileForm({ user, onSave }: ProfileFormProps) {
       value: user.email || "",
     })
     dispatchForm({ type: FormActions.UPDATE, name: "image", value: null })
-    dispatchForm({ type: FormActions.CLEAR_ERROR })
+    dispatchForm({ type: FormActions.ERROR, payload: null })
   }
 
   return (
@@ -154,7 +155,7 @@ export default function ProfileForm({ user, onSave }: ProfileFormProps) {
         <Grid size={{ xs: 12, md: 3 }}>
           <Box display="flex" flexDirection="column" alignItems="center">
             <Avatar
-              src={data.imagePreview || user.image_url}
+              src={data.imagePreview || user.image_url || undefined}
               sx={{ width: 80, height: 80, mb: 2 }}
             >
               {user.name

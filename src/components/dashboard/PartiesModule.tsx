@@ -76,7 +76,7 @@ export default function PartiesModule({
     small: "sm",
     medium: "md",
     large: "lg",
-  }
+  } as const
   const abbrevSize = sizeMap[size] || "md"
 
   if (loading) {

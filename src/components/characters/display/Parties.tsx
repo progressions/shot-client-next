@@ -6,7 +6,9 @@ import { Manager, Icon, InfoLink } from "@/components/ui"
 
 type PartiesProperties = {
   character: Character
-  updateCharacter?: (character: Character) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setCharacter?: (character: any) => void
+  updateCharacter?: (character: Character) => void | Promise<void>
 }
 
 export default function Parties({

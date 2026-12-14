@@ -49,7 +49,7 @@ export function createChaseRelationshipClient(deps: ClientDependencies) {
   }
 
   async function getChaseRelationshipsForFight(
-    fight: Fight | string,
+    fight: Fight | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<ChaseRelationshipsResponse>> {
     const fight_id = typeof fight === "string" ? fight : fight.id
@@ -57,7 +57,7 @@ export function createChaseRelationshipClient(deps: ClientDependencies) {
   }
 
   async function getChaseRelationshipsForVehicle(
-    vehicle: Vehicle | string,
+    vehicle: Vehicle | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<ChaseRelationshipsResponse>> {
     const vehicle_id = typeof vehicle === "string" ? vehicle : vehicle.id

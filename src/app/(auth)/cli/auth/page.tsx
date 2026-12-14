@@ -26,7 +26,7 @@ export default function CliAuthPage() {
   const [approved, setApproved] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const code = searchParams.get("code")
+  const code = searchParams?.get("code") ?? null
 
   // Check if user is logged in using useApp's loading state
   useEffect(() => {
@@ -58,7 +58,9 @@ export default function CliAuthPage() {
         let message = "Failed to approve authorization"
 
         if (response && typeof response === "object") {
-          const data = response.data as Record<string, unknown> | undefined
+          const data = response.data as unknown as
+            | Record<string, unknown>
+            | undefined
 
           if (
             data &&

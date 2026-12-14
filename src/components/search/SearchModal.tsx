@@ -210,7 +210,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
     (item: SearchableEntity) => {
       const entityClass =
         "entity_class" in item ? item.entity_class : getEntityClass(item)
-      const url = getUrl(entityClass, item.id, item.name)
+      const url = getUrl(entityClass || "Character", item.id, item.name)
       router.push(url)
       onClose()
     },

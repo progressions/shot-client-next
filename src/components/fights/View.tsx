@@ -1,20 +1,21 @@
 "use client"
 import { useCallback } from "react"
 import { Box } from "@mui/material"
-import { FormActions, FormStateType } from "@/reducers"
+import { FormActions, FormStateType, type FormStateAction } from "@/reducers"
 import { FightDetail, Table } from "@/components/fights"
 import { FilterAccordion, GridView, SortControls } from "@/components/ui"
 import type { FormStateData } from "@/components/fights/List"
 
 interface ViewProps {
+  initialIsMobile?: boolean
   viewMode: "table" | "mobile"
   formState: FormStateType<FormStateData>
-  dispatchForm: (action: FormStateType<FormStateData>) => void
+  dispatchForm: (action: FormStateAction<FormStateData>) => void
 }
 
 export default function View({ viewMode, formState, dispatchForm }: ViewProps) {
   const updateFilters = useCallback(
-    filters => {
+    (filters: Record<string, unknown>) => {
       dispatchForm({
         type: FormActions.UPDATE,
         name: "filters",

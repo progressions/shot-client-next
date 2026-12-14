@@ -11,11 +11,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { FormActions, useForm } from "@/reducers"
 
-interface Client {
-  [key: string]: (
-    params: Record<string, unknown>
-  ) => Promise<{ data: Record<string, unknown> }>
-}
+import type { Client } from "@/lib"
 
 /**
  * Hook for managing autocomplete filter state and data fetching.
@@ -45,20 +41,19 @@ interface Client {
 export function useAutocompleteFilters(
   pluralChildEntityName: string,
   client: Client,
-  initialFilters: Record<string, string | boolean | null> = {}
+  initialFilters: Record<string, string | number | boolean | null> = {}
 ) {
   const [loading, setLoading] = useState(true)
-  const contextualFilters: Record<string, string | boolean | null> = useMemo(
-    () => initialFilters,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
-  )
+  const contextualFilters: Record<string, string | number | boolean | null> =
+    useMemo(
+      () => initialFilters,
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      []
+    )
 
   const { formState, dispatchForm } = useForm<{
-    data: {
-      filters: Record<string, string | boolean | null>
-      [key: string]: unknown
-    }
+    filters: Record<string, string | number | boolean | null>
+    [key: string]: unknown
   }>({
     characters: [],
     factions: [],
@@ -87,10 +82,11 @@ export function useAutocompleteFilters(
   }, [contextualFilters, dispatchForm])
 
   const fetchChildrenForAutocomplete = useCallback(
-    async (localFilters: Record<string, string | boolean | null>) => {
+    async (localFilters: Record<string, string | number | boolean | null>) => {
       try {
         const funcName = `get${pluralChildEntityName}`
-        const getFunc = client[funcName]
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const getFunc = (client as Record<string, any>)[funcName]
 
         if (typeof getFunc !== "function") {
           console.error(`Function ${funcName} does not exist on client`)
@@ -135,7 +131,7 @@ export function useAutocompleteFilters(
   }, [filters, fetchChildrenForAutocomplete])
 
   const updateFilters = useCallback(
-    (filters: Record<string, string | boolean | null>) => {
+    (filters: Record<string, string | number | boolean | null>) => {
       const mergedFilters = {
         ...contextualFilters,
         ...formState.data.filters,

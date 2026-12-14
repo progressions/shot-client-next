@@ -61,7 +61,7 @@ export function createAuthClient(deps: ClientDependencies) {
     formData: FormData
   ): Promise<AxiosResponse<User>>
   async function updateUser(
-    userOrId: User | string,
+    userOrId: User | { id: string } | string,
     formData?: FormData
   ): Promise<AxiosResponse<User>> {
     if (typeof userOrId === "string" && formData) {
@@ -87,7 +87,7 @@ export function createAuthClient(deps: ClientDependencies) {
   }
 
   async function getUser(
-    user: User | string,
+    user: User | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<User>> {
     return get(api.adminUsers(user), {}, cacheOptions)

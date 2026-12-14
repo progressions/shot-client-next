@@ -35,6 +35,7 @@ import { useEntity } from "@/hooks"
 import { FormActions, useForm } from "@/reducers"
 
 interface ShowProperties {
+  initialIsMobile?: boolean
   campaign: Campaign
 }
 
@@ -203,7 +204,9 @@ export default function Show({ campaign: initialCampaign }: ShowProperties) {
                       await handleChangeAndSave({
                         target: {
                           name: "ai_generation_enabled",
-                          value: newValue,
+                          value: String(newValue),
+                          checked: newValue,
+                          type: "checkbox",
                         },
                       })
                       // Update global campaign context after successful API save

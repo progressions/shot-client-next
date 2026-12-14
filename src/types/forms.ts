@@ -6,10 +6,12 @@ import { PaginationMeta } from "./types"
  */
 export interface TableFormState {
   meta: PaginationMeta
-  page: number
-  sort: string
-  order: string
-  drawerOpen: boolean
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  filters?: Record<string, any>
+  page?: number
+  sort?: string
+  order?: string
+  drawerOpen?: boolean
 }
 
 /**

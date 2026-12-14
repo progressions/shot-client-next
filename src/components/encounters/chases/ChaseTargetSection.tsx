@@ -17,7 +17,7 @@ import { TargetDisplay } from "@/components/encounters"
 import VehicleStatsDisplay from "@/components/vehicles/VehicleStatsDisplay"
 
 // Character with shot-specific data from encounter
-interface CharacterWithShotData extends Character {
+type CharacterWithShotData = Character & {
   driving_id?: string
   current_shot?: number | string | null
 }
@@ -26,11 +26,8 @@ interface ChaseTargetSectionProps {
   shots: Shot[] // All shots from encounter
   vehicles: Vehicle[] // All vehicles from encounter
   formState: { data: ChaseFormData }
-  dispatchForm: (action: {
-    type: string
-    name?: string
-    value?: unknown
-  }) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  dispatchForm: (action: any) => void
   target: Character | null // Character who is driving
   attacker: Character | null // Attacker character
   attackerShotId?: string
@@ -292,13 +289,8 @@ export default function ChaseTargetSection({
                   label="Crunch"
                   labelBackgroundColor="#312A21"
                   value={
-                    parseInt(
-                      (
-                        formState.data as ChaseFormData & {
-                          targetCrunch?: string
-                        }
-                      ).targetCrunch?.toString() || "0"
-                    ) || 0
+                    parseInt(formState.data.targetCrunch?.toString() || "0") ||
+                    0
                   }
                   size="small"
                   width="80px"

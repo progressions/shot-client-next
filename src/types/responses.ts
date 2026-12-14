@@ -52,12 +52,16 @@ export interface FactionsResponse {
 export interface SitesResponse {
   sites: Site[]
   factions: Faction[]
+  types?: string[]
+  archetypes?: Archetype[]
   meta: PaginationMeta
 }
 
 export interface JuncturesResponse {
   junctures: Juncture[]
   factions: Faction[]
+  types?: string[]
+  archetypes?: Archetype[]
   meta: PaginationMeta
 }
 
@@ -108,6 +112,9 @@ export interface NotionSyncLogsResponse {
 export interface VehiclesResponse {
   vehicles: Vehicle[]
   meta: PaginationMeta
+  factions?: Faction[]
+  types?: string[]
+  archetypes?: VehicleArchetype[]
 }
 
 export interface VehicleArchetypesResponse {
@@ -128,6 +135,9 @@ export type BackendErrorResponse = {
 
 export interface UsersResponse {
   users: User[]
+  factions?: Faction[]
+  types?: string[]
+  archetypes?: Archetype[]
   meta: PaginationMeta
 }
 
@@ -138,8 +148,9 @@ export interface CampaignsResponse {
 
 export interface PaginationMeta {
   current_page: number
-  next_page: number | null
-  prev_page: number | null
+  next_page?: number | null
+  prev_page?: number | null
+  per_page?: number
   total_pages: number
   total_count: number
 }

@@ -204,7 +204,7 @@ export default function ShotCounter() {
       <Box sx={{ mb: 2, mt: 1 }}>
         <CharacterSelector
           shots={allVisibleShots}
-          selectedShotId={selectedActorId}
+          selectedShotId={selectedActorId || undefined}
           onSelect={handleCharacterSelect}
         />
       </Box>

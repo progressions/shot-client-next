@@ -189,7 +189,7 @@ describe("EntityActiveToggle", () => {
     })
 
     it("should disable toggle during update", async () => {
-      let resolvePromise
+      let resolvePromise!: (value?: unknown) => void
       mockHandleChangeAndSave.mockImplementation(
         () =>
           new Promise(resolve => {
@@ -230,7 +230,7 @@ describe("EntityActiveToggle", () => {
     })
 
     it("should optimistically update UI before API call completes", async () => {
-      let resolvePromise
+      let resolvePromise!: (value?: unknown) => void
       mockHandleChangeAndSave.mockImplementation(
         () =>
           new Promise(resolve => {

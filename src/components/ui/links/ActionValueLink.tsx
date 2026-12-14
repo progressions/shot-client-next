@@ -16,6 +16,8 @@ export default function ActionValueLink({
 }: ActionValueLinkProperties) {
   const entity: Entity = {
     id: name,
+    name,
+    image_url: "",
     entity_class: "ActionValue",
   }
 

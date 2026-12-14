@@ -181,7 +181,7 @@ export default function CharacterDetail({
     try {
       // Update shot to null to hide the character
       await client.updateCharacterShot(encounter, character, {
-        shot_id: character.shot_id,
+        shot_id: character.shot_id || "",
         current_shot: null,
       })
       toastSuccess(`${character.name} is now hidden`)
@@ -195,7 +195,7 @@ export default function CharacterDetail({
     try {
       // Update shot to 0 to show the character
       await client.updateCharacterShot(encounter, character, {
-        shot_id: character.shot_id,
+        shot_id: character.shot_id || "",
         current_shot: 0,
       })
       toastSuccess(`${character.name} is now visible at shot 0`)
@@ -243,7 +243,11 @@ export default function CharacterDetail({
   const handleLocationSave = async () => {
     try {
       // Update the shot location
-      await client.updateShotLocation(encounter, character.shot_id, newLocation)
+      await client.updateShotLocation(
+        encounter,
+        character.shot_id || "",
+        newLocation
+      )
       // Update local state immediately for responsive UI
       setCharacter(prev => ({
         ...prev,

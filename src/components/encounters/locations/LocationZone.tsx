@@ -48,7 +48,7 @@ export default function LocationZone({
   isCanvasMode = false,
 }: LocationZoneProps) {
   const { setNodeRef, isOver } = useDroppable({
-    id: location.id,
+    id: location.id || location.name,
   })
 
   const [isDragging, setIsDragging] = useState(false)

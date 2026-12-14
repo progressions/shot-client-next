@@ -16,7 +16,7 @@ import CharacterSelector from "./CharacterSelector"
 import TargetSelector from "./TargetSelector"
 import { TargetDisplay } from "@/components/encounters"
 import BasePanel from "./BasePanel"
-import type { Character } from "@/types"
+import type { Character, Shot, Vehicle } from "@/types"
 import { getAllVisibleShots } from "./attacks/shotSorting"
 
 interface BoostFormData {
@@ -29,6 +29,7 @@ interface BoostFormData {
 
 interface BoostPanelProps {
   onComplete?: () => void
+  onClose?: () => void
   preselectedBooster?: Character
 }
 
@@ -66,7 +67,7 @@ export default function BoostPanel({
   const sortedBoosterShots = useMemo(() => {
     return [...allShots].sort((a, b) => {
       // First by shot position (higher is better)
-      const shotDiff = b.shot - a.shot
+      const shotDiff = (b.shot ?? 0) - (a.shot ?? 0)
       if (shotDiff !== 0) return shotDiff
 
       // Then prioritize PCs and Allies
@@ -93,7 +94,7 @@ export default function BoostPanel({
   )
   const booster = boosterShot?.character || boosterShot?.vehicle
 
-  const targetFilter = (shot, actor) => {
+  const targetFilter = (shot: Shot, actor?: Character | Vehicle) => {
     if (!actor) return true // Show all if no booster selected
 
     const target = shot.character || shot.vehicle

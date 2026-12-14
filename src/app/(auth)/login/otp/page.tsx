@@ -25,7 +25,7 @@ function MagicLinkHandler() {
   const searchParams = useSearchParams()
   const { dispatchCurrentUser } = useClient()
 
-  const token = searchParams.get("token")
+  const token = searchParams?.get("token") ?? null
 
   useEffect(() => {
     const verifyMagicLink = async () => {

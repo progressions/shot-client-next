@@ -207,7 +207,7 @@ export default function List({ initialFilters, initialData }: ListProps) {
       return
     }
 
-    const url = `/media?${queryParams(filters)}`
+    const url = `/media?${queryParams(filters as unknown as Record<string, unknown>)}`
 
     if (isInitialRender.current) {
       // On initial render, just update URL without triggering navigation

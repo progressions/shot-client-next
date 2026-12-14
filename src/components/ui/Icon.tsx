@@ -44,7 +44,7 @@ import { iconColorMap, type Category } from "@/components/ui/iconColors"
  * Valid keyword strings for the Icon component.
  * Each keyword maps to a specific icon and color category.
  */
-type Keyword =
+type BaseKeyword =
   | "Fight"
   | "Fighter"
   | "Character"
@@ -82,9 +82,18 @@ type Keyword =
   | "Account"
   | "Advancement"
   | "AI"
+  | "Adventure"
+  | "Info"
+  | "Warning"
+
+export type Keyword =
+  | BaseKeyword
+  | `${BaseKeyword}s`
+  | "Parties"
+  | (string & {})
 
 // Map keywords to categories
-const categoryMap: Record<Keyword, Category> = {
+const categoryMap: Record<BaseKeyword, Category> = {
   Fight: "Combat",
   Fighter: "Combat",
   Schtick: "Combat",
@@ -122,10 +131,13 @@ const categoryMap: Record<Keyword, Category> = {
   Account: "Interface",
   Advancement: "Utility",
   AI: "Utility",
+  Adventure: "Affiliations",
+  Info: "Interface",
+  Warning: "Interface",
 }
 
 // Map keywords to JSX icon elements
-const iconMap: Record<Keyword, React.ReactElement> = {
+const iconMap: Record<BaseKeyword, React.ReactElement> = {
   Juncture: <IoIosClock />,
   Site: <GiMagicGate />,
   "Feng Shui Site": (
@@ -175,6 +187,9 @@ const iconMap: Record<Keyword, React.ReactElement> = {
   Account: <BadgeIcon />,
   Advancement: <TrendingUpIcon />,
   AI: <SmartToyIcon />,
+  Adventure: <AutoStoriesIcon />,
+  Info: <DescriptionIcon />,
+  Warning: <BoltIcon />,
 }
 
 /**
@@ -185,9 +200,9 @@ const iconMap: Record<Keyword, React.ReactElement> = {
  * @property color - Override the default category-based color
  * @property hoverColor - Override the default category-based hover color
  */
-interface IconProps extends SvgIconProps {
+interface IconProps extends Omit<SvgIconProps, "color"> {
   keyword: Keyword
-  size?: number
+  size?: number | string
   color?: string
   hoverColor?: string
 }
@@ -221,7 +236,7 @@ export const Icon: React.FC<IconProps> = ({
   hoverColor,
   ...props
 }) => {
-  const singularKeyword = pluralize.singular(keyword) as Keyword
+  const singularKeyword = pluralize.singular(keyword) as BaseKeyword
   const iconElement = iconMap[singularKeyword]
   if (!iconElement) return null
   const category = categoryMap[singularKeyword]
@@ -230,7 +245,8 @@ export const Icon: React.FC<IconProps> = ({
     iconColorMap[category]
 
   try {
-    return React.cloneElement(iconElement, {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return React.cloneElement(iconElement as React.ReactElement<any>, {
       ...props,
       size: size || 24,
       color: color || defaultColor,

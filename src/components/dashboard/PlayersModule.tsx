@@ -43,7 +43,7 @@ export default function PlayersModule({
               href={`/users/${player.id}`}
               style={{ color: "#fff", textDecoration: "none" }}
             >
-              <UserName user={player} size={abbrevSize} />
+              <UserName user={player} />
             </Link>
           </Typography>
         </Box>

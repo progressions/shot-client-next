@@ -25,7 +25,7 @@ export function createLocationClient(deps: ClientDependencies) {
    * Get locations for a specific fight
    */
   async function getFightLocations(
-    fight: Fight | string,
+    fight: Fight | { id: string } | string,
     parameters: Parameters_ = {},
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<LocationsResponse>> {
@@ -42,7 +42,7 @@ export function createLocationClient(deps: ClientDependencies) {
    * Get locations for a specific site (template locations)
    */
   async function getSiteLocations(
-    site: Site | string,
+    site: Site | { id: string } | string,
     parameters: Parameters_ = {},
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<LocationsResponse>> {
@@ -59,7 +59,7 @@ export function createLocationClient(deps: ClientDependencies) {
    * Get a single location by ID
    */
   async function getLocation(
-    location: Location | string,
+    location: Location | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<Location>> {
     return get(apiV2.locations(location), {}, cacheOptions)
@@ -69,7 +69,7 @@ export function createLocationClient(deps: ClientDependencies) {
    * Create a location for a fight
    */
   async function createFightLocation(
-    fight: Fight | string,
+    fight: Fight | { id: string } | string,
     location: Partial<Location>
   ): Promise<AxiosResponse<Location>> {
     const fightId = typeof fight === "string" ? fight : fight.id
@@ -80,7 +80,7 @@ export function createLocationClient(deps: ClientDependencies) {
    * Create a location for a site (template location)
    */
   async function createSiteLocation(
-    site: Site | string,
+    site: Site | { id: string } | string,
     location: Partial<Location>
   ): Promise<AxiosResponse<Location>> {
     const siteId = typeof site === "string" ? site : site.id
@@ -91,7 +91,7 @@ export function createLocationClient(deps: ClientDependencies) {
    * Update a location
    */
   async function updateLocation(
-    location: Location | string,
+    location: Location | { id: string } | string,
     updates: Partial<Location>
   ): Promise<AxiosResponse<Location>> {
     const locationId = typeof location === "string" ? location : location.id
@@ -102,7 +102,7 @@ export function createLocationClient(deps: ClientDependencies) {
    * Delete a location
    */
   async function deleteLocation(
-    location: Location | string
+    location: Location | { id: string } | string
   ): Promise<AxiosResponse<void>> {
     return delete_(apiV2.locations(location))
   }

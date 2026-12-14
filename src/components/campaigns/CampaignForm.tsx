@@ -30,6 +30,11 @@ interface CampaignFormProperties {
   onClose: () => void
   title: string
   onCampaignCreated?: () => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onSave?: (...args: any[]) => void | Promise<void>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  initialFormData?: any
+  existingImageUrl?: string | null
 }
 
 export default function CampaignForm({

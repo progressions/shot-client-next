@@ -77,7 +77,7 @@ export async function handleEntityDeletion<
   T extends { id: string; name?: string },
 >(
   entity: T,
-  deleteFunction: (entity: T, params?: { force?: boolean }) => Promise<void>,
+  deleteFunction: (entity: T, params?: { force?: boolean }) => Promise<unknown>,
   options: {
     entityName: string
     onSuccess: () => void

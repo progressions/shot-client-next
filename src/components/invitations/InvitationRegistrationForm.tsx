@@ -137,7 +137,9 @@ export default function InvitationRegistrationForm({
         if (errorData.errors) {
           dispatchForm({
             type: FormActions.ERRORS,
-            payload: errorData.errors,
+            payload: Array.isArray(errorData.errors)
+              ? { base: errorData.errors.join(", ") }
+              : errorData.errors,
           })
           return
         }

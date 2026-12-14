@@ -51,6 +51,7 @@ export const junctureColors: Record<
 }
 
 interface ShowProperties {
+  initialIsMobile?: boolean
   weapon: Weapon
 }
 
@@ -96,8 +97,10 @@ export default function Show({ weapon: initialWeapon }: ShowProperties) {
   const handleDelete = async () => {
     try {
       await deleteEntity()
-    } catch (error: AxiosError) {
-      if (error.response?.data?.errors?.carries) {
+    } catch (error: unknown) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const axiosErr = error as any
+      if (axiosErr?.response?.data?.errors?.carries) {
         const confirmed = await confirm({
           title: "Force Delete Weapon?",
           message:

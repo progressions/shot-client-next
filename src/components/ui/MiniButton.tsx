@@ -1,12 +1,15 @@
 "use client"
 
-import { Button } from "@mui/material"
+import { Button, type ButtonProps } from "@mui/material"
 import { SystemStyleObject, Theme } from "@mui/system"
 
 type MiniButtonProps = {
-  onClick: () => void
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void | Promise<void>
   className?: string
   size?: "mini" | "small" | "medium" | "large"
+  variant?: ButtonProps["variant"]
+  color?: ButtonProps["color"]
+  disabled?: boolean
   sx?: SystemStyleObject<Theme>
   children?: React.ReactNode
 }
@@ -15,6 +18,9 @@ export function MiniButton({
   onClick,
   className,
   size,
+  variant = "contained",
+  color,
+  disabled,
   sx: initialSx,
   children,
 }: MiniButtonProps) {
@@ -31,7 +37,9 @@ export function MiniButton({
   return (
     <Button
       className={className}
-      variant="contained"
+      variant={variant}
+      color={color}
+      disabled={disabled}
       size="small"
       sx={{
         ...sx,

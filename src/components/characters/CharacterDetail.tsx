@@ -168,7 +168,7 @@ export default function CharacterDetail({
           {CS.faction(character) && (
             <>
               {" - "}
-              <FactionLink faction={CS.faction(character) as Faction} />
+              <FactionLink faction={CS.faction(character)!} />
             </>
           )}
         </Typography>

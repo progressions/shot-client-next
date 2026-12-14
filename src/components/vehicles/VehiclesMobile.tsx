@@ -1,4 +1,5 @@
 "use client"
+import type { Vehicle } from "@/types"
 import { Stack, Typography } from "@mui/material"
 import { VehicleDetail } from "@/components/vehicles"
 import { useToast } from "@/contexts"
@@ -6,7 +7,7 @@ import { useToast } from "@/contexts"
 interface VehiclesMobileProps {
   formState: {
     data: {
-      vehicles: Array<unknown> // Replace unknown with specific type if available
+      vehicles: Array<Vehicle> // Replace unknown with specific type if available
     }
   }
 }

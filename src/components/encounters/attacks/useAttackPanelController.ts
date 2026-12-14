@@ -50,7 +50,7 @@ export function useAttackPanelController({
   // Initialize form state with useForm
   const { formState, dispatchForm } = useForm<AttackFormData>({
     // Attacker state
-    attackerShotId: preselectedAttacker.shot_id,
+    attackerShotId: preselectedAttacker.shot_id || "",
     attackSkill: CS.mainAttack(preselectedAttacker),
     attackValue: String(
       CS.skill(preselectedAttacker, CS.mainAttack(preselectedAttacker))
@@ -274,7 +274,7 @@ export function useAttackPanelController({
       attackValue,
       defenseValue,
       weaponDamage,
-      fortuneBonus,
+      fortuneBonus: fortuneBonus || "0",
       selectedTargetIds,
       allShots,
       targetMookCount,
@@ -324,7 +324,7 @@ export function useAttackPanelController({
       includeStunt: boolean = false,
       overrideDefenseChoices?: { [key: string]: "none" | "dodge" | "fortune" },
       overrideFortuneDice?: { [key: string]: string },
-      overrideManualDefense?: { [key: string]: string }
+      overrideManualDefense?: { [key: string]: string | number }
     ) => {
       if (targetIds.length === 0) {
         updateFields({

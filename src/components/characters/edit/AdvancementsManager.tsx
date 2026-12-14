@@ -84,7 +84,7 @@ export default function AdvancementsManager({
   }
 
   const handleEdit = (advancement: Advancement) => {
-    setEditingId(advancement.id)
+    setEditingId(advancement.id || null)
     setEditingDescription(advancement.description || "")
   }
 
@@ -218,7 +218,7 @@ export default function AdvancementsManager({
                     />
                     <SaveButton
                       disabled={!editingDescription.trim() || loading}
-                      onClick={() => handleUpdate(advancement.id)}
+                      onClick={() => handleUpdate(advancement.id || "")}
                     />
                     <Button
                       variant="outlined"
@@ -239,7 +239,7 @@ export default function AdvancementsManager({
                         color="text.secondary"
                         sx={{ display: "block", mt: 0.5 }}
                       >
-                        {formatTimestamp(advancement.created_at)}
+                        {formatTimestamp(advancement.created_at || "")}
                       </Typography>
                     </Box>
                     {open && (
@@ -254,7 +254,7 @@ export default function AdvancementsManager({
                         </IconButton>
                         <IconButton
                           aria-label="delete advancement"
-                          onClick={() => handleDelete(advancement.id)}
+                          onClick={() => handleDelete(advancement.id || "")}
                           size="small"
                           disabled={loading}
                         >

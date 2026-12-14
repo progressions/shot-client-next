@@ -19,6 +19,8 @@ export type FormStateData = {
   archetypes: string[]
   meta: PaginationMeta
   filters: {
+    visibility?: string
+    [key: string]: unknown
     sort: string
     order: string
     character_type: string
@@ -44,7 +46,7 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const isInitialRender = useRef(true)
 
   const fetchCharacters = useCallback(
-    async filters => {
+    async (filters: Record<string, unknown>) => {
       if (isFetching.current) return
       isFetching.current = true
       try {

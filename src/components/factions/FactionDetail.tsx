@@ -20,7 +20,7 @@ import { sluggedPath } from "@/lib/slug"
 interface FactionDetailProperties {
   faction: Faction
   onDelete: (factionId: string) => void
-  onEdit: (faction: Faction) => void
+  onEdit?: (faction: Faction) => void
 }
 
 export default function FactionDetail({
@@ -72,7 +72,7 @@ export default function FactionDetail({
   }
 
   const handleEdit = () => {
-    onEdit(faction)
+    onEdit?.(faction)
   }
 
   // Format created_at timestamp for display

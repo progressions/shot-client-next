@@ -15,11 +15,8 @@ import { parseToNumber } from "@/lib/parseToNumber"
 
 interface ChaseResolutionProps {
   formState: { data: ChaseFormData }
-  dispatchForm: (action: {
-    type: string
-    name?: string
-    value?: unknown
-  }) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  dispatchForm: (action: any) => void
   attacker: Vehicle | null
   target: Vehicle | null
   onComplete?: () => void
@@ -106,8 +103,8 @@ export default function ChaseResolution({
   // Helper to update multiple fields
   const updateFields = (updates: Partial<ChaseFormData>) => {
     dispatchForm({
-      type: FormActions.UPDATE_MULTIPLE,
-      updates,
+      type: FormActions.UPDATE,
+      payload: updates,
     })
   }
 
@@ -153,7 +150,10 @@ export default function ChaseResolution({
         targetCrunch: (
           formState.data as ChaseFormData & { targetCrunch?: number }
         ).targetCrunch,
-        swerve: { result: currentSwerve }, // Use the same currentSwerve from display
+        swerve: {
+          ...formState.data.swerve,
+          result: currentSwerve,
+        }, // Use the same currentSwerve from display
         edited: true,
       }
 
@@ -314,7 +314,7 @@ export default function ChaseResolution({
       // Check if target will be defeated after applying damage (only if successful)
       if (actualSuccess) {
         const targetChasePoints =
-          (target.action_values?.["Chase Points"] || 0) + finalChasePoints
+          Number(target.action_values?.["Chase Points"] || 0) + finalChasePoints
         const defeatThreshold = VS.getDefeatThreshold(target)
         const willBeDefeated = targetChasePoints >= defeatThreshold
         const defeatType =

@@ -18,13 +18,13 @@ export default function InvitationRegisterPage() {
   const params = useParams()
   const router = useRouter()
   const { client } = useClient()
-  const { addToast } = useToast()
+  const { toastInfo } = useToast()
   const [invitation, setInvitation] = useState<Invitation | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
-  const invitationId = params.id as string
+  const invitationId = (params?.id as string) || ""
 
   useEffect(() => {
     const fetchInvitation = async () => {
@@ -34,11 +34,9 @@ export default function InvitationRegisterPage() {
 
         // Check if user already has an account
         if (invitation.pending_user) {
-          addToast({
-            severity: "info",
-            message:
-              "You already have an account. Please log in to accept this invitation.",
-          })
+          toastInfo(
+            "You already have an account. Please log in to accept this invitation."
+          )
           router.push(`/login?redirect=/redeem/${invitationId}`)
           return
         }
@@ -60,7 +58,7 @@ export default function InvitationRegisterPage() {
     if (invitationId) {
       fetchInvitation()
     }
-  }, [invitationId, client, router, addToast])
+  }, [invitationId, client, router, toastInfo])
 
   const handleRegistrationSuccess = (message: string) => {
     setSuccessMessage(message)

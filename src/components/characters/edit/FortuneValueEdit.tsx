@@ -2,7 +2,7 @@
 
 import type { Character } from "@/types"
 import { useState, useEffect } from "react"
-import { Stack, Select, MenuItem } from "@mui/material"
+import { Stack, Select, MenuItem, type SelectChangeEvent } from "@mui/material"
 import { CS } from "@/services"
 import { ActionValueNumberField } from "@/components/characters"
 import { useToast } from "@/contexts"
@@ -31,10 +31,8 @@ export default function FortuneValueEdit({
     setSelectedName(name)
   }, [name])
 
-  const handleFortuneNameChange = (
-    event: React.ChangeEvent<{ value: unknown }>
-  ) => {
-    const newName = event.target.value as string
+  const handleFortuneNameChange = (event: SelectChangeEvent<string>) => {
+    const newName = event.target.value
     setSelectedName(newName)
   }
 
@@ -50,9 +48,11 @@ export default function FortuneValueEdit({
         sites: undefined,
         schticks: undefined,
         parties: undefined,
-      })
+      } as unknown as Character)
     } catch (error) {
-      toastError(`Error updating fortune type: ${error.message}`)
+      toastError(
+        `Error updating fortune type: ${error instanceof Error ? error.message : String(error)}`
+      )
     }
   }
 

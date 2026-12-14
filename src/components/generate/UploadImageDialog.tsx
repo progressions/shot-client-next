@@ -24,9 +24,11 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024 // 50MB
 interface UploadImageDialogProps {
   open: boolean
   onClose: () => void
+  onConfirm?: () => void
   title: string
   entity: Entity
-  setEntity?: (entity: Entity) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setEntity?: (entity: any) => void
   creationMode?: boolean
 }
 
@@ -177,18 +179,16 @@ export function UploadImageDialog({
           handleConfirmClose()
         } else {
           // Normal mode: upload to backend immediately
+          const entityClass = entity.entity_class || "Entity"
           const formData = new FormData()
-          formData.set(
-            entity.entity_class.toLowerCase(),
-            JSON.stringify(entity)
-          )
+          formData.set(entityClass.toLowerCase(), JSON.stringify(entity))
           if (file) {
             formData.append("image", file)
           }
-          const response = await client[`update${entity.entity_class}`](
-            entity.id,
-            formData
-          )
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const response = await (client as Record<string, any>)[
+            `update${entityClass}`
+          ](entity.id, formData)
           setEntity?.(response.data)
           const imageUrl = response.data.image_url
           dispatchForm({

@@ -23,6 +23,9 @@ export type ChaseFormData = {
   // Vehicles
   attacker: Vehicle
   target: Vehicle
+  vehicle?: Vehicle
+  targetVehicle?: Vehicle
+  targetCrunch?: number | string
 
   // Vehicle stats (from attacker/target action_values)
   actionValue: number
@@ -81,6 +84,7 @@ export const initialChaseFormData: ChaseFormData = {
   typedSwerve: "",
   stunt: false,
   position: "far",
+  attackerRole: "pursuer",
   shotCost: 3,
   success: false,
   actionResult: null,

@@ -13,11 +13,13 @@ const DEBOUNCE_DELAY = 600
 
 type ActionValueProps = {
   name: string
-  size: "small" | "large"
+  size?: "small" | "large"
   width?: string
   character: Character
-  setCharacter: (character: Character) => void
-  updateCharacter: (updatedCharacter: Character) => Promise<void>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setCharacter: (character: any) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  updateCharacter: (updatedCharacter: any) => Promise<void> | void
   sx?: SystemStyleObject<Theme>
 }
 

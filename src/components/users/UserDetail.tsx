@@ -17,7 +17,7 @@ import DetailButtons from "@/components/DetailButtons"
 interface UserDetailProperties {
   user: User
   onDelete: (userId: string) => void
-  onEdit: (user: User) => void
+  onEdit?: (user: User) => void
 }
 
 export default function UserDetail({
@@ -60,7 +60,7 @@ export default function UserDetail({
   }
 
   const handleEdit = () => {
-    onEdit(user)
+    onEdit?.(user)
   }
 
   // Format created_at timestamp for display

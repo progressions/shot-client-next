@@ -1,7 +1,6 @@
 import type { Swerve, ExplodingDiceRolls } from "@/types"
 
 const DiceService = {
-  // @ts-expect-error This will be used one day
   rollDie: function (): number {
     const result = Math.floor(Math.random() * 6) + 1
     return result

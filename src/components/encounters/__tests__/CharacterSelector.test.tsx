@@ -31,7 +31,7 @@ describe("CharacterSelector", () => {
       name,
       character_type: type,
       action_values: {},
-    }) as Character
+    }) as unknown as Character
 
   const createMockShot = (character: Character, shot: number): Shot => ({
     shot,
@@ -266,7 +266,12 @@ describe("CharacterSelector", () => {
 
     it("should handle shots with null characters", () => {
       const shots = [
-        { shot: 12, character: null, characters: [], uniqueIndex: 1 } as Shot,
+        {
+          shot: 12,
+          character: null,
+          characters: [],
+          uniqueIndex: 1,
+        } as unknown as Shot,
       ]
 
       render(<CharacterSelector shots={shots} onSelect={jest.fn()} />)

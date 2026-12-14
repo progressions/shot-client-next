@@ -40,7 +40,7 @@ export function createAdventureClient(deps: ClientDependencies) {
   }
 
   async function getAdventure(
-    adventure: Adventure | string,
+    adventure: Adventure | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<Adventure>> {
     const id = typeof adventure === "string" ? adventure : adventure.id
@@ -48,7 +48,7 @@ export function createAdventureClient(deps: ClientDependencies) {
   }
 
   async function deleteAdventure(
-    adventure: Adventure | string
+    adventure: Adventure | { id: string } | string
   ): Promise<AxiosResponse<void>> {
     const id = typeof adventure === "string" ? adventure : adventure.id
     return delete_(apiV2.adventures({ id }))
@@ -81,8 +81,8 @@ export function createAdventureClient(deps: ClientDependencies) {
 
   // Character management (heroes)
   async function addCharacterToAdventure(
-    adventure: Adventure | string,
-    character: Character | string
+    adventure: Adventure | { id: string } | string,
+    character: Character | { id: string } | string
   ): Promise<AxiosResponse<Adventure>> {
     const adventureId = typeof adventure === "string" ? adventure : adventure.id
     const characterId = typeof character === "string" ? character : character.id
@@ -92,8 +92,8 @@ export function createAdventureClient(deps: ClientDependencies) {
   }
 
   async function removeCharacterFromAdventure(
-    adventure: Adventure | string,
-    character: Character | string
+    adventure: Adventure | { id: string } | string,
+    character: Character | { id: string } | string
   ): Promise<AxiosResponse<void>> {
     const adventureId = typeof adventure === "string" ? adventure : adventure.id
     const characterId = typeof character === "string" ? character : character.id
@@ -102,8 +102,8 @@ export function createAdventureClient(deps: ClientDependencies) {
 
   // Villain management
   async function addVillainToAdventure(
-    adventure: Adventure | string,
-    character: Character | string
+    adventure: Adventure | { id: string } | string,
+    character: Character | { id: string } | string
   ): Promise<AxiosResponse<Adventure>> {
     const adventureId = typeof adventure === "string" ? adventure : adventure.id
     const characterId = typeof character === "string" ? character : character.id
@@ -113,8 +113,8 @@ export function createAdventureClient(deps: ClientDependencies) {
   }
 
   async function removeVillainFromAdventure(
-    adventure: Adventure | string,
-    character: Character | string
+    adventure: Adventure | { id: string } | string,
+    character: Character | { id: string } | string
   ): Promise<AxiosResponse<void>> {
     const adventureId = typeof adventure === "string" ? adventure : adventure.id
     const characterId = typeof character === "string" ? character : character.id
@@ -123,8 +123,8 @@ export function createAdventureClient(deps: ClientDependencies) {
 
   // Fight management
   async function addFightToAdventure(
-    adventure: Adventure | string,
-    fight: Fight | string
+    adventure: Adventure | { id: string } | string,
+    fight: Fight | { id: string } | string
   ): Promise<AxiosResponse<Adventure>> {
     const adventureId = typeof adventure === "string" ? adventure : adventure.id
     const fightId = typeof fight === "string" ? fight : fight.id
@@ -134,8 +134,8 @@ export function createAdventureClient(deps: ClientDependencies) {
   }
 
   async function removeFightFromAdventure(
-    adventure: Adventure | string,
-    fight: Fight | string
+    adventure: Adventure | { id: string } | string,
+    fight: Fight | { id: string } | string
   ): Promise<AxiosResponse<void>> {
     const adventureId = typeof adventure === "string" ? adventure : adventure.id
     const fightId = typeof fight === "string" ? fight : fight.id
@@ -144,21 +144,21 @@ export function createAdventureClient(deps: ClientDependencies) {
 
   // Notion sync
   async function syncAdventureToNotion(
-    adventure: Adventure | string
+    adventure: Adventure | { id: string } | string
   ): Promise<AxiosResponse<Adventure>> {
     const adventureId = typeof adventure === "string" ? adventure : adventure.id
     return post(`${apiV2.adventures({ id: adventureId })}/sync`)
   }
 
   async function syncAdventureFromNotion(
-    adventure: Adventure | string
+    adventure: Adventure | { id: string } | string
   ): Promise<AxiosResponse<Adventure>> {
     const adventureId = typeof adventure === "string" ? adventure : adventure.id
     return post(apiV2.syncAdventureFromNotion({ id: adventureId }))
   }
 
   async function getNotionSyncLogsForAdventure(
-    adventure: Adventure | string,
+    adventure: Adventure | { id: string } | string,
     parameters: Parameters_ = {},
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<NotionSyncLogsResponse>> {
@@ -172,7 +172,7 @@ export function createAdventureClient(deps: ClientDependencies) {
   }
 
   async function pruneNotionSyncLogsForAdventure(
-    adventure: Adventure | string,
+    adventure: Adventure | { id: string } | string,
     daysOld: number = 30
   ): Promise<
     AxiosResponse<{ pruned_count: number; days_old: number; message: string }>

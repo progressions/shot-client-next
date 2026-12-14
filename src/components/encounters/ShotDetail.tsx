@@ -22,7 +22,9 @@ export default function ShotDetail({ shot }: ShotDetailProps) {
   const vehiclesWithoutDrivers = useMemo(() => {
     if (!hasVehicles || shot.shot !== null) return []
     // In the hidden section, show only vehicles without drivers
-    return shot.vehicles.filter((v: Vehicle) => !v.driver || !v.driver.id)
+    return (shot.vehicles || []).filter(
+      (v: Vehicle) => !v.driver || !v.driver.id
+    )
   }, [shot.vehicles, shot.shot, hasVehicles])
 
   // Sort characters by type, then adjusted speed, then name
@@ -38,7 +40,7 @@ export default function ShotDetail({ shot }: ShotDetailProps) {
       Mook: 6,
     }
 
-    return [...shot.characters].sort((a, b) => {
+    return [...(shot.characters || [])].sort((a, b) => {
       // First sort by character type priority
       const typeA = CS.type(a)
       const typeB = CS.type(b)

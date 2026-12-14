@@ -22,9 +22,11 @@ export function DialogBox({
   children,
   actions,
 }: DialogBoxProps) {
-  const { formState, dispatchForm } = useForm<FormStateData>({
-    isConfirmDialogOpen: false,
-  })
+  const { formState, dispatchForm } = useForm<{ isConfirmDialogOpen: boolean }>(
+    {
+      isConfirmDialogOpen: false,
+    }
+  )
   const { isConfirmDialogOpen } = formState.data
 
   const handleClose = () => {

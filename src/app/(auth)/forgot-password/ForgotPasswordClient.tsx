@@ -41,15 +41,15 @@ export function ForgotPasswordClient() {
           // Rate limiting error
           const data = response.data
           setRateLimitInfo({
-            retryAfter: data.retry_after,
+            retryAfter: data?.retry_after,
             message:
-              data.error ||
+              data?.error ||
               "Too many password reset attempts. Please wait before trying again.",
           })
         } else if (response?.status === 422) {
           // Validation error
           const data = response.data
-          setError(data.error || "Invalid email format")
+          setError(data?.error || "Invalid email format")
         } else {
           setError(
             "Unable to send password reset email. Please try again later."
@@ -72,7 +72,7 @@ export function ForgotPasswordClient() {
         loading={loading}
         error={error}
         success={success}
-        rateLimitInfo={rateLimitInfo}
+        rateLimitInfo={rateLimitInfo ?? undefined}
       />
 
       {success && (

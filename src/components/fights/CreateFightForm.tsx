@@ -7,7 +7,10 @@ import FightForm from "./FightForm"
 interface CreateFightFormProperties {
   open: boolean
   onClose: () => void
-  onSave: (newFight: Fight) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onSave: (newFight?: any) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  initialFormData?: any
 }
 
 export default function CreateFightForm({

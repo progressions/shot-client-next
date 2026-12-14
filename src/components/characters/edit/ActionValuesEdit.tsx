@@ -9,13 +9,13 @@ import {
 } from "@/components/characters"
 type ActionValuesEditProps = {
   character: Character
-  size: "small" | "large"
+  size?: "small" | "large"
   setCharacter: (character: Character) => void
   updateCharacter: (updatedCharacter: Character) => Promise<void>
 }
 export default function ActionValuesEdit({
   character,
-  size,
+  size = "large",
   setCharacter,
   updateCharacter,
 }: ActionValuesEditProps) {

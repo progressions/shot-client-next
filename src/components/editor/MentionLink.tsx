@@ -15,7 +15,8 @@ import {
 } from "@/components/popups"
 import { useEntityName } from "@/hooks"
 
-const popupMap: Record<string, React.ComponentType<unknown>> = {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const popupMap: Record<string, React.ComponentType<any>> = {
   Adventure: AdventurePopup,
   Character: CharacterPopup,
   Vehicle: VehiclePopup,

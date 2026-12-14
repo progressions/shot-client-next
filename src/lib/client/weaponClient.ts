@@ -35,7 +35,7 @@ export function createWeaponClient(deps: ClientDependencies) {
   }
 
   async function getWeapon(
-    weapon: Weapon | string,
+    weapon: Weapon | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<Weapon>> {
     return get(apiV2.weapons(weapon), {}, cacheOptions)
@@ -84,7 +84,7 @@ export function createWeaponClient(deps: ClientDependencies) {
   }
 
   async function addWeapon(
-    character: Character | string,
+    character: Character | { id: string } | string,
     weapon: Weapon
   ): Promise<AxiosResponse<Character>> {
     return post(apiV2.characterWeapons(character), { weapon: weapon })
@@ -95,14 +95,14 @@ export function createWeaponClient(deps: ClientDependencies) {
   }
 
   async function removeWeapon(
-    character: Character | string,
-    weapon: Weapon | string
+    character: Character | { id: string } | string,
+    weapon: Weapon | { id: string } | string
   ): Promise<AxiosResponse<Weapon>> {
     return delete_(apiV2.characterWeapons(character, weapon))
   }
 
   async function getCharacterWeapons(
-    character: Character | string,
+    character: Character | { id: string } | string,
     parameters: Parameters_ = {},
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<WeaponsResponse>> {

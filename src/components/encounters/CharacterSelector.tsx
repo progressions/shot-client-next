@@ -31,6 +31,8 @@ interface CharacterSelectorProps {
   excludeShotId?: string
   multiSelect?: boolean
   showShotNumbers?: boolean
+  size?: string
+  borderColor?: string
   filterFunction?: (character: Character) => boolean
 }
 

@@ -1,4 +1,5 @@
 "use client"
+import type { Faction } from "@/types"
 import { Stack, Typography } from "@mui/material"
 import { FactionDetail } from "@/components/factions"
 import { useToast } from "@/contexts"
@@ -6,7 +7,7 @@ import { useToast } from "@/contexts"
 interface FactionsMobileProps {
   formState: {
     data: {
-      factions: Array<unknown> // Replace unknown with specific type if available
+      factions: Array<Faction> // Replace unknown with specific type if available
     }
   }
 }

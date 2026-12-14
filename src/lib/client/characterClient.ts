@@ -34,7 +34,7 @@ export function createCharacterClient(deps: ClientDependencies) {
   } = createBaseClient(deps)
 
   async function getEncounter(
-    fight?: Fight | string
+    fight?: Fight | { id: string } | string
   ): Promise<AxiosResponse<Encounter>> {
     return get(apiV2.encounters(fight), {}, { cache: "no-store" })
   }
@@ -47,7 +47,7 @@ export function createCharacterClient(deps: ClientDependencies) {
       y_position: 0,
     }
   ): Promise<AxiosResponse<Entity>> {
-    return post(apiV2.imagePositions(entity), { image_position: parameters })
+    return post(apiV2.imagePositions(), { image_position: parameters })
   }
 
   async function updateImagePosition(
@@ -81,7 +81,7 @@ export function createCharacterClient(deps: ClientDependencies) {
 
   async function setCharacterLocation(
     character: Character,
-    location: Location | string
+    location: Location | { id: string } | string
   ): Promise<AxiosResponse<Location>> {
     return post(api.locations(), {
       shot_id: character.shot_id,
@@ -106,7 +106,7 @@ export function createCharacterClient(deps: ClientDependencies) {
   }
 
   async function getCharactersInFight(
-    fight: Fight | string,
+    fight: Fight | { id: string } | string,
     parameters: Parameters_ = {},
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<Person[]>> {
@@ -119,14 +119,14 @@ export function createCharacterClient(deps: ClientDependencies) {
   }
 
   async function getCharacter(
-    character: Character | string,
+    character: Character | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<Person>> {
     return get(apiV2.characters(character), {}, cacheOptions)
   }
 
   async function getCharacterPdf(
-    character: Character | string
+    character: Character | { id: string } | string
   ): Promise<AxiosResponse<string>> {
     const url = `${apiV2.characterPdf(character)}`
     return await axios({
@@ -171,16 +171,34 @@ export function createCharacterClient(deps: ClientDependencies) {
   }
 
   async function deleteCharacter(
-    character: Character,
-    fight?: Fight | null,
-    params = {}
+    character: Character | { id: string } | string,
+    fightOrParams?: Fight | { force?: boolean } | null,
+    params: Record<string, unknown> = {}
   ): Promise<AxiosResponse<void>> {
-    return fight?.id
+    const isFight =
+      fightOrParams != null &&
+      typeof fightOrParams === "object" &&
+      "id" in fightOrParams &&
+      Boolean(fightOrParams.id)
+    const effectiveParams = isFight
+      ? params
+      : {
+          ...(fightOrParams as Record<string, unknown> | undefined),
+          ...params,
+        }
+    const charObj =
+      typeof character === "string"
+        ? ({ id: character } as Character)
+        : character
+    return isFight
       ? delete_(
-          api.characters(fight, { id: character.shot_id } as Character),
-          params
+          api.characters(
+            fightOrParams as Fight,
+            { id: (charObj as Character).shot_id } as Character
+          ),
+          effectiveParams
         )
-      : delete_(apiV2.characters(character), params)
+      : delete_(apiV2.characters(character), effectiveParams)
   }
 
   async function deleteCharacterImage(
@@ -238,7 +256,7 @@ export function createCharacterClient(deps: ClientDependencies) {
   }
 
   async function getNotionSyncLogs(
-    character: Character | string,
+    character: Character | { id: string } | string,
     parameters: Parameters_ = {},
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<NotionSyncLogsResponse>> {
@@ -252,21 +270,21 @@ export function createCharacterClient(deps: ClientDependencies) {
   }
 
   async function syncCharacterToNotion(
-    character: Character | string
+    character: Character | { id: string } | string
   ): Promise<AxiosResponse<{ status: string }>> {
     const characterId = typeof character === "string" ? character : character.id
     return post(`${apiV2.characters({ id: characterId })}/sync`)
   }
 
   async function syncCharacterFromNotion(
-    character: Character | string
+    character: Character | { id: string } | string
   ): Promise<AxiosResponse<Character>> {
     const characterId = typeof character === "string" ? character : character.id
     return post(`${apiV2.characters({ id: characterId })}/sync_from_notion`)
   }
 
   async function pruneNotionSyncLogs(
-    character: Character | string,
+    character: Character | { id: string } | string,
     daysOld: number = 30
   ): Promise<
     AxiosResponse<{ pruned_count: number; days_old: number; message: string }>
@@ -331,8 +349,8 @@ export function createCharacterClient(deps: ClientDependencies) {
   }
 
   async function addCharacter(
-    fight: Fight,
-    character: Character | string
+    fight: Fight | Encounter,
+    character: Character | { id: string } | string
   ): Promise<AxiosResponse<Character>> {
     // V2 API: Add character by updating fight's character_ids array
     const characterId = typeof character === "string" ? character : character.id

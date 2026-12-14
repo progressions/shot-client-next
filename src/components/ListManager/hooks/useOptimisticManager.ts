@@ -8,8 +8,8 @@
  * @module components/ListManager/hooks/useOptimisticManager
  */
 
-import { useCallback } from "react"
-import type { Fight } from "@/types"
+import { useCallback, type Dispatch, type SetStateAction } from "react"
+import type { Entity, Fight } from "@/types"
 import { filterConfigs } from "@/lib/filterConfigs"
 
 interface AutocompleteOption {
@@ -32,12 +32,14 @@ interface AutocompleteOption {
  * @property allowDuplicates - Allow adding the same entity multiple times (e.g., multiple instances of same enemy)
  */
 interface UseOptimisticManagerProps {
-  childEntities: AutocompleteOption[]
-  setChildEntities: (entities: AutocompleteOption[]) => void
+  childEntities: Entity[]
+  setChildEntities: Dispatch<SetStateAction<Entity[]>>
   optimisticUpdateRef: React.MutableRefObject<boolean>
   childIds: string[]
-  onListUpdate?: (updatedEntity: Fight) => Promise<void>
-  parentEntity: Fight
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onListUpdate?: (updatedEntity: any) => Promise<void> | void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  parentEntity: Fight | Entity | any
   childIdsKey: string
   childEntityName: keyof typeof filterConfigs
   setCurrentPage: (page: number) => void
@@ -89,15 +91,16 @@ export function useOptimisticManager({
   allowDuplicates = false,
 }: UseOptimisticManagerProps) {
   const handleAdd = useCallback(
-    async (child: AutocompleteOption | string | null) => {
+    async (child: AutocompleteOption | Entity | string | null) => {
       // Skip duplicate check if duplicates are allowed
+      const childId = child && typeof child !== "string" ? child.id : undefined
       const isDuplicate =
-        !allowDuplicates && childIds.includes(child?.id as string)
+        !allowDuplicates && Boolean(childId && childIds.includes(childId))
       if (child && typeof child !== "string" && !isDuplicate) {
         // Mark that we're doing an optimistic update
         optimisticUpdateRef.current = true
         // Locally update childEntities
-        const updatedEntities = [...childEntities, child]
+        const updatedEntities = [...childEntities, child as Entity]
         setChildEntities(updatedEntities)
         // Use the updated entities list to build the new IDs array
         const newChildIds = updatedEntities.map(entity => entity.id)
@@ -132,12 +135,12 @@ export function useOptimisticManager({
   )
 
   const handleDelete = useCallback(
-    async (item: AutocompleteOption) => {
+    async (item: Entity) => {
       // Mark that we're doing an optimistic update
       optimisticUpdateRef.current = true
 
       // Locally update childEntities
-      let updatedEntities: AutocompleteOption[]
+      let updatedEntities: Entity[]
 
       if (allowDuplicates) {
         // When duplicates are allowed, only remove the first matching instance

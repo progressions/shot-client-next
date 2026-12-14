@@ -38,8 +38,9 @@ export interface Option {
  * @property allowNone - Whether to show "None" option (defaults to true)
  * @property freeSolo - Allow arbitrary text input (defaults to false)
  */
-interface AutocompleteProperties extends Partial<
-  MuiAutocompleteProps<Option, false, false, boolean>
+interface AutocompleteProperties extends Omit<
+  Partial<MuiAutocompleteProps<Option, false, false, boolean>>,
+  "onChange" | "value"
 > {
   label: string
   fetchOptions: (query: string) => Promise<Option[]>
@@ -50,7 +51,9 @@ interface AutocompleteProperties extends Partial<
   freeSolo?: boolean
 }
 
-const StyledAutocomplete = styled(MuiAutocomplete)(({ theme }) => ({
+const StyledAutocomplete = styled(
+  MuiAutocomplete<Option, false, false, boolean>
+)(({ theme }) => ({
   "& .MuiInputBase-root": {
     backgroundColor: theme.palette.background.paper,
     color: theme.palette.text.primary,
@@ -159,15 +162,20 @@ export function Autocomplete({
   }, [fetchOptions, dispatchForm])
 
   return (
-    <StyledAutocomplete
+    <StyledAutocomplete<Option, false, false, boolean>
       sx={{ width: "100%" }}
-      getOptionLabel={(option: Option) => option.label}
-      filterOptions={(options, { inputValue }) => {
+      getOptionLabel={(option: Option | string) =>
+        typeof option === "string" ? option : option.label
+      }
+      filterOptions={(
+        options: Option[],
+        { inputValue }: { inputValue: string }
+      ) => {
         if (
           freeSolo &&
           inputValue &&
-          !options.some(
-            opt => opt.label.toLowerCase() === inputValue.toLowerCase()
+          !options.some(opt =>
+            opt.label.toLowerCase().includes(inputValue.toLowerCase())
           )
         ) {
           return [
@@ -245,15 +253,19 @@ export function Autocomplete({
           }}
         />
       )}
-      renderOption={(props, option: Option) => {
+      renderOption={(
+        props: React.HTMLAttributes<HTMLLIElement> & { key?: unknown },
+        option: Option
+      ) => {
+        const opt = option
         // Use option.value as key instead of label to handle duplicate names
-        const { key, ...otherProps } = props as {
+        const { key: _key, ...otherProps } = props as {
           key: string
           [key: string]: unknown
         }
         return (
-          <Box component="li" {...otherProps} key={option.value}>
-            {option.label}
+          <Box component="li" {...otherProps} key={opt.value}>
+            {opt.label}
           </Box>
         )
       }}

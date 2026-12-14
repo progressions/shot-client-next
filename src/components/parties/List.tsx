@@ -18,6 +18,8 @@ export type FormStateData = {
   factions: Faction[]
   meta: PaginationMeta
   filters: {
+    visibility?: string
+    [key: string]: unknown
     sort: string
     order: string
     party_type: string
@@ -41,7 +43,7 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const isInitialRender = useRef(true)
 
   const fetchParties = useCallback(
-    async filters => {
+    async (filters: Record<string, unknown>) => {
       try {
         const response = await client.getParties(filters)
         dispatchForm({

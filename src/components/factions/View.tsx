@@ -7,6 +7,7 @@ import { FilterAccordion, GridView, SortControls } from "@/components/ui"
 import type { FormStateData } from "@/components/factions/List"
 
 interface ViewProps {
+  initialIsMobile?: boolean
   viewMode: "table" | "mobile"
   formState: FormStateType<FormStateData>
   dispatchForm: (action: FormStateAction<FormStateData>) => void
@@ -14,7 +15,7 @@ interface ViewProps {
 
 export default function View({ viewMode, formState, dispatchForm }: ViewProps) {
   const updateFilters = useCallback(
-    filters => {
+    (filters: Record<string, unknown>) => {
       dispatchForm({
         type: FormActions.UPDATE,
         name: "filters",

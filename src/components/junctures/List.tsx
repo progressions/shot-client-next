@@ -19,6 +19,8 @@ export type FormStateData = {
   archetypes: string[]
   meta: PaginationMeta
   filters: {
+    visibility?: string
+    [key: string]: unknown
     sort: string
     order: string
     juncture_type: string
@@ -42,7 +44,7 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const isInitialRender = useRef(true)
 
   const fetchJunctures = useCallback(
-    async filters => {
+    async (filters: Record<string, unknown>) => {
       try {
         const response = await client.getJunctures(filters)
         dispatchForm({

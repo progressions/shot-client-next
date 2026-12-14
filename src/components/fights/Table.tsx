@@ -1,4 +1,5 @@
 "use client"
+import type { Fight } from "@/types"
 import { GridColDef } from "@mui/x-data-grid"
 import { Box } from "@mui/material"
 import { FightTableProps } from "@/types"

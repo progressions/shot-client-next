@@ -5,7 +5,7 @@ import type { Entity } from "@/types"
 
 type ImageBoxProps = {
   entity: Entity
-  imgRef: React.RefObject<HTMLImageElement>
+  imgRef: React.RefObject<HTMLImageElement | null>
   handleDragStart: (
     e: React.MouseEvent<HTMLImageElement> | React.TouchEvent<HTMLImageElement>
   ) => void

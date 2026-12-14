@@ -1,4 +1,4 @@
-import type { Vehicle } from "@/types/types"
+import type { Position, Vehicle } from "@/types/types"
 import { defaultVehicle } from "@/types/defaults"
 import { brick, carolina, shing } from "@/__tests__/factories/Characters"
 import VS from "@/services/VehicleService"
@@ -26,16 +26,16 @@ export const createMockVehicle = (
 }
 
 export function pursuer(vehicle: Vehicle, position: string) {
-  return VS.chain(vehicle, [
-    ["updateActionValue", "Pursuer", "true"],
-    ["updatePosition", position],
-  ])
+  return VS.updatePosition(
+    VS.updatePursuer(vehicle, true),
+    position as Position
+  )
 }
 export function evader(vehicle: Vehicle, position: string) {
-  return VS.chain(vehicle, [
-    ["updateActionValue", "Pursuer", "false"],
-    ["updatePosition", position],
-  ])
+  return VS.updatePosition(
+    VS.updatePursuer(vehicle, false),
+    position as Position
+  )
 }
 
 export const brickMobile: Vehicle = {

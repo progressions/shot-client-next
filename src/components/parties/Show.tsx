@@ -29,6 +29,7 @@ import { EditFaction } from "@/components/factions"
 import { createBacklinksFetcher } from "@/lib/backlinks"
 
 interface ShowProperties {
+  initialIsMobile?: boolean
   party: Party
 }
 

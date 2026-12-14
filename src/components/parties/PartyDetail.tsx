@@ -19,7 +19,7 @@ import DetailButtons from "@/components/DetailButtons"
 interface PartyDetailProperties {
   party: Party
   onDelete: (partyId: string) => void
-  onEdit: (party: Party) => void
+  onEdit?: (party: Party) => void
 }
 
 export default function PartyDetail({
@@ -62,7 +62,7 @@ export default function PartyDetail({
   }
 
   const handleEdit = () => {
-    onEdit(party)
+    onEdit?.(party)
   }
 
   // Format created_at timestamp for display

@@ -12,7 +12,7 @@ type WeaponLinkProperties = {
   weapon: Weapon
   data?: string | object
   disablePopup?: boolean
-  children: React.ReactNode
+  children?: React.ReactNode
   sx?: React.CSSProperties
 }
 

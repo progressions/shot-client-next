@@ -54,7 +54,9 @@ export function useOnboardingHighlight({
       return
     }
 
-    const isOnTargetPage = isRelevantPage(currentMilestone, pathname)
+    const isOnTargetPage = pathname
+      ? isRelevantPage(currentMilestone, pathname)
+      : false
 
     if (isOnTargetPage) {
       // Small delay to ensure the target element is rendered

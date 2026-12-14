@@ -49,7 +49,7 @@ export function MainMenu() {
         }}
       >
         {isGM ? (
-          <GMMenu onClose={handleMenuClose} isAdmin={user.admin} />
+          <GMMenu onClose={handleMenuClose} isAdmin={Boolean(user.admin)} />
         ) : (
           <PlayerMenu onClose={handleMenuClose} />
         )}

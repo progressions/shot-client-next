@@ -19,6 +19,8 @@ export type FormStateData = {
   archetypes: string[]
   meta: PaginationMeta
   filters: {
+    visibility?: string
+    [key: string]: unknown
     sort: string
     order: string
     user_type: string
@@ -41,7 +43,7 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const { filters } = formState.data
 
   const fetchUsers = useCallback(
-    async filters => {
+    async (filters: Record<string, unknown>) => {
       try {
         const response = await client.getUsers(filters)
         dispatchForm({

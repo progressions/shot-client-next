@@ -7,7 +7,7 @@ import Breadcrumbs from "@/components/Breadcrumbs"
 import { ListPageSkeleton } from "@/components/ui/skeletons"
 import { User } from "@/types"
 
-interface ResourcePageProps<T> {
+interface ResourcePageProps<T, F extends object = object> {
   resourceName: string
   fetchData: (
     client: NonNullable<Awaited<ReturnType<typeof getServerClient>>>,
@@ -21,15 +21,13 @@ interface ResourcePageProps<T> {
     order: string,
     search?: string,
     additionalParams?: Record<string, unknown>
-  ) => object
-  ListComponent: React.ComponentType<{
-    initialFormData: object
-    initialIsMobile: boolean
-  }>
-  user: User | null
+  ) => F
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ListComponent: React.ComponentType<any>
+  user?: User | null
 }
 
-export default async function ResourcePage<T>({
+export default async function ResourcePage<T, F extends object = object>({
   resourceName,
   fetchData,
   validSorts,

@@ -1,17 +1,15 @@
 import { Stack, Typography } from "@mui/material"
 import pluralize from "pluralize"
 
-type GridViewProps<T> = {
+type GridViewProps<T extends { id: string }> = {
   resourceName: string
   entities: T[]
   handleDelete: (entity: T) => void
-  DetailComponent: React.ComponentType<{
-    [key: string]: T
-    onDelete: (entity: T) => void
-  }>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  DetailComponent: React.ComponentType<any>
 }
 
-export function GridView<T>({
+export function GridView<T extends { id: string }>({
   resourceName,
   entities,
   handleDelete,

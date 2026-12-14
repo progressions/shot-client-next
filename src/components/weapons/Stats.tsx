@@ -59,7 +59,7 @@ export default function Stats({
   const { kachunk, mook_bonus, damage, concealment, reload_value } = weapon
 
   // external state for overall form
-  const { saving, errors } = state || {}
+  const { saving = false, errors = {} } = state || {}
 
   const handleChecked = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const updatedWeapon = {

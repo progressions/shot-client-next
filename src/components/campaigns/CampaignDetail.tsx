@@ -20,7 +20,7 @@ import { handleEntityDeletion } from "@/lib/deletionHandler"
 interface CampaignDetailProperties {
   campaign: Campaign
   onDelete: (campaignId: string) => void
-  onEdit: (campaign: Campaign) => void
+  onEdit?: (campaign: Campaign) => void
 }
 
 export default function CampaignDetail({
@@ -67,7 +67,7 @@ export default function CampaignDetail({
   }
 
   const handleEdit = () => {
-    onEdit(campaign)
+    onEdit?.(campaign)
   }
 
   // Format created_at timestamp for display
@@ -120,7 +120,7 @@ export default function CampaignDetail({
             ? campaign.players.map((member, index) => (
                 <span key={`${member.id}-${index}`}>
                   <UserName user={member} />
-                  {index < campaign.players.length - 1 && ", "}
+                  {index < (campaign.players || []).length - 1 && ", "}
                 </span>
               ))
             : null}

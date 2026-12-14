@@ -40,7 +40,7 @@ export function createVehicleClient(deps: ClientDependencies) {
 
   async function setVehicleLocation(
     vehicle: Vehicle,
-    location: Location | string
+    location: Location | { id: string } | string
   ): Promise<AxiosResponse<Location>> {
     return post(api.locations(), {
       shot_id: vehicle.shot_id,
@@ -57,7 +57,7 @@ export function createVehicleClient(deps: ClientDependencies) {
   }
 
   async function getVehiclesInFight(
-    fight: Fight | string,
+    fight: Fight | { id: string } | string,
     parameters: Parameters_ = {},
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<VehiclesResponse>> {
@@ -70,7 +70,7 @@ export function createVehicleClient(deps: ClientDependencies) {
   }
 
   async function getVehicle(
-    vehicle: Vehicle | string,
+    vehicle: Vehicle | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<Vehicle>> {
     return get(apiV2.vehicles(vehicle), {}, cacheOptions)
@@ -121,8 +121,8 @@ export function createVehicleClient(deps: ClientDependencies) {
   }
 
   async function addVehicle(
-    fight: Fight,
-    vehicle: Vehicle | string
+    fight: Fight | import("@/types").Encounter,
+    vehicle: Vehicle | { id: string } | string
   ): Promise<AxiosResponse<Vehicle>> {
     // V2 API: Add vehicle by updating fight's vehicle_ids array
     const vehicleId = typeof vehicle === "string" ? vehicle : vehicle.id
@@ -147,7 +147,7 @@ export function createVehicleClient(deps: ClientDependencies) {
 
   async function hideVehicle(
     fight: Fight,
-    vehicle: Vehicle | string
+    vehicle: Vehicle | { id: string } | string
   ): Promise<AxiosResponse<Vehicle>> {
     return patch(api.hideVehicle(fight, vehicle as Vehicle), {
       vehicle: vehicle,
@@ -156,7 +156,7 @@ export function createVehicleClient(deps: ClientDependencies) {
 
   async function showVehicle(
     fight: Fight,
-    vehicle: Vehicle | string
+    vehicle: Vehicle | { id: string } | string
   ): Promise<AxiosResponse<Vehicle>> {
     return patch(api.revealVehicle(fight, vehicle as Vehicle), {
       vehicle: vehicle,
@@ -170,7 +170,7 @@ export function createVehicleClient(deps: ClientDependencies) {
   }
 
   async function removeVehicleFromFight(
-    fight: Fight,
+    fight: Fight | import("@/types").Encounter,
     vehicle: Vehicle
   ): Promise<AxiosResponse<void>> {
     // Use V2 API endpoint for removing vehicle from fight
@@ -193,8 +193,8 @@ export function createVehicleClient(deps: ClientDependencies) {
     fight: Fight | import("@/types").Encounter,
     vehicle: Vehicle,
     updates: {
-      shot_id: string
-      current_shot?: number
+      shot_id?: string
+      current_shot?: number | null
       impairments?: number
       driver_id?: string | null
     }

@@ -24,8 +24,11 @@ interface EditCategoryPathProps {
   schtick: Schtick
   updateEntity?: (entity: Schtick) => Promise<void> // Optional for forms
   setEntity?: (entity: Schtick) => void // For form mode
-  state?: { saving: boolean; errors: Record<string, string> } // Optional for forms
-  errors?: Record<string, string> // For form mode
+  state?: {
+    saving: boolean
+    errors: Record<string, string | null | undefined>
+  } // Optional for forms
+  errors?: Record<string, string | null | undefined> // For form mode
 }
 
 export default function EditCategoryPath({

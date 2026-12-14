@@ -5,7 +5,7 @@ import { ArchetypeLink, JunctureLink, WealthLink } from "@/components/ui"
 
 type AssociationsProps = {
   character: Character
-  omit: ("archetype" | "juncture" | "wealth")[]
+  omit?: ("archetype" | "juncture" | "wealth")[]
 }
 
 export default function Associations({
@@ -67,7 +67,7 @@ export default function Associations({
         >
           <strong>Wealth</strong>{" "}
           {character.wealth ? (
-            <WealthLink wealth={character.wealth} />
+            <WealthLink wealth={String(character.wealth)} />
           ) : (
             "Unknown"
           )}

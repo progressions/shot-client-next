@@ -1,4 +1,5 @@
 "use client"
+import type { User } from "@/types"
 import { Stack, Typography } from "@mui/material"
 import { UserDetail } from "@/components/users"
 import { useToast } from "@/contexts"
@@ -6,7 +7,7 @@ import { useToast } from "@/contexts"
 interface UsersMobileProps {
   formState: {
     data: {
-      users: Array<unknown> // Replace unknown with specific type if available
+      users: Array<User> // Replace unknown with specific type if available
     }
   }
 }

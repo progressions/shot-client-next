@@ -58,17 +58,17 @@ export function ResetPasswordClient({ token }: ResetPasswordClientProps) {
 
           // Check for token-related errors
           if (
-            data.error?.includes("invalid") ||
-            data.error?.includes("expired")
+            data?.error?.includes("invalid") ||
+            data?.error?.includes("expired")
           ) {
-            if (data.error?.includes("expired")) {
+            if (data?.error?.includes("expired")) {
               setTokenExpired(true)
             }
             setTokenValid(false)
           } else {
             // Password validation errors
             setError(
-              data.error ||
+              data?.error ||
                 "Password reset failed. Please check your password requirements."
             )
           }

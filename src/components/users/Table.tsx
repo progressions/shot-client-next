@@ -1,4 +1,5 @@
 "use client"
+import type { User } from "@/types"
 import { GridColDef } from "@mui/x-data-grid"
 import { Box } from "@mui/material"
 import { UserTableProps } from "@/types"
@@ -53,7 +54,7 @@ export default function View({ formState, dispatchForm }: UserTableProps) {
   const { users } = formState.data
   const rows = users.map(user => ({
     ...user,
-    created_at: new Date(user.created_at),
+    created_at: new Date(user.created_at || ""),
   }))
 
   return (

@@ -7,12 +7,12 @@ import { useClient, useCampaign, useToast } from "@/contexts"
 interface EntityActiveToggleProps {
   entity: {
     id: string
-    entity_class: string
-    active?: boolean
+    entity_class?: string
+    active?: boolean | null
   }
   handleChangeAndSave: (
     event: React.ChangeEvent<HTMLInputElement>
-  ) => Promise<void>
+  ) => Promise<void> | void
 }
 
 export function EntityActiveToggle({

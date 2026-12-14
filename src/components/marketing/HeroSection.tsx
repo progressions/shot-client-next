@@ -46,30 +46,34 @@ const GlassCard = styled(Box)(({ theme }) => ({
   },
 }))
 
-const HeroTitle = styled(Typography)(({ theme }) => ({
-  fontWeight: 800,
-  letterSpacing: "-0.02em",
-  marginBottom: theme.spacing(2),
-  color: "#fff",
-  // Stronger text shadow for contrast against raw image
-  textShadow: "0 4px 12px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.6)",
-  [theme.breakpoints.down("md")]: {
-    fontSize: "2.5rem",
-  },
-}))
+const HeroTitle = styled(Typography)<{ component?: React.ElementType }>(
+  ({ theme }) => ({
+    fontWeight: 800,
+    letterSpacing: "-0.02em",
+    marginBottom: theme.spacing(2),
+    color: "#fff",
+    // Stronger text shadow for contrast against raw image
+    textShadow: "0 4px 12px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.6)",
+    [theme.breakpoints.down("md")]: {
+      fontSize: "2.5rem",
+    },
+  })
+)
 
-const HeroSubtitle = styled(Typography)(({ theme }) => ({
-  marginBottom: theme.spacing(4),
-  color: "#fff",
-  fontSize: "1.25rem",
-  lineHeight: 1.6,
-  maxWidth: "700px",
-  // Strong text shadow
-  textShadow: "0 2px 8px rgba(0,0,0,0.9)",
-  [theme.breakpoints.down("md")]: {
-    fontSize: "1.1rem",
-  },
-}))
+const HeroSubtitle = styled(Typography)<{ component?: React.ElementType }>(
+  ({ theme }) => ({
+    marginBottom: theme.spacing(4),
+    color: "#fff",
+    fontSize: "1.25rem",
+    lineHeight: 1.6,
+    maxWidth: "700px",
+    // Strong text shadow
+    textShadow: "0 2px 8px rgba(0,0,0,0.9)",
+    [theme.breakpoints.down("md")]: {
+      fontSize: "1.1rem",
+    },
+  })
+)
 
 const ActionButton = styled(Button)(({ theme }) => ({
   padding: theme.spacing(1.8, 4),

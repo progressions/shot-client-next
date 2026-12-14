@@ -22,7 +22,7 @@ import { useClient } from "@/contexts"
 import { useState } from "react"
 import { paginateArray } from "@/lib"
 import { filterConfigs } from "@/lib/filterConfigs"
-import type { Fight } from "@/types"
+import type { Fight, Entity } from "@/types"
 import pluralize from "pluralize"
 import {
   useChildIds,
@@ -44,9 +44,11 @@ import {
  */
 type ListManagerProps = {
   open: boolean
-  parentEntity: Fight
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  parentEntity: Entity | Fight | any
   childEntityName: keyof typeof filterConfigs
-  onListUpdate?: (updatedEntity: Fight) => Promise<void>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onListUpdate?: (updatedEntity: any) => Promise<void> | void
   excludeIds?: string[]
   manage?: boolean
   allowDuplicates?: boolean

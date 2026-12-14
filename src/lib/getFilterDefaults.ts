@@ -16,7 +16,11 @@ export function getFilterDefaults(
   const defaults: Record<string, string | boolean> = {}
 
   for (const field of config.fields) {
-    if ("defaultValue" in field && field.defaultValue !== undefined) {
+    if (
+      "defaultValue" in field &&
+      field.defaultValue !== undefined &&
+      field.defaultValue !== null
+    ) {
       defaults[field.name] = field.defaultValue
     }
   }

@@ -18,6 +18,8 @@ export type FormStateData = {
   adventures: Adventure[]
   meta: PaginationMeta
   filters: {
+    visibility?: string
+    [key: string]: unknown
     sort: string
     order: string
     page: number
@@ -40,7 +42,7 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const { filters } = formState.data
 
   const fetchAdventures = useCallback(
-    async filters => {
+    async (filters: Record<string, unknown>) => {
       try {
         const response = await client.getAdventures(filters)
         dispatchForm({

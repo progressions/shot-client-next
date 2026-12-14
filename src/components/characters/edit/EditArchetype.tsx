@@ -6,9 +6,9 @@ import { useState, useEffect } from "react"
 import { CS } from "@/services"
 import { useClient } from "@/contexts"
 
-type EditTypeProps = {
-  type: string
-  updateCharacter: (character: Character) => void
+export type EditTypeProps = {
+  character: Character
+  updateCharacter: (character: Character) => void | Promise<void>
 }
 
 export default function EditType({
@@ -39,9 +39,9 @@ export default function EditType({
     const updatedCharacter = CS.updateActionValue(
       character,
       "Archetype",
-      value || null
+      value || ""
     )
-    setArchetype(value || null)
+    setArchetype(value || "")
     updateCharacter(updatedCharacter)
   }
 

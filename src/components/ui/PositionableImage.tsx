@@ -38,9 +38,12 @@ import { useConfirm, useCampaign } from "@/contexts"
  */
 type PositionableImageProps = {
   entity: Entity
-  setEntity?: (entity: Entity) => void
-  pageContext: "index" | "entity" | "edit"
-  height?: number
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setEntity?: (entity: any) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  updateEntity?: (entity: any) => Promise<void> | void
+  pageContext?: "index" | "entity" | "play" | "edit"
+  height?: number | string
   isMobile?: boolean
   creationMode?: boolean
   onPositionChange?: (position: {
@@ -171,6 +174,10 @@ export function PositionableImage({
   }, [entity.image_url])
 
   const boxHeight = height || 300
+  const numericBoxHeight =
+    typeof boxHeight === "number"
+      ? boxHeight
+      : parseInt(String(boxHeight), 10) || 300
 
   const handleDragStart = (
     e: React.MouseEvent<HTMLImageElement> | React.TouchEvent<HTMLImageElement>
@@ -196,7 +203,7 @@ export function PositionableImage({
       const newX = startTranslateX + deltaX
       const newY = startTranslateY + deltaY
       const maxX = (scaledWidth - boxWidth) / 2
-      const maxY = (scaledHeight - boxHeight) / 2
+      const maxY = (scaledHeight - numericBoxHeight) / 2
       setCurrentX(Math.max(-maxX, Math.min(maxX, newX)))
       setCurrentY(Math.max(-maxY, Math.min(maxY, newY)))
     }

@@ -1,4 +1,5 @@
 "use client"
+import type { Juncture } from "@/types"
 import { Stack, Typography } from "@mui/material"
 import { JunctureDetail } from "@/components/junctures"
 import { useToast } from "@/contexts"
@@ -6,7 +7,7 @@ import { useToast } from "@/contexts"
 interface JuncturesMobileProps {
   formState: {
     data: {
-      junctures: Array<unknown> // Replace unknown with specific type if available
+      junctures: Array<Juncture> // Replace unknown with specific type if available
     }
   }
 }

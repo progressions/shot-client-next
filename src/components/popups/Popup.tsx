@@ -11,8 +11,10 @@ type PopupProps = {
 export default function Popup({ keyword }: PopupProps) {
   const word = pluralize.singular(keyword).toLowerCase()
 
-  const content = contents[word] || <p>Unknown</p>
-  const html = ReactDOMServer.renderToStaticMarkup(content)
+  const entry = contents[word]
+  const html = ReactDOMServer.renderToStaticMarkup(
+    entry ? entry.content : <p>Unknown</p>
+  )
 
   return (
     <Box sx={{ maxWidth: 400 }}>

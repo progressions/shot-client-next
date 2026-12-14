@@ -20,7 +20,7 @@ const recalculateCombinedDefense = (
   currentTargetDefense: number,
   allShots: Shot[],
   calculateTargetDefense: (target: Character, targetId: string) => number,
-  manualDefensePerTarget: { [targetId: string]: string },
+  manualDefensePerTarget: { [targetId: string]: string | number },
   updateField: (name: string, value: unknown) => void
 ): void => {
   if (selectedTargetIds.length > 1) {
@@ -32,7 +32,7 @@ const recalculateCombinedDefense = (
       const targetChar = targetShot?.character
       if (!targetChar) return 0
       return manualDefensePerTarget[tid]
-        ? parseInt(manualDefensePerTarget[tid])
+        ? parseInt(String(manualDefensePerTarget[tid]))
         : calculateTargetDefense(targetChar, tid)
     })
     const highestDefense = Math.max(...updatedDefenses)
@@ -71,7 +71,7 @@ export default function TargetDefenseDisplay({
     : 1
   // Calculate the actual current defense using the same function used everywhere else
   const currentDefense = manualDefensePerTarget[targetId]
-    ? parseInt(manualDefensePerTarget[targetId])
+    ? parseInt(String(manualDefensePerTarget[targetId]))
     : calculateTargetDefense(char, targetId)
   // Calculate toughness including character effects
   const baseToughness = CS.toughness(char)
@@ -79,7 +79,7 @@ export default function TargetDefenseDisplay({
     ? CES.adjustedActionValue(char, "Toughness", encounter, true)
     : [0, baseToughness]
   const currentToughness = manualToughnessPerTarget[targetId]
-    ? parseInt(manualToughnessPerTarget[targetId])
+    ? parseInt(String(manualToughnessPerTarget[targetId]))
     : adjustedToughness
 
   // For mook attackers, show a simpler display without dodge buttons and fields

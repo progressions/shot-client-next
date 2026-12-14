@@ -32,7 +32,9 @@ type FormStateData = {
   character: Character | null
 }
 
-export default function GeneratePage() {
+export default function GeneratePage({
+  initialIsMobile: _initialIsMobile,
+}: { initialIsMobile?: boolean } = {}) {
   const { client } = useClient()
   const { refreshUser } = useApp()
   const theme = useTheme()
@@ -88,7 +90,7 @@ export default function GeneratePage() {
           },
         }
       )
-      setSubscription(sub)
+      setSubscription(sub as unknown as Subscription)
     } catch (err) {
       handleError(err)
       setPending(false)
@@ -158,7 +160,11 @@ export default function GeneratePage() {
     dispatchForm({ type: FormActions.ERROR, payload: errorMessage })
   }
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (
+    event:
+      | React.ChangeEvent<HTMLInputElement>
+      | { target: { name: string; value: string } }
+  ) => {
     const { name, value } = event.target
     dispatchForm({ type: FormActions.UPDATE, name, value })
   }

@@ -4,15 +4,16 @@ import type { Entity, Faction } from "@/types"
 import { useState, useEffect } from "react"
 import { FactionAutocomplete } from "@/components/autocomplete"
 
-type EditFactionProps = {
-  entity: Entity
-  updateEntity: (entity: Entity) => void
+type EditFactionProps<T extends Entity = Entity> = {
+  entity: T
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  updateEntity: (entity: any) => void
 }
 
-export default function EditFaction({
+export default function EditFaction<T extends Entity = Entity>({
   entity,
   updateEntity,
-}: EditFactionProps) {
+}: EditFactionProps<T>) {
   const [faction, setFaction] = useState(entity.faction)
 
   // Sync local state when entity prop changes

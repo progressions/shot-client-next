@@ -125,7 +125,7 @@ export default function createClient(parameters: ClientParameters = {}) {
     ...mediaLibrary.createMediaLibraryClient({ jwt, apiV2 }),
     ...notification.createNotificationClient({ jwt, apiV2, queryParams }),
     ...notion.createNotionClient({ jwt, api, apiV2, queryParams }),
-    ...search.createSearchClient({ jwt, apiV2, queryParams }),
+    ...search.createSearchClient({ jwt, api, apiV2, queryParams }),
     ...backlink.createBacklinkClient({ jwt, apiV2 }),
     ...location.createLocationClient({ jwt, api, apiV2, queryParams }),
     ...locationConnection.createLocationConnectionClient({
