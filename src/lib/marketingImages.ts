@@ -30,6 +30,12 @@ export const MARKETING_IMAGES = {
     campaign: `${IMAGEKIT_BASE}/marketing/Campaign.png?updatedAt=1756431194135`,
     eatersOfTheLotus: `${IMAGEKIT_BASE}/marketing/screenshots/Eaters%20of%20the%20Lotus.png?updatedAt=1756432982466`,
   },
+  ornaments: {
+    chiWaxSeal: "/images/marketing/ornaments/chi-wax-seal.webp",
+    shotDial: "/images/marketing/ornaments/shot-dial.webp",
+    walnutTabletop: "/images/marketing/ornaments/walnut-tabletop.webp",
+    agedParchment: "/images/marketing/ornaments/aged-parchment.webp",
+  },
 } as const
 
 // Placeholder image data URIs for blur effect

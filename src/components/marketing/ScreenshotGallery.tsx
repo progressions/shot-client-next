@@ -1,289 +1,262 @@
 "use client"
 
 import { Box, Container, Typography, Stack } from "@mui/material"
-import { styled } from "@mui/material/styles"
 import Image from "next/image"
 import { MARKETING_IMAGES } from "@/lib/marketingImages"
-import { EARTH_FONTS, EARTH_PALETTE } from "./themeTokens"
+import {
+  AGED_PARCHMENT_SX,
+  EARTH_FONTS,
+  EARTH_PALETTE,
+  brassRivetSx,
+} from "./themeTokens"
+import { SepiaCornerScroll } from "./HeroSection"
 
-const StoryboardSection = styled(Box)(({ theme }) => ({
-  padding: theme.spacing(11, 0),
-  backgroundColor: EARTH_PALETTE.smokedTimber,
-  backgroundImage: `linear-gradient(180deg, ${EARTH_PALETTE.obsidianUmber} 0%, ${EARTH_PALETTE.smokedTimber} 100%)`,
-  borderBottom: `1px solid ${EARTH_PALETTE.brassBorder}`,
-  position: "relative",
-}))
-
-const StoryboardFrame = styled(Box)(() => ({
-  overflow: "hidden",
-  borderRadius: "3px",
-  backgroundColor: EARTH_PALETTE.kilnTerracotta,
-  border: `1.5px solid ${EARTH_PALETTE.brassBorder}`,
-  boxShadow: "0 18px 40px rgba(0, 0, 0, 0.65)",
-  height: "100%",
-  display: "flex",
-  flexDirection: "column",
-  transition: "transform 0.3s ease, border-color 0.3s ease",
-  "&:hover": {
-    transform: "translateY(-5px)",
-    borderColor: EARTH_PALETTE.brassLight,
-  },
-}))
-
-const screenshots = [
+const SCREENSHOT_FRAMES = [
   {
-    scene: "SCENE 01 // LIVE FIGHT TRACKER",
+    plaque: "Live Combat Tracker",
     imageUrl: MARKETING_IMAGES.screenshots.combat,
-    title: "The Shot Counter in Full Flight",
+    title: "Shot-by-Shot Fight Sequence",
     description:
-      "Watch initiative count down tick by tick as heroes spend shots, apply wounds and impairments, and trigger schticks mid-brawl.",
-    notes: [
-      "Shot-by-shot countdown",
-      "Wounds & Marks of Death",
-      "Multi-target attacks",
-    ],
+      "Count down the active Shot, spend shots on attacks or dodges, and track Wounds, Impairments, and Marks of Death in real time.",
   },
   {
-    scene: "SCENE 02 // HERO DOSSIER",
+    plaque: "Character Sheet View",
     imageUrl: MARKETING_IMAGES.screenshots.characterSheet,
-    title: "Cinematic Character Sheets",
+    title: "Action Values, Schticks & Weapons",
     description:
-      "Action Values, Fortune pools, martial arts schticks, and signature weapons laid out cleanly for fast mid-fight reference.",
-    notes: ["Action Values & Skills", "Schtick cards", "Signature arsenal"],
+      "Keep Attack, Defense, Toughness, Speed, Fortune, martial arts schticks, and signature weapons readable at a glance.",
   },
   {
-    scene: "SCENE 03 // THE WAR ROOM",
+    plaque: "Campaign Dashboard",
     imageUrl: MARKETING_IMAGES.screenshots.dashboard,
-    title: "Campaign Command & Plot Web",
+    title: "Fights, Factions & Chi Sites",
     description:
-      "Keep active fights, rival factions, attuned Feng Shui sites, and your cast of PCs and villains one click away.",
-    notes: ["Active encounters", "Parties & factions", "Cross-era sites"],
+      "Organize ongoing adventures, active encounters, parties, rival factions, and attuned Feng Shui sites across junctures.",
   },
   {
-    scene: "SCENE 04 // CASTING CALL",
+    plaque: "Character & NPC Builder",
     imageUrl: MARKETING_IMAGES.screenshots.aiGeneration,
-    title: "Improvised Allies & Foils",
+    title: "Archetypes, Imports & Cast",
     description:
-      "Flesh out unexpected recurring rivals, portraits, and melodramatic hooks whenever the story swerves into a new juncture.",
-    notes: ["Instant NPCs", "Portrait framing", "Melodramatic hooks"],
+      "Create player characters from classic archetypes, import PDF sheets, or generate recurring NPCs and portraits for your campaign.",
   },
-]
+] as const
 
 export function ScreenshotGallery() {
   return (
-    <StoryboardSection>
-      <Container maxWidth="xl">
-        <Stack spacing={7}>
-          <Box textAlign="center" sx={{ maxWidth: "780px", mx: "auto" }}>
-            <Typography
-              component="p"
-              sx={{
-                fontFamily: EARTH_FONTS.action,
-                fontSize: "0.86rem",
-                fontWeight: 600,
-                letterSpacing: "0.24em",
-                textTransform: "uppercase",
-                color: EARTH_PALETTE.brassLight,
-                mb: 1,
-              }}
-            >
-              Inside the Screening Room
-            </Typography>
-
-            <Typography
-              variant="h2"
-              component="h2"
-              sx={{
-                fontFamily: EARTH_FONTS.display,
-                fontWeight: 800,
-                fontSize: { xs: "2rem", sm: "2.7rem", md: "3.1rem" },
-                lineHeight: 1.15,
-                color: EARTH_PALETTE.boneInk,
-                mb: 2,
-              }}
-            >
-              Built for Fast Nights at the Table
-            </Typography>
-
-            <Typography
-              variant="h6"
-              sx={{
-                fontFamily: EARTH_FONTS.serif,
-                fontWeight: 400,
-                fontSize: { xs: "1.08rem", md: "1.2rem" },
-                lineHeight: 1.6,
-                color: EARTH_PALETTE.sandstoneText,
-              }}
-            >
-              Warm, legible dark-room screens designed to sit beside dice trays,
-              character folios, and late-night tea.
-            </Typography>
-          </Box>
-
+    <Box
+      sx={{
+        px: { xs: 1.5, sm: 2.5, md: 4 },
+        pb: { xs: 4, md: 5.5 },
+      }}
+    >
+      <Container
+        maxWidth="xl"
+        disableGutters
+        sx={{ maxWidth: "1380px", mx: "auto" }}
+      >
+        {/* Lower Half of the Mounted Aged-Parchment Broadsheet */}
+        <Box
+          sx={{
+            px: { xs: "6px", sm: "10px" },
+            pb: { xs: "6px", sm: "10px" },
+            borderBottomLeftRadius: "4px",
+            borderBottomRightRadius: "4px",
+            backgroundColor: "rgba(22, 13, 7, 0.72)",
+            borderBottom: `2px solid ${EARTH_PALETTE.brassDark}`,
+            borderLeft: `2px solid ${EARTH_PALETTE.brassDark}`,
+            borderRight: `2px solid ${EARTH_PALETTE.brassDark}`,
+            boxShadow: "0 24px 52px rgba(0, 0, 0, 0.74)",
+          }}
+        >
           <Box
             sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
-              gap: 4,
+              ...AGED_PARCHMENT_SX,
+              position: "relative",
+              borderBottomLeftRadius: "3px",
+              borderBottomRightRadius: "3px",
+              px: { xs: "10px", sm: "14px" },
+              pb: { xs: "10px", sm: "14px" },
             }}
           >
-            {screenshots.map(item => (
-              <StoryboardFrame key={item.scene}>
-                {/* Film Slate Top Strip */}
+            <Box
+              sx={{
+                position: "relative",
+                borderBottom: `2px solid ${EARTH_PALETTE.sepiaRule}`,
+                borderLeft: `2px solid ${EARTH_PALETTE.sepiaRule}`,
+                borderRight: `2px solid ${EARTH_PALETTE.sepiaRule}`,
+                px: { xs: 2, sm: 4.5, md: 6 },
+                pt: { xs: 1, md: 1.5 },
+                pb: { xs: 4.5, md: 5.5 },
+              }}
+            >
+              <SepiaCornerScroll corner="bottom-left" />
+              <SepiaCornerScroll corner="bottom-right" />
+
+              {/* Divider Rule + Subheading */}
+              <Stack
+                direction="row"
+                alignItems="center"
+                spacing={2}
+                sx={{ mb: 3.5 }}
+              >
                 <Box
+                  aria-hidden="true"
                   sx={{
-                    px: 2.5,
-                    py: 1,
-                    backgroundColor: EARTH_PALETTE.obsidianUmber,
-                    borderBottom: `1px solid ${EARTH_PALETTE.brassBorder}`,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
+                    flex: 1,
+                    height: "1.5px",
+                    backgroundColor: EARTH_PALETTE.sepiaRuleSoft,
+                  }}
+                />
+                <Typography
+                  component="h2"
+                  sx={{
+                    fontFamily: EARTH_FONTS.action,
+                    fontWeight: 700,
+                    fontSize: { xs: "0.95rem", sm: "1.08rem" },
+                    letterSpacing: "0.16em",
+                    textTransform: "uppercase",
+                    color: EARTH_PALETTE.parchmentInk,
                   }}
                 >
-                  <Typography
-                    component="span"
-                    sx={{
-                      fontFamily: EARTH_FONTS.action,
-                      fontSize: "0.76rem",
-                      fontWeight: 600,
-                      letterSpacing: "0.18em",
-                      color: EARTH_PALETTE.brassLight,
-                    }}
-                  >
-                    {item.scene}
-                  </Typography>
+                  Inside the Live Web App
+                </Typography>
+                <Box
+                  aria-hidden="true"
+                  sx={{
+                    flex: 1,
+                    height: "1.5px",
+                    backgroundColor: EARTH_PALETTE.sepiaRuleSoft,
+                  }}
+                />
+              </Stack>
+
+              {/* 2x2 Dark Walnut & Riveted Brass Tabletop Frames around Real App Screenshots */}
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+                  gap: { xs: 3.5, md: 4 },
+                }}
+              >
+                {SCREENSHOT_FRAMES.map(item => (
                   <Box
+                    key={item.plaque}
                     sx={{
+                      borderRadius: "4px",
+                      p: "8px",
+                      background: `linear-gradient(160deg, #3b2414 0%, #26160c 55%, #1b0f08 100%)`,
+                      border: `2px solid ${EARTH_PALETTE.brass}`,
+                      boxShadow: "0 14px 28px rgba(30, 18, 8, 0.36)",
                       display: "flex",
-                      gap: 0.75,
+                      flexDirection: "column",
                     }}
                   >
+                    {/* Top Walnut Title Bar with Brass Rivets */}
                     <Box
                       sx={{
-                        width: 7,
-                        height: 7,
-                        borderRadius: "50%",
-                        backgroundColor: EARTH_PALETTE.cinnabarBright,
+                        px: 1.75,
+                        py: 0.9,
+                        mb: "6px",
+                        backgroundColor: "rgba(18, 11, 6, 0.65)",
+                        border: `1px solid ${EARTH_PALETTE.brassBorder}`,
+                        borderRadius: "2px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
                       }}
-                    />
-                    <Box
-                      sx={{
-                        width: 7,
-                        height: 7,
-                        borderRadius: "50%",
-                        backgroundColor: EARTH_PALETTE.brass,
-                      }}
-                    />
-                  </Box>
-                </Box>
-
-                {/* Screenshot Viewport */}
-                <Box
-                  position="relative"
-                  sx={{
-                    aspectRatio: "16 / 9",
-                    backgroundColor: "#0c0906",
-                    overflow: "hidden",
-                    borderBottom: `1px solid ${EARTH_PALETTE.brassBorder}`,
-                  }}
-                >
-                  <Image
-                    src={item.imageUrl}
-                    alt={item.title}
-                    fill
-                    style={{
-                      objectFit: "cover",
-                      objectPosition: "center top",
-                    }}
-                    sizes="(max-width: 900px) 100vw, 50vw"
-                    unoptimized
-                  />
-                  <Box
-                    sx={{
-                      position: "absolute",
-                      inset: 0,
-                      boxShadow: "inset 0 0 28px rgba(18, 13, 9, 0.55)",
-                      pointerEvents: "none",
-                    }}
-                  />
-                </Box>
-
-                {/* Storyboard Caption */}
-                <Box
-                  sx={{
-                    p: { xs: 3, sm: 3.5 },
-                    flexGrow: 1,
-                    display: "flex",
-                    flexDirection: "column",
-                  }}
-                >
-                  <Typography
-                    variant="h5"
-                    component="h3"
-                    sx={{
-                      fontFamily: EARTH_FONTS.display,
-                      fontWeight: 800,
-                      fontSize: "1.3rem",
-                      color: EARTH_PALETTE.boneInk,
-                      mb: 1,
-                    }}
-                  >
-                    {item.title}
-                  </Typography>
-
-                  <Typography
-                    variant="body1"
-                    sx={{
-                      fontFamily: EARTH_FONTS.serif,
-                      fontSize: "1.05rem",
-                      lineHeight: 1.6,
-                      color: EARTH_PALETTE.sandstoneText,
-                      mb: 2.5,
-                      flexGrow: 1,
-                    }}
-                  >
-                    {item.description}
-                  </Typography>
-
-                  <Stack
-                    direction="row"
-                    spacing={1.25}
-                    flexWrap="wrap"
-                    useFlexGap
-                  >
-                    {item.notes.map(note => (
+                    >
                       <Box
-                        key={note}
+                        component="span"
+                        aria-hidden="true"
+                        sx={brassRivetSx}
+                      />
+                      <Typography
+                        component="h3"
                         sx={{
-                          px: 1.25,
-                          py: 0.4,
-                          backgroundColor: "rgba(18, 13, 9, 0.7)",
-                          border: `1px solid ${EARTH_PALETTE.brassSubtle}`,
-                          borderRadius: "2px",
+                          fontFamily: EARTH_FONTS.action,
+                          fontWeight: 700,
+                          fontSize: "0.88rem",
+                          letterSpacing: "0.14em",
+                          textTransform: "uppercase",
+                          color: EARTH_PALETTE.boneInk,
                         }}
                       >
-                        <Typography
-                          component="span"
-                          sx={{
-                            fontFamily: EARTH_FONTS.action,
-                            fontSize: "0.74rem",
-                            letterSpacing: "0.1em",
-                            textTransform: "uppercase",
-                            color: EARTH_PALETTE.parchment,
-                          }}
-                        >
-                          {note}
-                        </Typography>
-                      </Box>
-                    ))}
-                  </Stack>
-                </Box>
-              </StoryboardFrame>
-            ))}
+                        {item.plaque}
+                      </Typography>
+                      <Box
+                        component="span"
+                        aria-hidden="true"
+                        sx={brassRivetSx}
+                      />
+                    </Box>
+
+                    {/* Real 16:9 App Screenshot Viewport */}
+                    <Box
+                      sx={{
+                        position: "relative",
+                        aspectRatio: "16 / 9",
+                        backgroundColor: "#0e0906",
+                        border: `1.5px solid ${EARTH_PALETTE.brassDark}`,
+                        borderRadius: "2px",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <Image
+                        src={item.imageUrl}
+                        alt={`${item.plaque} — ${item.title}`}
+                        fill
+                        style={{
+                          objectFit: "cover",
+                          objectPosition: "center top",
+                        }}
+                        sizes="(max-width: 900px) 100vw, 48vw"
+                        loading="eager"
+                        unoptimized
+                      />
+                    </Box>
+
+                    {/* Warm Caption Strip Inside the Walnut Frame */}
+                    <Box
+                      sx={{
+                        px: 1.75,
+                        pt: 1.5,
+                        pb: 1,
+                      }}
+                    >
+                      <Typography
+                        variant="subtitle1"
+                        sx={{
+                          fontFamily: EARTH_FONTS.action,
+                          fontWeight: 700,
+                          fontSize: "1.02rem",
+                          letterSpacing: "0.04em",
+                          textTransform: "uppercase",
+                          color: EARTH_PALETTE.brassBright,
+                          mb: 0.35,
+                        }}
+                      >
+                        {item.title}
+                      </Typography>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          fontFamily: EARTH_FONTS.serif,
+                          fontSize: "0.95rem",
+                          lineHeight: 1.48,
+                          color: EARTH_PALETTE.sandstoneText,
+                        }}
+                      >
+                        {item.description}
+                      </Typography>
+                    </Box>
+                  </Box>
+                ))}
+              </Box>
+            </Box>
           </Box>
-        </Stack>
+        </Box>
       </Container>
-    </StoryboardSection>
+    </Box>
   )
 }

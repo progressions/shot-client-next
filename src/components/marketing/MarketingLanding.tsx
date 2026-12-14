@@ -8,22 +8,23 @@ import {
   JunctureShowcase,
   CallToAction,
 } from "."
-import { EARTH_PALETTE, FILM_GRAIN_BG } from "./themeTokens"
+import { EARTH_PALETTE, FILM_GRAIN_BG, WALNUT_TABLETOP_SX } from "./themeTokens"
 
 export function MarketingLanding() {
   return (
     <Box
       sx={{
+        ...WALNUT_TABLETOP_SX,
         position: "relative",
         width: "100vw",
         marginLeft: "calc(50% - 50vw)",
         marginTop: -2,
+        paddingBottom: { xs: 5, md: 7 },
         overflowX: "hidden",
-        backgroundColor: EARTH_PALETTE.obsidianUmber,
         color: EARTH_PALETTE.boneInk,
       }}
     >
-      {/* Tactile 35mm celluloid & aged paper grain across all sections */}
+      {/* Subtle tactile aged paper & celluloid grain across all mounted sheets */}
       <Box
         aria-hidden="true"
         sx={{
@@ -32,8 +33,8 @@ export function MarketingLanding() {
           backgroundImage: FILM_GRAIN_BG,
           backgroundRepeat: "repeat",
           backgroundSize: "180px 180px",
-          opacity: 0.045,
-          mixBlendMode: "overlay",
+          opacity: 0.04,
+          mixBlendMode: "multiply",
           pointerEvents: "none",
           zIndex: 20,
         }}

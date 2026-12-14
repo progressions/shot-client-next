@@ -1,345 +1,281 @@
 "use client"
 
-import {
-  Box,
-  Container,
-  Typography,
-  Button,
-  Stack,
-  Grid,
-  useTheme,
-  useMediaQuery,
-} from "@mui/material"
-import { styled } from "@mui/material/styles"
+import { Box, ButtonBase, Container, Typography, Stack } from "@mui/material"
 import Link from "next/link"
 import Image from "next/image"
-import {
-  LocalFireDepartment,
-  Login,
-  MenuBook,
-  Explore,
-} from "@mui/icons-material"
 import { MARKETING_IMAGES } from "@/lib/marketingImages"
 import {
+  AGED_PARCHMENT_SX,
   EARTH_FONTS,
   EARTH_PALETTE,
-  brassCornerBracketsSx,
+  woodblockRedStampSx,
 } from "./themeTokens"
+import { SepiaCornerScroll } from "./HeroSection"
 
-const FinaleStage = styled(Box)(({ theme }) => ({
-  position: "relative",
-  minHeight: "680px",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  overflow: "hidden",
-  padding: theme.spacing(9, 2),
-  backgroundColor: EARTH_PALETTE.obsidianUmber,
-  borderTop: `2px solid ${EARTH_PALETTE.brassBorderStrong}`,
-  [theme.breakpoints.down("sm")]: {
-    padding: theme.spacing(6, 2),
-    minHeight: "auto",
-  },
-}))
-
-const CinnabarCTA = styled(Button)(({ theme }) => ({
-  fontFamily: EARTH_FONTS.action,
-  fontSize: "1.12rem",
-  fontWeight: 700,
-  letterSpacing: "0.08em",
-  textTransform: "uppercase",
-  padding: theme.spacing(1.75, 4.25),
-  borderRadius: "3px",
-  color: EARTH_PALETTE.boneInk,
-  background: `linear-gradient(180deg, ${EARTH_PALETTE.cinnabarBright} 0%, ${EARTH_PALETTE.cinnabar} 55%, ${EARTH_PALETTE.cinnabarDeep} 100%)`,
-  border: `1.5px solid ${EARTH_PALETTE.brassLight}`,
-  boxShadow:
-    "0 10px 28px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 226, 173, 0.35)",
-  transition: "transform 0.2s ease, filter 0.2s ease",
-  "&:hover": {
-    transform: "translateY(-2px)",
-    filter: "brightness(1.08)",
-    background: `linear-gradient(180deg, ${EARTH_PALETTE.cinnabarBright} 0%, ${EARTH_PALETTE.cinnabar} 40%, ${EARTH_PALETTE.cinnabarDeep} 100%)`,
-  },
-}))
-
-const BrassSecondaryCTA = styled(Button)(({ theme }) => ({
-  fontFamily: EARTH_FONTS.action,
-  fontSize: "1.08rem",
-  fontWeight: 600,
-  letterSpacing: "0.08em",
-  textTransform: "uppercase",
-  padding: theme.spacing(1.75, 3.75),
-  borderRadius: "3px",
-  color: EARTH_PALETTE.parchment,
-  backgroundColor: "rgba(20, 14, 9, 0.85)",
-  border: `1.5px solid ${EARTH_PALETTE.brass}`,
-  "&:hover": {
-    transform: "translateY(-2px)",
-    backgroundColor: "rgba(47, 33, 22, 0.94)",
-    borderColor: EARTH_PALETTE.brassLight,
-    color: "#ffffff",
-  },
-}))
-
-const tablePromises = [
-  {
-    icon: <Explore sx={{ fontSize: 28, color: EARTH_PALETTE.brassLight }} />,
-    title: "Set the Scene in Minutes",
-    description:
-      "Spin up a campaign, drop in archetypal heroes and mooks, and start the first firefight right away.",
-  },
-  {
-    icon: <MenuBook sx={{ fontSize: 28, color: EARTH_PALETTE.brassLight }} />,
-    title: "True to Feng Shui 2",
-    description:
-      "Built specifically around Swerve rolls, Shot costs, Fortune, Marks of Death, and cross-juncture play.",
-  },
-]
+const FOOTER_LINKS = [
+  { label: "Documentation", href: "/documentation" },
+  { label: "About Chi War", href: "/about" },
+  { label: "Support", href: "/support" },
+] as const
 
 export function CallToAction() {
-  const theme = useTheme()
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"))
-
   return (
-    <FinaleStage>
-      <Image
-        src={MARKETING_IMAGES.assets.eatersOfTheLotus}
-        alt="Sorcerous palace of the Eaters of the Lotus"
-        fill
-        style={{ objectFit: "cover", objectPosition: "center 30%" }}
-        quality={90}
-        unoptimized
-      />
-
-      {/* Torchlit temple vignette */}
-      <Box
-        sx={{
-          position: "absolute",
-          inset: 0,
-          background: `
-            radial-gradient(ellipse 75% 70% at 50% 50%, rgba(20, 14, 9, 0.62) 0%, rgba(18, 13, 9, 0.92) 85%),
-            linear-gradient(180deg, ${EARTH_PALETTE.obsidianUmber} 0%, rgba(18, 13, 9, 0.4) 20%, rgba(18, 13, 9, 0.72) 80%, ${EARTH_PALETTE.obsidianUmber} 100%)
-          `,
-          zIndex: 1,
-        }}
-      />
-
-      <Container maxWidth="md" sx={{ position: "relative", zIndex: 2 }}>
+    <Box
+      sx={{
+        px: { xs: 1.5, sm: 2.5, md: 4 },
+      }}
+    >
+      <Container
+        maxWidth="xl"
+        disableGutters
+        sx={{ maxWidth: "1380px", mx: "auto" }}
+      >
         <Box
           sx={{
-            ...brassCornerBracketsSx,
-            p: { xs: 3.5, sm: 5.5, md: 6.5 },
-            backgroundColor: "rgba(22, 15, 10, 0.84)",
-            border: `1px solid ${EARTH_PALETTE.brassBorderStrong}`,
-            boxShadow: "0 24px 64px rgba(0, 0, 0, 0.8)",
-            textAlign: "center",
+            p: { xs: "6px", sm: "10px" },
+            borderRadius: "4px",
+            backgroundColor: "rgba(22, 13, 7, 0.72)",
+            border: `2px solid ${EARTH_PALETTE.brassDark}`,
+            boxShadow: "0 24px 52px rgba(0, 0, 0, 0.78)",
           }}
         >
-          <Stack spacing={4} alignItems="center">
-            <Box>
-              <Typography
-                component="p"
-                sx={{
-                  fontFamily: EARTH_FONTS.action,
-                  fontSize: "0.84rem",
-                  fontWeight: 700,
-                  letterSpacing: "0.22em",
-                  textTransform: "uppercase",
-                  color: EARTH_PALETTE.brassLight,
-                  mb: 1.25,
-                }}
-              >
-                The Portals Are Open
-              </Typography>
-
-              <Typography
-                variant={isMobile ? "h4" : "h2"}
-                component="h2"
-                sx={{
-                  fontFamily: EARTH_FONTS.display,
-                  fontWeight: 900,
-                  lineHeight: 1.14,
-                  color: EARTH_PALETTE.boneInk,
-                  textShadow: "0 4px 16px rgba(0,0,0,0.9)",
-                  mb: 2,
-                }}
-              >
-                Gather Your Crew.{" "}
-                <Box component="span" sx={{ color: EARTH_PALETTE.brassLight }}>
-                  Light the Fuse.
-                </Box>
-              </Typography>
-
-              <Typography
-                variant="h6"
-                sx={{
-                  fontFamily: EARTH_FONTS.serif,
-                  fontWeight: 400,
-                  fontSize: { xs: "1.08rem", md: "1.22rem" },
-                  lineHeight: 1.6,
-                  color: EARTH_PALETTE.parchment,
-                  maxWidth: 620,
-                  mx: "auto",
-                }}
-              >
-                The Eaters of the Lotus are marshaling sorcerers in 690 AD, the
-                Architects are wiring skyscrapers in Hong Kong, and only your
-                band of unlikely heroes stands in the way.
-              </Typography>
-            </Box>
-
-            <Grid
-              container
-              spacing={3}
+          <Box
+            sx={{
+              ...AGED_PARCHMENT_SX,
+              position: "relative",
+              borderRadius: "3px",
+              p: { xs: "10px", sm: "14px" },
+            }}
+          >
+            <Box
               sx={{
-                py: 2.5,
-                borderTop: `1px solid ${EARTH_PALETTE.brassBorder}`,
-                borderBottom: `1px solid ${EARTH_PALETTE.brassBorder}`,
-                textAlign: "left",
+                position: "relative",
+                border: `2px solid ${EARTH_PALETTE.sepiaRule}`,
+                outline: `1px solid ${EARTH_PALETTE.sepiaRuleSoft}`,
+                outlineOffset: "-6px",
+                overflow: "hidden",
+                minHeight: { xs: "auto", md: 320 },
+                display: "flex",
+                alignItems: "center",
               }}
             >
-              {tablePromises.map(promise => (
-                <Grid size={{ xs: 12, sm: 6 }} key={promise.title}>
-                  <Stack direction="row" spacing={2} alignItems="flex-start">
-                    <Box
-                      sx={{
-                        p: 1.25,
-                        borderRadius: "2px",
-                        backgroundColor: "rgba(184, 50, 30, 0.24)",
-                        border: `1px solid ${EARTH_PALETTE.brassBorder}`,
-                        display: "flex",
-                      }}
-                    >
-                      {promise.icon}
-                    </Box>
-                    <Box>
-                      <Typography
-                        variant="subtitle1"
-                        sx={{
-                          fontFamily: EARTH_FONTS.display,
-                          fontWeight: 800,
-                          color: EARTH_PALETTE.boneInk,
-                          mb: 0.5,
-                        }}
-                      >
-                        {promise.title}
-                      </Typography>
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          fontFamily: EARTH_FONTS.serif,
-                          fontSize: "0.98rem",
-                          lineHeight: 1.5,
-                          color: EARTH_PALETTE.sandstoneText,
-                        }}
-                      >
-                        {promise.description}
-                      </Typography>
-                    </Box>
-                  </Stack>
-                </Grid>
-              ))}
-            </Grid>
+              <SepiaCornerScroll corner="top-left" />
+              <SepiaCornerScroll corner="top-right" />
+              <SepiaCornerScroll corner="bottom-left" />
+              <SepiaCornerScroll corner="bottom-right" />
 
-            <Stack
-              direction={{ xs: "column", sm: "row" }}
-              spacing={2.5}
-              width="100%"
-              justifyContent="center"
-            >
-              <Link
-                href="/register"
-                passHref
-                style={{
-                  textDecoration: "none",
-                  width: isMobile ? "100%" : "auto",
+              {/* Right Lantern-Lit Temple Painting Feathered Seamlessly into the Parchment */}
+              <Box
+                sx={{
+                  display: { xs: "none", md: "block" },
+                  position: "absolute",
+                  top: 0,
+                  right: 0,
+                  bottom: 0,
+                  width: "54%",
+                  WebkitMaskImage:
+                    "linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.5) 18%, black 36%, black 100%)",
+                  maskImage:
+                    "linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.5) 18%, black 36%, black 100%)",
                 }}
               >
-                <CinnabarCTA
-                  variant="contained"
-                  size="large"
-                  startIcon={<LocalFireDepartment />}
-                  fullWidth={isMobile}
-                >
-                  Start a New Campaign
-                </CinnabarCTA>
-              </Link>
+                <Image
+                  src={MARKETING_IMAGES.assets.eatersOfTheLotus}
+                  alt="Lantern-lit palace of the Eaters of the Lotus"
+                  fill
+                  style={{ objectFit: "cover", objectPosition: "center 32%" }}
+                  sizes="55vw"
+                  loading="eager"
+                  unoptimized
+                />
+              </Box>
 
-              <Link
-                href="/login"
-                passHref
-                style={{
-                  textDecoration: "none",
-                  width: isMobile ? "100%" : "auto",
+              {/* Left / Center Honest Call-to-Action Copy & Woodblock Buttons */}
+              <Box
+                sx={{
+                  position: "relative",
+                  zIndex: 3,
+                  width: { xs: "100%", md: "56%" },
+                  px: { xs: 2.5, sm: 5, md: 6 },
+                  py: { xs: 4, sm: 5 },
+                  textAlign: { xs: "center", md: "left" },
                 }}
               >
-                <BrassSecondaryCTA
-                  variant="outlined"
-                  size="large"
-                  startIcon={<Login />}
-                  fullWidth={isMobile}
+                <Typography
+                  component="p"
+                  sx={{
+                    fontFamily: EARTH_FONTS.action,
+                    fontWeight: 700,
+                    fontSize: "0.82rem",
+                    letterSpacing: "0.18em",
+                    textTransform: "uppercase",
+                    color: EARTH_PALETTE.cinnabarDeep,
+                    mb: 0.75,
+                  }}
                 >
-                  Sign In to Chi War
-                </BrassSecondaryCTA>
-              </Link>
-            </Stack>
+                  Ready for the Opening Fight Scene
+                </Typography>
 
-            <Stack
-              direction={{ xs: "column", sm: "row" }}
-              spacing={{ xs: 1, sm: 3 }}
-              alignItems="center"
-              justifyContent="center"
-            >
-              {[
-                { label: "Field Manual & Docs", href: "/documentation" },
-                { label: "Support", href: "/support" },
-                { label: "About Chi War", href: "/about" },
-              ].map((nav, index) => (
+                <Typography
+                  variant="h3"
+                  component="h2"
+                  sx={{
+                    fontFamily: EARTH_FONTS.woodblock,
+                    fontWeight: 400,
+                    fontSize: { xs: "1.75rem", sm: "2.2rem", md: "2.45rem" },
+                    lineHeight: 1.15,
+                    color: EARTH_PALETTE.parchmentInk,
+                    mb: 1.5,
+                  }}
+                >
+                  Gather Your Crew. Roll Initiative.
+                </Typography>
+
+                <Typography
+                  variant="body1"
+                  sx={{
+                    fontFamily: EARTH_FONTS.serif,
+                    fontSize: { xs: "1.04rem", md: "1.14rem" },
+                    lineHeight: 1.55,
+                    color: EARTH_PALETTE.parchmentMutedInk,
+                    maxWidth: 540,
+                    mx: { xs: "auto", md: 0 },
+                    mb: 3,
+                  }}
+                >
+                  Create an account in your browser, set up your campaign, and
+                  run your next Feng Shui 2 session with live Shot tracking,
+                  character sheets, and cross-juncture world notes.
+                </Typography>
+
                 <Stack
-                  key={nav.href}
-                  direction="row"
-                  spacing={3}
+                  direction={{ xs: "column", sm: "row" }}
+                  spacing={2}
                   alignItems="center"
+                  justifyContent={{ xs: "center", md: "flex-start" }}
+                  sx={{ mb: 3 }}
                 >
                   <Link
-                    href={nav.href}
+                    href="/register"
                     passHref
                     style={{ textDecoration: "none" }}
                   >
-                    <Typography
-                      component="span"
+                    <ButtonBase
                       sx={{
-                        fontFamily: EARTH_FONTS.action,
-                        fontSize: "0.82rem",
-                        letterSpacing: "0.14em",
-                        textTransform: "uppercase",
-                        color: EARTH_PALETTE.sandstoneText,
-                        transition: "color 0.15s ease",
-                        "&:hover": { color: EARTH_PALETTE.brassLight },
+                        ...woodblockRedStampSx,
+                        px: 3.5,
+                        py: 1.5,
                       }}
                     >
-                      {nav.label}
-                    </Typography>
+                      <Typography
+                        component="span"
+                        sx={{
+                          fontFamily: EARTH_FONTS.action,
+                          fontWeight: 700,
+                          fontSize: "1.12rem",
+                          letterSpacing: "0.08em",
+                          textTransform: "uppercase",
+                          color: EARTH_PALETTE.parchmentLight,
+                        }}
+                      >
+                        Create Account &nbsp;&#10140;
+                      </Typography>
+                    </ButtonBase>
                   </Link>
-                  {!isMobile && index < 2 && (
-                    <Box
-                      component="span"
-                      aria-hidden="true"
+
+                  <Link
+                    href="/login"
+                    passHref
+                    style={{ textDecoration: "none" }}
+                  >
+                    <ButtonBase
                       sx={{
-                        color: EARTH_PALETTE.brassDark,
-                        fontSize: "0.7rem",
+                        px: 3.25,
+                        py: 1.5,
+                        borderRadius: "10px",
+                        backgroundColor: "rgba(244, 234, 212, 0.85)",
+                        border: `2px solid ${EARTH_PALETTE.sepiaRule}`,
+                        boxShadow: "0 5px 12px rgba(38, 24, 12, 0.16)",
+                        transition: "all 0.18s ease",
+                        "&:hover": {
+                          transform: "translateY(-2px)",
+                          borderColor: EARTH_PALETTE.cinnabar,
+                          backgroundColor: "#f7eedb",
+                        },
                       }}
                     >
-                      &#9670;
-                    </Box>
-                  )}
+                      <Typography
+                        component="span"
+                        sx={{
+                          fontFamily: EARTH_FONTS.action,
+                          fontWeight: 700,
+                          fontSize: "1.08rem",
+                          letterSpacing: "0.08em",
+                          textTransform: "uppercase",
+                          color: EARTH_PALETTE.parchmentInk,
+                        }}
+                      >
+                        Sign In
+                      </Typography>
+                    </ButtonBase>
+                  </Link>
                 </Stack>
-              ))}
-            </Stack>
-          </Stack>
+
+                {/* Grounded Real Navigation Links */}
+                <Stack
+                  direction="row"
+                  spacing={2}
+                  flexWrap="wrap"
+                  useFlexGap
+                  justifyContent={{ xs: "center", md: "flex-start" }}
+                  alignItems="center"
+                >
+                  {FOOTER_LINKS.map((item, idx) => (
+                    <Stack
+                      key={item.href}
+                      direction="row"
+                      spacing={2}
+                      alignItems="center"
+                    >
+                      <Link href={item.href} style={{ textDecoration: "none" }}>
+                        <Typography
+                          component="span"
+                          sx={{
+                            fontFamily: EARTH_FONTS.action,
+                            fontWeight: 700,
+                            fontSize: "0.8rem",
+                            letterSpacing: "0.1em",
+                            textTransform: "uppercase",
+                            color: EARTH_PALETTE.sepiaRule,
+                            "&:hover": {
+                              color: EARTH_PALETTE.cinnabar,
+                              textDecoration: "underline",
+                            },
+                          }}
+                        >
+                          {item.label}
+                        </Typography>
+                      </Link>
+                      {idx < FOOTER_LINKS.length - 1 && (
+                        <Box
+                          component="span"
+                          aria-hidden="true"
+                          sx={{
+                            color: EARTH_PALETTE.sepiaRuleSoft,
+                            fontSize: "0.75rem",
+                          }}
+                        >
+                          &bull;
+                        </Box>
+                      )}
+                    </Stack>
+                  ))}
+                </Stack>
+              </Box>
+            </Box>
+          </Box>
         </Box>
       </Container>
-    </FinaleStage>
+    </Box>
   )
 }
