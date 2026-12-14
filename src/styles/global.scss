@@ -14,6 +14,11 @@
   --gray-3: #ccc;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 a {
   color: "#fff";
 

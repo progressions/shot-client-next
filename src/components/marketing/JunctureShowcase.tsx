@@ -1,241 +1,351 @@
 "use client"
 
-import { Box, Container, Typography, Grid, Stack, Chip } from "@mui/material"
-import { styled, alpha } from "@mui/material/styles"
+import { Box, Container, Typography, Grid, Stack } from "@mui/material"
 import Image from "next/image"
 import { MARKETING_IMAGES } from "@/lib/marketingImages"
+import {
+  AGED_PARCHMENT_SX,
+  EARTH_FONTS,
+  EARTH_PALETTE,
+  STAMP_PERFORATION_SX,
+  brassRivetSx,
+} from "./themeTokens"
 
-const JunctureSection = styled(Box)(({ theme }) => ({
-  padding: theme.spacing(12, 0),
-  background: "#0f172a", // Dark slate
-  position: "relative",
-}))
-
-const GlassJunctureCard = styled(Box)(({ theme }) => ({
-  height: "100%",
-  position: "relative",
-  overflow: "hidden",
-  borderRadius: theme.spacing(3),
-  background: alpha("#1e293b", 0.4),
-  backdropFilter: "blur(10px)",
-  border: `1px solid ${alpha("#fff", 0.05)}`,
-  transition: "transform 0.3s ease, box-shadow 0.3s ease",
-  "&:hover": {
-    transform: "translateY(-8px)",
-    boxShadow: `0 20px 40px -5px ${alpha("#000", 0.4)}`,
-    border: `1px solid ${alpha(theme.palette.primary.main, 0.3)}`,
-  },
-}))
-
-const JunctureContent = styled(Box)(({ theme }) => ({
-  padding: theme.spacing(4),
-}))
-
-const junctures = [
+const ERA_STAMPS = [
   {
     id: "ancient",
-    era: "Ancient China (690 AD)",
-    title: "Mystical Powers Awaken",
+    eraTop: "690 AD",
+    eraBottom: "Wuxia",
+    title: "Tang Dynasty Sorcery",
     description:
-      "Master ancient chi arts during the Tang Dynasty under Wu Zetian. Dragons soar, sorcerers weave spells, and legends are born in temples hidden from mortal eyes.",
+      "Court eunuchs, flying swordsmen, and supernatural plots around imperial Feng Shui sites.",
     imageUrl: MARKETING_IMAGES.junctures.ancient,
-    features: [
-      "Supernatural chi powers",
-      "Mystical creatures",
-      "Ancient temples",
-      "Martial arts mastery",
-    ],
-    atmosphere:
-      "Golden temples, swirling mists, and the whisper of ancient secrets",
+    objectPosition: "center 40%",
+    tilt: "-2.1deg",
   },
   {
     id: "past",
-    era: "Past (1850s)",
-    title: "Way of the Shaolin",
+    eraTop: "1850s",
+    eraBottom: "Shaolin",
+    title: "Late Qing Kung Fu",
     description:
-      "Enter a world dominated by austere Shaolin monks and legendary martial artists. Ancient traditions clash with encroaching modernity as kung fu masters defend sacred temples and timeless wisdom.",
+      "Martial masters, secret societies, and bare-knuckle duels amid river steamships and iron.",
     imageUrl: MARKETING_IMAGES.junctures.past,
-    features: [
-      "Shaolin temples",
-      "Martial arts schools",
-      "Traditional kung fu",
-      "Monastic discipline",
-    ],
-    atmosphere:
-      "Mountain monasteries, training courtyards, and the pursuit of perfection",
+    objectPosition: "center 30%",
+    tilt: "1.6deg",
   },
   {
     id: "modern",
-    era: "Modern (Present Day)",
-    title: "Modern Action Heroes",
+    eraTop: "Modern",
+    eraBottom: "Gunplay",
+    title: "Neon & Two-Gun Stunts",
     description:
-      "Experience high-octane modern adventures with cutting-edge technology. From corporate espionage to street racing, bring action movie excitement to the present day.",
+      "Trenchcoats, screeching tires, and undercover shootouts against syndicate conspiracies.",
     imageUrl: MARKETING_IMAGES.junctures.modern,
-    features: [
-      "Modern weapons",
-      "Urban environments",
-      "High technology",
-      "Global conspiracies",
-    ],
-    atmosphere: "Neon lights, high-speed chases, and explosive confrontations",
+    objectPosition: "center 26%",
+    tilt: "-1.4deg",
   },
   {
     id: "future",
-    era: "Future (2056 AD)",
-    title: "Simian Revolution",
+    eraTop: "2056",
+    eraBottom: "Wasteland",
+    title: "Cyber-Apes & War-Rigs",
     description:
-      "Join The Jammers and the New Simian Army in their rebellion. Genetically-enhanced cyber-apes and human rebels battle for dominance in a world where technology and primal fury collide.",
+      "Simian commandos, rebel Jammers, and armored highway convoys battling biomech tyrants.",
     imageUrl: MARKETING_IMAGES.junctures.future,
-    features: [
-      "Cyber-apes",
-      "Genetic enhancement",
-      "Rebel warfare",
-      "Primal technology",
-    ],
-    atmosphere:
-      "Post-apocalyptic cityscapes, cyber-simian armies, and revolutionary chaos",
+    objectPosition: "center 22%",
+    tilt: "2deg",
   },
-]
+] as const
 
 export function JunctureShowcase() {
   return (
-    <JunctureSection>
-      <Container maxWidth="lg">
-        <Stack spacing={8}>
-          <Box textAlign="center">
-            <Typography
-              variant="h2"
-              component="h2"
-              gutterBottom
-              sx={{
-                fontWeight: 800,
-                background: "linear-gradient(to right, #fff, #94a3b8)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-            >
-              Adventure Across Time
-            </Typography>
-            <Typography
-              variant="h6"
-              sx={{
-                maxWidth: 800,
-                mx: "auto",
-                color: "rgba(255,255,255,0.7)",
-                fontWeight: 400,
-              }}
-            >
-              Experience epic storytelling across four distinct time periods,
-              each with its own flavor, challenges, and cinematic possibilities.
-            </Typography>
-          </Box>
-
-          <Grid container spacing={4}>
-            {junctures.map((juncture, index) => (
-              <Grid size={{ xs: 12, md: 6 }} key={index}>
-                <GlassJunctureCard>
-                  <Box position="relative" sx={{ aspectRatio: "16/9" }}>
-                    <Image
-                      src={juncture.imageUrl}
-                      alt={juncture.title}
-                      fill
-                      style={{ objectFit: "cover" }}
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      unoptimized // Since we're using external CDN
-                    />
+    <Box
+      id="eras"
+      sx={{
+        position: "relative",
+        zIndex: 8,
+        mt: { xs: 2.5, md: -5.25 },
+        pb: { xs: 5, md: 6.5 },
+        px: { xs: 1.5, sm: 2.5, md: 4 },
+      }}
+    >
+      <Container
+        maxWidth="xl"
+        disableGutters
+        sx={{ maxWidth: "1360px", mx: "auto" }}
+      >
+        <Stack spacing={4.5}>
+          {/* 4 Overlapping Tilted Perforated Postage-Stamp / Lobby Cards (matching MA9KDJHHJ60RN) */}
+          <Grid container spacing={{ xs: 3, md: 2.75 }} alignItems="stretch">
+            {ERA_STAMPS.map(stamp => (
+              <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={stamp.id}>
+                <Box
+                  sx={{
+                    height: "100%",
+                    transform: { xs: "none", md: `rotate(${stamp.tilt})` },
+                    filter: "drop-shadow(0 16px 26px rgba(0, 0, 0, 0.72))",
+                    transition: "transform 0.25s ease, filter 0.25s ease",
+                    "&:hover": {
+                      transform: "rotate(0deg) translateY(-6px)",
+                      filter: "drop-shadow(0 22px 32px rgba(0, 0, 0, 0.85))",
+                    },
+                  }}
+                >
+                  {/* Perforated Scalloped Stamp Sheet */}
+                  <Box
+                    sx={{
+                      ...STAMP_PERFORATION_SX,
+                      height: "100%",
+                      display: "flex",
+                      flexDirection: "column",
+                    }}
+                  >
+                    {/* Inner Sepia-Ruled Lobby Card Frame */}
                     <Box
                       sx={{
-                        position: "absolute",
-                        inset: 0,
-                        background:
-                          "linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(15,23,42,0.9))",
+                        border: `1.5px solid ${EARTH_PALETTE.sepiaRule}`,
+                        p: "5px",
+                        backgroundColor: "#f3e6cb",
                         display: "flex",
-                        alignItems: "flex-end",
-                        p: 3,
+                        flexDirection: "column",
+                        flexGrow: 1,
                       }}
                     >
-                      <Typography
-                        variant="h4"
-                        component="h3"
-                        fontWeight="bold"
+                      <Box
                         sx={{
-                          color: "#fff",
-                          textShadow: "0 4px 12px rgba(0,0,0,0.5)",
+                          position: "relative",
+                          aspectRatio: "16 / 10.5",
+                          overflow: "hidden",
+                          border: `1px solid ${EARTH_PALETTE.sepiaRuleSoft}`,
+                          backgroundColor: EARTH_PALETTE.obsidianUmber,
                         }}
                       >
-                        {juncture.era}
-                      </Typography>
-                    </Box>
-                  </Box>
+                        <Image
+                          src={stamp.imageUrl}
+                          alt={`${stamp.eraTop} ${stamp.eraBottom} — ${stamp.title}`}
+                          fill
+                          style={{
+                            objectFit: "cover",
+                            objectPosition: stamp.objectPosition,
+                          }}
+                          sizes="(max-width: 900px) 100vw, 25vw"
+                          loading="eager"
+                          unoptimized
+                        />
 
-                  <JunctureContent>
-                    <Stack spacing={2}>
-                      <Typography
-                        variant="h5"
-                        component="h3"
-                        fontWeight="bold"
-                        sx={{ color: "#fff" }}
-                      >
-                        {juncture.title}
-                      </Typography>
-
-                      <Typography
-                        variant="body1"
-                        sx={{ color: "rgba(255,255,255,0.6)" }}
-                      >
-                        {juncture.description}
-                      </Typography>
-
-                      <Box>
-                        <Typography
-                          variant="body2"
-                          fontStyle="italic"
-                          sx={{ color: "rgba(255,255,255,0.4)" }}
-                          gutterBottom
+                        {/* Top-Right Woodblock Era Stamp Badge (matching MA9KDJHHJ60RN) */}
+                        <Box
+                          sx={{
+                            position: "absolute",
+                            top: 8,
+                            right: 8,
+                            px: 1.15,
+                            py: 0.45,
+                            backgroundColor: "rgba(244, 234, 212, 0.92)",
+                            border: `1.5px solid ${EARTH_PALETTE.sepiaRule}`,
+                            borderRadius: "2px",
+                            textAlign: "right",
+                            boxShadow: "0 3px 8px rgba(18, 10, 4, 0.45)",
+                          }}
                         >
-                          Atmosphere: {juncture.atmosphere}
-                        </Typography>
+                          <Typography
+                            component="span"
+                            sx={{
+                              display: "block",
+                              fontFamily: EARTH_FONTS.action,
+                              fontWeight: 700,
+                              fontSize: "0.86rem",
+                              lineHeight: 1.05,
+                              letterSpacing: "0.05em",
+                              textTransform: "uppercase",
+                              color: EARTH_PALETTE.parchmentInk,
+                            }}
+                          >
+                            {stamp.eraTop}
+                          </Typography>
+                          <Typography
+                            component="span"
+                            sx={{
+                              display: "block",
+                              fontFamily: EARTH_FONTS.action,
+                              fontWeight: 700,
+                              fontSize: "0.78rem",
+                              lineHeight: 1.05,
+                              letterSpacing: "0.06em",
+                              textTransform: "uppercase",
+                              color: EARTH_PALETTE.cinnabarDeep,
+                            }}
+                          >
+                            {stamp.eraBottom}
+                          </Typography>
+                        </Box>
                       </Box>
 
-                      <Stack
-                        direction="row"
-                        spacing={1}
-                        flexWrap="wrap"
-                        useFlexGap
-                      >
-                        {juncture.features.map((feature, featureIndex) => (
-                          <Chip
-                            key={featureIndex}
-                            label={feature}
-                            size="small"
-                            sx={{
-                              background: alpha("#fff", 0.1),
-                              color: "rgba(255,255,255,0.8)",
-                              border: `1px solid ${alpha("#fff", 0.1)}`,
-                              "&:hover": { background: alpha("#fff", 0.2) },
-                            }}
-                          />
-                        ))}
-                      </Stack>
-                    </Stack>
-                  </JunctureContent>
-                </GlassJunctureCard>
+                      {/* Ink Caption Below Stamp Painting */}
+                      <Box sx={{ pt: 1.35, px: 0.75, pb: 0.5, flexGrow: 1 }}>
+                        <Typography
+                          variant="subtitle1"
+                          component="h3"
+                          sx={{
+                            fontFamily: EARTH_FONTS.action,
+                            fontWeight: 700,
+                            fontSize: "1.02rem",
+                            letterSpacing: "0.04em",
+                            textTransform: "uppercase",
+                            color: EARTH_PALETTE.parchmentInk,
+                            mb: 0.4,
+                          }}
+                        >
+                          {stamp.title}
+                        </Typography>
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            fontFamily: EARTH_FONTS.serif,
+                            fontSize: "0.94rem",
+                            lineHeight: 1.44,
+                            color: EARTH_PALETTE.parchmentMutedInk,
+                          }}
+                        >
+                          {stamp.description}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  </Box>
+                </Box>
               </Grid>
             ))}
           </Grid>
 
-          <Box textAlign="center" sx={{ mt: 4 }}>
-            <Typography variant="h6" sx={{ color: "#fff", mb: 1 }}>
-              Seamless Time-Hopping Adventures
-            </Typography>
-            <Typography variant="body1" sx={{ color: "rgba(255,255,255,0.5)" }}>
-              Characters can travel between junctures, bringing ancient wisdom
-              to future battles or modern technology to historical conflicts.
-              The possibilities are endless.
-            </Typography>
+          {/* Netherworld Crossroads Strip Mounted on the Walnut Tabletop */}
+          <Box
+            id="netherworld"
+            sx={{
+              ...AGED_PARCHMENT_SX,
+              position: "relative",
+              maxWidth: "1120px",
+              mx: "auto",
+              width: "100%",
+              p: { xs: 2, sm: 2.5 },
+              borderRadius: "3px",
+              border: `2px solid ${EARTH_PALETTE.brass}`,
+              boxShadow:
+                "0 16px 36px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(89, 61, 35, 0.35)",
+            }}
+          >
+            <Stack
+              direction={{ xs: "column", md: "row" }}
+              spacing={{ xs: 2, md: 3 }}
+              alignItems="center"
+            >
+              <Box
+                sx={{
+                  position: "relative",
+                  width: { xs: "100%", md: 220 },
+                  height: { xs: 165, md: 124 },
+                  flexShrink: 0,
+                  border: `1.5px solid ${EARTH_PALETTE.sepiaRule}`,
+                  borderRadius: "2px",
+                  overflow: "hidden",
+                  backgroundColor: EARTH_PALETTE.obsidianUmber,
+                }}
+              >
+                <Image
+                  src={MARKETING_IMAGES.junctures.netherworld}
+                  alt="Subterranean portals of the Netherworld connecting every juncture"
+                  fill
+                  style={{
+                    objectFit: "cover",
+                    objectPosition: "center 64%",
+                    filter: "brightness(1.85) contrast(1.08) saturate(1.2)",
+                  }}
+                  sizes="220px"
+                  loading="eager"
+                  unoptimized
+                />
+              </Box>
+
+              <Box sx={{ flexGrow: 1 }}>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  sx={{ mb: 0.5 }}
+                >
+                  <Box component="span" aria-hidden="true" sx={brassRivetSx} />
+                  <Typography
+                    component="span"
+                    sx={{
+                      fontFamily: EARTH_FONTS.action,
+                      fontWeight: 700,
+                      fontSize: "0.78rem",
+                      letterSpacing: "0.14em",
+                      textTransform: "uppercase",
+                      color: EARTH_PALETTE.cinnabarDeep,
+                    }}
+                  >
+                    Cross-Era Campaign Hub
+                  </Typography>
+                </Stack>
+
+                <Typography
+                  variant="h5"
+                  component="h2"
+                  sx={{
+                    fontFamily: EARTH_FONTS.action,
+                    fontWeight: 700,
+                    fontSize: { xs: "1.2rem", sm: "1.38rem" },
+                    letterSpacing: "0.04em",
+                    textTransform: "uppercase",
+                    color: EARTH_PALETTE.parchmentInk,
+                    mb: 0.4,
+                  }}
+                >
+                  Four Junctures Linked Through the Netherworld
+                </Typography>
+
+                <Typography
+                  variant="body1"
+                  sx={{
+                    fontFamily: EARTH_FONTS.serif,
+                    fontSize: "1rem",
+                    lineHeight: 1.5,
+                    color: EARTH_PALETTE.parchmentMutedInk,
+                  }}
+                >
+                  Track junctures, rival secret societies, parties, and attuned
+                  Feng Shui sites in one campaign—when your crew kicks open a
+                  portal from an 1850s teahouse into 2056, every character,
+                  faction, and location travels with them.
+                </Typography>
+              </Box>
+
+              {/* Crimson Chi Wax Seal Accent */}
+              <Box
+                aria-hidden="true"
+                sx={{
+                  display: { xs: "none", sm: "block" },
+                  position: "relative",
+                  width: 68,
+                  height: 68,
+                  flexShrink: 0,
+                  transform: "rotate(-6deg)",
+                  filter: "drop-shadow(0 5px 10px rgba(38, 24, 12, 0.45))",
+                }}
+              >
+                <Image
+                  src={MARKETING_IMAGES.ornaments.chiWaxSeal}
+                  alt=""
+                  fill
+                  sizes="68px"
+                  style={{ objectFit: "contain" }}
+                />
+              </Box>
+            </Stack>
           </Box>
         </Stack>
       </Container>
-    </JunctureSection>
+    </Box>
   )
 }
