@@ -21,7 +21,7 @@ export function createLocationConnectionClient(deps: ClientDependencies) {
    * Get all location connections for a fight
    */
   async function getFightLocationConnections(
-    fight: Fight | string
+    fight: Fight | { id: string } | string
   ): Promise<AxiosResponse<LocationConnectionsResponse>> {
     const fightId = typeof fight === "string" ? fight : fight.id
     return get(apiV2.fightLocationConnections({ id: fightId }))
@@ -32,7 +32,7 @@ export function createLocationConnectionClient(deps: ClientDependencies) {
    * @throws Error if attempting to create a self-connection
    */
   async function createFightLocationConnection(
-    fight: Fight | string,
+    fight: Fight | { id: string } | string,
     connection: {
       from_location_id: string
       to_location_id: string
@@ -55,7 +55,7 @@ export function createLocationConnectionClient(deps: ClientDependencies) {
    * Update a location connection
    */
   async function updateLocationConnection(
-    connection: LocationConnection | string,
+    connection: LocationConnection | { id: string } | string,
     updates: {
       bidirectional?: boolean
       label?: string
@@ -70,7 +70,7 @@ export function createLocationConnectionClient(deps: ClientDependencies) {
    * Delete a location connection
    */
   async function deleteLocationConnection(
-    connection: LocationConnection | string
+    connection: LocationConnection | { id: string } | string
   ): Promise<AxiosResponse<void>> {
     return delete_(apiV2.locationConnections(connection))
   }

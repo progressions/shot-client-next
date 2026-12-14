@@ -10,6 +10,7 @@ import type {
 
 interface ClientDependencies {
   jwt?: string
+  api?: import("@/lib").Api
   apiV2: import("@/lib").ApiV2
 }
 

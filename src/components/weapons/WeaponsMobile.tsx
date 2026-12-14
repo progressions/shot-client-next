@@ -1,4 +1,5 @@
 "use client"
+import type { Weapon } from "@/types"
 import { Stack, Typography } from "@mui/material"
 import { WeaponDetail } from "@/components/weapons"
 import { useToast } from "@/contexts"
@@ -6,7 +7,7 @@ import { useToast } from "@/contexts"
 interface WeaponsMobileProps {
   formState: {
     data: {
-      weapons: Array<unknown> // Replace unknown with specific type if available
+      weapons: Array<Weapon> // Replace unknown with specific type if available
     }
   }
 }

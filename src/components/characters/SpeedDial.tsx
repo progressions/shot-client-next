@@ -48,7 +48,11 @@ export const actions = [
 ]
 
 type SpeedDialProps = {
-  actions?: typeof actions
+  actions?: Array<{
+    icon: React.ReactNode
+    name: string
+    onClick?: () => void
+  }>
 }
 
 export default function SpeedDial({

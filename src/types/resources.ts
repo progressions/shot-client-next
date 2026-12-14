@@ -5,8 +5,11 @@ import type {
   Severity,
   SchtickCategory,
   SchtickPath,
+  WeaponCategory,
   ImagePosition,
+  Shot,
 } from "./ui"
+import type { Encounter } from "./encounters"
 import type { AiProvider } from "./ai-credentials"
 import type {
   Character,
@@ -18,9 +21,18 @@ import type {
 import type { VehicleActionValues } from "./types"
 import type { OnboardingProgress } from "@/lib/onboarding"
 
-// Re-export commonly used value maps
+// Re-export commonly used types
 export type { VehicleActionValues } from "./types"
-export type { ActionValues, SkillValues, CharacterEffects } from "./character"
+export type {
+  Character,
+  CharacterType,
+  CharacterCategory,
+  ActionValues,
+  DescriptionValues,
+  SkillValues,
+} from "./character"
+export { DescriptionKeys } from "./character"
+export type { Shot } from "./ui"
 
 // Notion integration status
 export type NotionStatus = "working" | "disconnected" | "needs_attention"
@@ -32,9 +44,10 @@ export enum VehicleDescriptionKeys {
   Appearance = "Appearance",
 }
 
-export type DescriptionValues = {
-  [key in DescriptionKeys]: string
-}
+export type VehicleDescriptionValues = {
+  [key in VehicleDescriptionKeys]?: string
+} & Partial<DescriptionValues> &
+  Record<string, string | undefined>
 
 export interface Backlink {
   id: string
@@ -47,13 +60,15 @@ export interface Campaign extends BaseEntity {
   id: string
   name: string
   description: string
-  gamemaster: User
+  gamemaster?: User
   gamemaster_id?: string
   new?: boolean
-  players: User[]
-  player_ids: string[]
-  invitations: Invitation[]
-  image_url: string
+  players?: User[]
+  player_ids?: string[]
+  users?: User[]
+  user_ids?: string[]
+  invitations?: Invitation[]
+  image_url?: string | null
   created_at: string
   updated_at: string
   // Seeding status fields
@@ -192,15 +207,16 @@ export type JunctureName = string
 export interface Weapon extends BaseEntity {
   id: string
   name: string
-  description: string
+  description: string | null
   damage: number
-  concealment: number
-  reload_value: number
-  category: WeaponCategory
-  juncture: JunctureName
+  concealment: number | null
+  reload_value: number | null
+  reload?: number | null
+  category: WeaponCategory | null
+  juncture: JunctureName | null
   mook_bonus: number
   kachunk: boolean
-  image_url: string
+  image_url: string | null
   created_at: string
   updated_at: string
 }
@@ -287,8 +303,8 @@ export interface Schtick extends BaseEntity {
   name: string
   description: string
   campaign_id: string
-  category: SchtickCategory
-  path: SchtickPath
+  category: SchtickCategory | null
+  path: SchtickPath | null
   prerequisite_id?: string | null
   prerequisite?: {
     id: string
@@ -305,9 +321,11 @@ export interface Fight extends BaseEntity {
   id: string
   active: boolean
   name: string
-  description?: string
+  description?: string | null
   gamemaster?: User
   sequence: number
+  shots?: Shot[]
+  action_id?: string
   effects: Effect[]
   characters?: Character[]
   vehicles?: Vehicle[]
@@ -318,11 +336,11 @@ export interface Fight extends BaseEntity {
   created_at: string
   updated_at: string
   fight_events?: FightEvent[]
-  image_url: string
+  image_url: string | null
   started_at: string | null
   ended_at: string | null
-  season: number | null
-  session: number | null
+  season?: number | null
+  session?: number | null
   user_id?: string | null
   user?: User | null
   // Solo play fields
@@ -343,11 +361,14 @@ export interface User extends BaseEntity {
   last_name?: string
   gamemaster?: boolean
   admin?: boolean
-  image_url: string
+  image_url: string | null
   onboarding_progress?: OnboardingProgress
   discord_id?: string
   character_ids?: string[]
   characters?: Character[]
+  campaigns?: Campaign[]
+  player_campaigns?: Campaign[]
+  campaign_ids?: string[]
 }
 
 export interface Site extends BaseEntity {
@@ -376,6 +397,9 @@ export interface Juncture extends BaseEntity {
   faction_id: string | null
   characters: Character[]
   character_ids: string[]
+  members?: Entity[]
+  sites?: Site[]
+  site_ids?: string[]
   active: boolean
   image_url: string
   created_at: string
@@ -420,7 +444,7 @@ export interface Adventure extends BaseEntity {
 }
 
 export interface Effect {
-  id: string
+  id?: string
   name: string
   description: string | null
   severity: Severity
@@ -428,9 +452,9 @@ export interface Effect {
   end_sequence: number | null
   start_shot: number | null
   end_shot: number | null
-  fight_id: string
-  user_id: string
-  created_at: string
+  fight_id?: string
+  user_id?: string
+  created_at?: string
 }
 
 export interface CharacterEffect {
@@ -455,39 +479,52 @@ export interface Vehicle extends BaseEntity {
   id: string
   name: string
   active: boolean
+  extending?: boolean
   impairments: number
-  color: string
+  color?: string | null
   action_values: ActionValues | VehicleActionValues
   description: DescriptionValues
   faction_id: string | null
-  faction: Faction
+  faction?: Faction | null
   schticks: Schtick[]
+  schtick_ids?: string[]
   advancements: Advancement[]
+  advancement_ids?: string[]
   sites: Site[]
+  site_ids?: string[]
   weapons: Weapon[]
+  weapon_ids?: string[]
+  party_ids?: string[]
+  equipped_weapon_id?: string | null
   skills: SkillValues
   user?: User
-  user_id: string
+  user_id?: string | null
   created_at: string
   updated_at: string
   new?: boolean
   category: CharacterCategory
   count: number
-  shot_id: string
+  shot_id?: string
+  current_shot?: number | string | null
   driver?: Character
   driver_id?: string
   location?: string
-  image_url: string
+  image_url: string | null
   task: boolean
+  status?: string[]
   notion_page_id: string | null
+  rich_description?: string | null
+  rich_description_gm_only?: string | null
+  mentions?: Record<string, string[]>
   driving?: Vehicle
   was_rammed_or_damaged?: boolean
   is_defeated_in_chase?: boolean
   defeat_type?: "crashed" | "boxed_in" | null
   defeat_threshold?: number
-  wealth: string
+  wealth?: string | number | null
   juncture_id: string | null
   juncture: Juncture | null
+  is_template?: boolean
   effects?: CharacterEffect[]
   chase_relationships?: ChaseRelationship[]
 }
@@ -513,10 +550,10 @@ export interface Person extends BaseEntity {
   active: boolean
   extending?: boolean
   impairments: number
-  color: string
+  color?: string | null
   faction_id: string | null
-  faction: Faction
-  action_values: ActionValues
+  faction?: Faction | null
+  action_values: ActionValues | VehicleActionValues
   description: DescriptionValues
   schticks: Schtick[]
   schtick_ids?: string[]
@@ -530,15 +567,16 @@ export interface Person extends BaseEntity {
   equipped_weapon_id?: string | null
   party_ids?: string[]
   user?: User
-  user_id: string
+  user_id?: string | null
   created_at: string
   updated_at: string
   new?: boolean
   category: CharacterCategory
   count: number
   driver?: Character
+  driver_id?: string
   location?: string
-  image_url: string
+  image_url: string | null
   task: boolean
   status?: string[]
   notion_page_id: string | null
@@ -546,20 +584,26 @@ export interface Person extends BaseEntity {
   rich_description_gm_only?: string | null
   mentions?: Record<string, string[]>
   driving?: Vehicle
-  wealth: string
+  was_rammed_or_damaged?: boolean
+  is_defeated_in_chase?: boolean
+  defeat_type?: "crashed" | "boxed_in" | null
+  defeat_threshold?: number
+  wealth?: string | number | null
   juncture_id: string | null
   juncture: Juncture | null
   is_template?: boolean
   shot_id?: string
+  current_shot?: number | string | null
   effects?: CharacterEffect[]
+  chase_relationships?: ChaseRelationship[]
 }
 
 export interface Advancement {
-  id: string
-  character_id: string
+  id?: string
+  character_id?: string
   description: string
-  created_at: string
-  updated_at: string
+  created_at?: string
+  updated_at?: string
 }
 
 // Notion Sync Log - records of entity syncs to Notion
@@ -581,6 +625,7 @@ export type Entity =
   | Adventure
   | Campaign
   | Character
+  | Encounter
   | Fight
   | Site
   | Vehicle
@@ -591,3 +636,4 @@ export type Entity =
   | Schtick
   | User
   | Person
+  | BaseEntity

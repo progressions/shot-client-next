@@ -21,6 +21,8 @@ export default function ArchetypeLink({
 }: ArchetypeLinkProperties) {
   const entity: Entity = {
     id: archetype,
+    name: archetype,
+    image_url: "",
     entity_class: "Archetype",
   }
 

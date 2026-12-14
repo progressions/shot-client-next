@@ -37,7 +37,7 @@ export default function IsTemplateToggle({
             name: "is_template",
             value: newValue,
           },
-        } as React.ChangeEvent<HTMLInputElement>
+        } as unknown as React.ChangeEvent<HTMLInputElement>
 
         await handleChangeAndSave(syntheticEvent)
         toastSuccess("Character template status updated")

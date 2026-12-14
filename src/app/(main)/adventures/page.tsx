@@ -6,7 +6,7 @@ import {
   applyFilterDefaults,
   getFilterDefaults,
   getCurrentUser,
-} from "@/lib"
+} from "@/lib/server"
 import { redirect } from "next/navigation"
 import type { AdventuresResponse } from "@/types"
 

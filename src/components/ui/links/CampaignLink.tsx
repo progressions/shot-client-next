@@ -1,4 +1,5 @@
 "use client"
+import type { Campaign } from "@/types"
 import EntityLink from "./EntityLink"
 import dynamic from "next/dynamic"
 
@@ -13,7 +14,7 @@ type CampaignLinkProperties = {
   campaign: Campaign
   data?: string | object
   disablePopup?: boolean
-  children: React.ReactNode
+  children?: React.ReactNode
   sx?: React.CSSProperties
 }
 

@@ -2,15 +2,15 @@ import { Suspense } from "react"
 import { redirect } from "next/navigation"
 import { headers } from "next/headers"
 import { Box } from "@mui/material"
-import { getServerClient, getPageParameters } from "@/lib"
+import { getServerClient, getPageParameters } from "@/lib/server"
 import Breadcrumbs from "@/components/Breadcrumbs"
 import { ListPageSkeleton } from "@/components/ui/skeletons"
 import { User } from "@/types"
 
-interface ResourcePageProps<T> {
+interface ResourcePageProps<T, F extends object = object> {
   resourceName: string
   fetchData: (
-    client: ReturnType<typeof getServerClient>,
+    client: NonNullable<Awaited<ReturnType<typeof getServerClient>>>,
     params: Record<string, unknown>
   ) => Promise<{ data: T }>
   validSorts: string[]
@@ -21,15 +21,13 @@ interface ResourcePageProps<T> {
     order: string,
     search?: string,
     additionalParams?: Record<string, unknown>
-  ) => object
-  ListComponent: React.ComponentType<{
-    initialFormData: object
-    initialIsMobile: boolean
-  }>
-  user: User | null
+  ) => F
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ListComponent: React.ComponentType<any>
+  user?: User | null
 }
 
-export default async function ResourcePage<T>({
+export default async function ResourcePage<T, F extends object = object>({
   resourceName,
   fetchData,
   validSorts,
@@ -41,6 +39,9 @@ export default async function ResourcePage<T>({
   searchParams: Promise<Record<string, string | undefined>>
 }) {
   const client = await getServerClient()
+  if (!client) {
+    redirect("/login")
+  }
   // Validate parameters with fixed defaults
   const params = await getPageParameters(searchParams, {
     validSorts,

@@ -27,11 +27,14 @@ interface FormStateData<T> {
  * @property rows - Array of row data to display
  * @property sx - Custom styles for the container
  */
-interface BaseDataGridProps<T> {
-  formState: FormStateType<FormStateData<T>>
-  dispatchForm: (action: FormStateAction<FormStateData<T>>) => void
-  columns: GridColDef<T>[]
-  rows: T[]
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+interface BaseDataGridProps<T = any, F = any> {
+  formState: FormStateType<F>
+  dispatchForm: (action: FormStateAction<F>) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  columns: GridColDef<any>[]
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  rows: any[]
   sx?: SxProps<Theme>
 }
 
@@ -58,14 +61,17 @@ interface BaseDataGridProps<T> {
  * />
  * ```
  */
-export function BaseDataGrid<T>({
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function BaseDataGrid<T = any, F = any>({
   formState,
   dispatchForm,
   columns,
   rows,
   sx = {},
-}: BaseDataGridProps<T>) {
-  const { meta, sort, order } = formState.data
+}: BaseDataGridProps<T, F>) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const dataRecord = formState.data as Record<string, any>
+  const { meta, sort = "", order = "" } = dataRecord
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -79,7 +85,7 @@ export function BaseDataGrid<T>({
       type: FormActions.UPDATE,
       name: "filters",
       value: {
-        ...formState.data.filters,
+        ...dataRecord.filters,
         sort: sortField,
         order: sortOrder,
       },
@@ -109,12 +115,14 @@ export function BaseDataGrid<T>({
                 page: meta.current_page - 1,
               },
             },
-            sortModel: [
-              {
-                field: sort,
-                sort: order as "asc" | "desc" | undefined,
-              },
-            ],
+            sorting: {
+              sortModel: [
+                {
+                  field: sort,
+                  sort: order as "asc" | "desc" | undefined,
+                },
+              ],
+            },
           }}
           pageSizeOptions={[10]}
           disableRowSelectionOnClick

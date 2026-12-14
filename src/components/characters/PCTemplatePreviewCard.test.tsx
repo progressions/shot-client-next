@@ -79,7 +79,7 @@ describe("PCTemplatePreviewCard", () => {
         reload: 0,
       },
     ],
-  } as Character
+  } as unknown as Character
 
   const mockOnSelect = jest.fn()
 
@@ -164,7 +164,10 @@ describe("PCTemplatePreviewCard", () => {
   })
 
   it("handles templates without skills gracefully", () => {
-    const templateWithoutSkills = { ...mockTemplate, skills: undefined }
+    const templateWithoutSkills = {
+      ...mockTemplate,
+      skills: undefined,
+    } as unknown as Character
     render(
       <PCTemplatePreviewCard
         template={templateWithoutSkills}
@@ -224,7 +227,10 @@ describe("PCTemplatePreviewCard", () => {
   })
 
   it("displays avatar with initials when no image available", () => {
-    const templateWithoutImage = { ...mockTemplate, image_url: undefined }
+    const templateWithoutImage = {
+      ...mockTemplate,
+      image_url: undefined,
+    } as unknown as Character
     render(
       <PCTemplatePreviewCard
         template={templateWithoutImage}

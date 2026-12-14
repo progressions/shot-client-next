@@ -18,7 +18,7 @@ import { CS } from "@/services"
 interface VehicleDetailProperties {
   vehicle: Vehicle
   onDelete: (vehicleId: string) => void
-  onEdit: (vehicle: Vehicle) => void
+  onEdit?: (vehicle: Vehicle) => void
 }
 
 export default function VehicleDetail({
@@ -64,7 +64,7 @@ export default function VehicleDetail({
   }
 
   const handleEdit = () => {
-    onEdit(vehicle)
+    onEdit?.(vehicle)
   }
 
   // Format created_at timestamp for display
@@ -115,7 +115,7 @@ export default function VehicleDetail({
           {CS.faction(vehicle) && (
             <>
               {" - "}
-              <FactionLink faction={CS.faction(vehicle) as Faction} />
+              <FactionLink faction={CS.faction(vehicle)!} />
             </>
           )}
         </Typography>

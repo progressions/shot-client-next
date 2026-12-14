@@ -29,7 +29,8 @@ class ConsumerAdapter {
       callbacks: {
         connected?: () => void
         disconnected?: () => void
-        received: (data: unknown) => void
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        received: (data: any) => void
       }
     ) => { disconnect: () => void; unsubscribe: () => void }
   }
@@ -42,7 +43,8 @@ class ConsumerAdapter {
         callbacks: {
           connected?: () => void
           disconnected?: () => void
-          received: (data: unknown) => void
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          received: (data: any) => void
         }
       ) => {
         const { channel, ...rest } = params
@@ -72,16 +74,18 @@ export function consumer({
   jwt,
   api,
 }: ClientDependencies): Consumer | ConsumerAdapter {
-  // Don't create consumer without a JWT - prevents failed connection loops
-  if (!jwt) {
+  // Don't create consumer without a JWT or during SSR - prevents server socket leaks
+  if (!jwt || typeof window === "undefined") {
     return {
       subscriptions: {
-        create: () => ({
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        create: (_params?: any, _callbacks?: any) => ({
+          disconnect: () => {},
           unsubscribe: () => {},
         }),
       },
       disconnect: () => {},
-    }
+    } as unknown as ConsumerAdapter
   }
 
   const backendType = detectBackendType()

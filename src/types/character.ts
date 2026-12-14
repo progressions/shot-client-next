@@ -47,6 +47,7 @@ export interface ActionValues {
   Scroungetech?: number
   Genome?: number
   Creature?: number
+  "Creature Powers"?: number
   Defense?: number
   Toughness?: number
   Speed?: number
@@ -55,12 +56,12 @@ export interface ActionValues {
   FortuneType?: string
   MainAttack?: string
   SecondaryAttack?: string | null
-  Wounds: number
-  Type?: CharacterType
+  Wounds?: number
+  Type?: CharacterType | string
   Damage?: number
   Vehicle?: boolean
-  "Marks of Death": number
-  Archetype: Archetype
+  "Marks of Death"?: number
+  Archetype?: Archetype
 }
 
 export type SkillValue = [string, number] | [string, undefined]

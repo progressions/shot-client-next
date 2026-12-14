@@ -1,8 +1,8 @@
 import { CircularProgress, Typography } from "@mui/material"
 import { EncounterProvider } from "@/contexts"
 import { headers } from "next/headers"
-import { getServerClient, getCurrentUser, requireCampaign } from "@/lib"
-import type { Encounter } from "@/types"
+import { getServerClient, getCurrentUser, requireCampaign } from "@/lib/server"
+import type { Encounter as EncounterType } from "@/types"
 import { NotFound, Encounter } from "@/components/encounters"
 import { Suspense } from "react"
 import Breadcrumbs from "@/components/Breadcrumbs"
@@ -24,7 +24,7 @@ export default async function EncounterPage({
 
   try {
     const response = await client.getEncounter({ id })
-    const encounter: Encounter = response.data
+    const encounter: EncounterType = response.data
 
     // Detect mobile device on the server
     const headersState = await headers()

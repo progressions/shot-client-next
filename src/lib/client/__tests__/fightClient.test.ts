@@ -57,13 +57,15 @@ describe("createFightClient", () => {
     jwt: mockJWT,
     apiV2: mockApiV2,
     queryParams: mockQueryParams,
-  }
+  } as unknown as Parameters<typeof createFightClient>[0]
 
   let fightClient: ReturnType<typeof createFightClient>
 
   beforeEach(() => {
     jest.clearAllMocks()
-    mockCreateBaseClient.mockReturnValue(mockBaseClient)
+    mockCreateBaseClient.mockReturnValue(
+      mockBaseClient as unknown as ReturnType<typeof createBaseClient>
+    )
     fightClient = createFightClient(deps)
   })
 
@@ -91,7 +93,7 @@ describe("createFightClient", () => {
       status: 200,
       statusText: "OK",
       headers: {},
-      config: {},
+      config: {} as AxiosResponse["config"],
     }
 
     beforeEach(() => {
@@ -214,7 +216,7 @@ describe("createFightClient", () => {
       status: 200,
       statusText: "OK",
       headers: {},
-      config: {},
+      config: {} as AxiosResponse["config"],
     }
 
     beforeEach(() => {

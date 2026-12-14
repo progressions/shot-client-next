@@ -2,7 +2,7 @@
 
 import { Avatar as MuiAvatar, Box } from "@mui/material"
 import { useState, useCallback } from "react"
-import type { Entity } from "@/types"
+import type { Character, Entity } from "@/types"
 import { SystemStyleObject, Theme } from "@mui/system"
 import CharacterLink from "../ui/links/CharacterLink"
 import { ImageViewerModal } from "@/components/ui/ImageViewerModal"
@@ -10,7 +10,10 @@ import ImpairmentBadge from "@/components/ui/ImpairmentBadge"
 import ExtendingBadge from "@/components/ui/ExtendingBadge"
 
 interface AvatarProperties {
-  entity: Entity
+  entity?: Entity
+  character?: Entity
+  size?: number | string
+  hideVehicle?: boolean
   href?: string
   disablePopup?: boolean
   sx?: SystemStyleObject<Theme>
@@ -20,7 +23,9 @@ interface AvatarProperties {
 }
 
 const Avatar = ({
-  entity,
+  entity: entityProp,
+  character: characterProp,
+  size,
   href,
   disablePopup,
   sx = {},
@@ -28,6 +33,7 @@ const Avatar = ({
   borderColor,
   showImpairments = false,
 }: AvatarProperties) => {
+  const entity = (entityProp || characterProp) as Entity
   const [imageViewerOpen, setImageViewerOpen] = useState(false)
 
   const handleAvatarClick = useCallback(
@@ -80,7 +86,17 @@ const Avatar = ({
 
   const hasClickableImage = !disableImageViewer && entity?.image_url
 
+  const sizePx =
+    typeof size === "number"
+      ? size
+      : size === "small"
+        ? 32
+        : size === "large"
+          ? 56
+          : undefined
+
   const avatarSx = {
+    ...(sizePx ? { width: sizePx, height: sizePx } : {}),
     ...sx,
     ...(hasClickableImage && {
       cursor: "pointer",
@@ -173,11 +189,11 @@ const Avatar = ({
   if (href && !hasClickableImage) {
     return (
       <CharacterLink
-        character={entity}
+        character={entity as Character}
         href={href}
         data-mention-id={entity.id}
         data-mention-class-name={entity.entity_class}
-        sx={{ padding: 0, ml: -0.5 }}
+        sx={{ padding: 0, marginLeft: "-4px" }}
         noUnderline={true}
       >
         {baseAvatar}

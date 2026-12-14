@@ -66,8 +66,9 @@ export default function AttachImageDialog({
     setEntityId(null) // Reset entity selection when type changes
   }
 
-  const handleEntityChange = (value: string | null) => {
-    setEntityId(value)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const handleEntityChange = (value: any) => {
+    setEntityId(typeof value === "object" && value !== null ? value.id : value)
   }
 
   const handleAttach = async () => {

@@ -25,20 +25,24 @@ import { filterConfigs } from "@/lib/filterConfigs"
 
 interface FilterAccordionProps {
   // For EntityFilters functionality
-  filters: Record<string, boolean | string | null>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  filters: Record<string, any>
   filterOptions?: FilterOption[]
-  onFiltersUpdate: (filters: Record<string, string | boolean | null>) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onFiltersUpdate: (filters: Record<string, any>) => void
 
   // For GenericFilter functionality
   entity?: keyof typeof filterConfigs
   formState?: {
     data: {
-      filters: Record<string, string | boolean | null>
-      [key: string]: unknown
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      filters?: Record<string, any>
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      [key: string]: any
     }
   }
   omit?: string[]
-  excludeIds?: string[]
+  excludeIds?: Array<string | number>
 
   // Common props
   title?: string
@@ -99,7 +103,7 @@ export function FilterAccordion({
       const config = filterConfigs[entity]
       config.fields.forEach(field => {
         if (!omit.includes(field.name)) {
-          const value = formState.data.filters[field.name]
+          const value = formState.data.filters?.[field.name]
           // Only show as active if value exists and is different from default
           if (value && value !== field.defaultValue) {
             const displayName = field.displayName || field.name
@@ -158,7 +162,7 @@ export function FilterAccordion({
 
   const handleRemoveFilter = (filterName: string) => {
     const option = filterOptions.find(opt => opt.name === filterName)
-    let newValue =
+    let newValue: string | boolean | null =
       option?.defaultValue || (option?.type === "dropdown" ? "" : false)
 
     // Check if it's a GenericFilter field

@@ -12,7 +12,7 @@ import {
   Stack,
 } from "@mui/material"
 import { Button } from "@/components/ui"
-import { useClient, useToast } from "@/contexts"
+import { useApp, useClient, useToast } from "@/contexts"
 import { ApiV2 } from "@/lib"
 import { Invitation, HttpError } from "@/types"
 
@@ -27,13 +27,9 @@ enum UserState {
 export default function RedeemInvitationPage() {
   const params = useParams()
   const router = useRouter()
-  const {
-    user: currentUser,
-    jwt: _jwt,
-    client,
-    loading: userLoading,
-  } = useClient()
-  const { addToast } = useToast()
+  const { user: currentUser, jwt: _jwt, client } = useClient()
+  const { loading: userLoading } = useApp()
+  const { toastSuccess } = useToast()
   const [invitation, setInvitation] = useState<Invitation | null>(null)
   const [loading, setLoading] = useState(true)
   const [redeeming, setRedeeming] = useState(false)
@@ -41,7 +37,7 @@ export default function RedeemInvitationPage() {
   const [userState, setUserState] = useState<UserState | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
-  const invitationId = params.id as string
+  const invitationId = (params?.id as string) || ""
   const _apiV2 = new ApiV2()
 
   const determineUserState = useCallback(
@@ -139,12 +135,10 @@ export default function RedeemInvitationPage() {
     try {
       const response = await client.redeemInvitation(invitation, currentUser)
 
-      addToast({
-        severity: "success",
-        message:
-          response.data.message ||
-          `Successfully joined ${invitation.campaign?.name}!`,
-      })
+      toastSuccess(
+        response.data.message ||
+          `Successfully joined ${invitation.campaign?.name}!`
+      )
 
       // Redirect to campaign page or homepage
       if (response.data.campaign?.id) {

@@ -7,7 +7,7 @@ import { useState, useEffect } from "react"
 
 interface SchticksAutocompleteProperties {
   value: string | null // Updated to match Autocomplete's prop
-  onChange: (value: string | null) => void
+  onChange: (value: Schtick | null) => void
   options?: Option[]
   exclude?: string[]
   allowNone?: boolean
@@ -62,8 +62,8 @@ export default function SchticksAutocomplete({
       }))
   }
 
-  const handleChange = (selectedOption: Option | null) => {
-    const schtick = schticks.find(s => s.id === selectedOption)
+  const handleChange = (selectedId: string | null) => {
+    const schtick = schticks.find(s => s.id === selectedId) || null
     onChange(schtick)
   }
 

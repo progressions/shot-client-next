@@ -38,10 +38,10 @@ interface CalculateMookRollsParams {
   weaponDamage: string
   defenseValue: string
   toughnessValue: string
-  targetShotId: string
+  targetShotId?: string
   totalAttackingMooks: number
-  manualDefensePerTarget: { [key: string]: string }
-  manualToughnessPerTarget: { [key: string]: string }
+  manualDefensePerTarget: { [key: string]: string | number }
+  manualToughnessPerTarget: { [key: string]: string | number }
   encounter: Encounter
 }
 
@@ -83,11 +83,11 @@ export function calculateMookRolls({
       // Get defense and toughness for this specific target
       // Use manual defense override if set, otherwise use effects-adjusted defense
       const targetDefense = manualDefensePerTarget[targetId]
-        ? parseInt(manualDefensePerTarget[targetId])
+        ? parseInt(String(manualDefensePerTarget[targetId]))
         : CES.adjustedActionValue(targetChar, "Defense", encounter, false)[1]
       // Use manual toughness override if set, otherwise use effects-adjusted toughness
       const targetToughness = manualToughnessPerTarget[targetId]
-        ? parseInt(manualToughnessPerTarget[targetId])
+        ? parseInt(String(manualToughnessPerTarget[targetId]))
         : CES.adjustedActionValue(targetChar, "Toughness", encounter, true)[1]
 
       const targetRolls: MookRollResult[] = []

@@ -19,7 +19,12 @@ const mockSubscription = {
 
 const mockConsumerInstance = {
   subscriptions: {
-    create: jest.fn(() => mockSubscription),
+    create: jest.fn(
+      (
+        _channel?: unknown,
+        _handlers?: { received: (data: CableData) => void }
+      ) => mockSubscription
+    ),
   },
 }
 
@@ -249,8 +254,8 @@ describe("useCharacterExtension", () => {
     beforeEach(() => {
       mockClient.extendCharacter.mockResolvedValue({ data: { success: true } })
       mockConsumerInstance.subscriptions.create.mockImplementation(
-        (channel, handlers) => {
-          receivedCallback = handlers.received
+        (_channel, handlers) => {
+          if (handlers) receivedCallback = handlers.received
           return mockSubscription
         }
       )
@@ -350,7 +355,7 @@ describe("useCharacterExtension", () => {
       act(() => {
         receivedCallback({
           status: "preview_ready",
-          json: { some: "data" },
+          json: JSON.stringify({ some: "data" }),
         })
       })
 
@@ -483,8 +488,8 @@ describe("useCharacterExtension", () => {
     beforeEach(() => {
       mockClient.extendCharacter.mockResolvedValue({ data: { success: true } })
       mockConsumerInstance.subscriptions.create.mockImplementation(
-        (channel, handlers) => {
-          receivedCallback = handlers.received
+        (_channel, handlers) => {
+          if (handlers) receivedCallback = handlers.received
           return mockSubscription
         }
       )
@@ -526,8 +531,8 @@ describe("useCharacterExtension", () => {
       let receivedCallback: (data: CableData) => void
       mockClient.extendCharacter.mockResolvedValue({ data: { success: true } })
       mockConsumerInstance.subscriptions.create.mockImplementation(
-        (channel, handlers) => {
-          receivedCallback = handlers.received
+        (_channel, handlers) => {
+          if (handlers) receivedCallback = handlers.received
           return mockSubscription
         }
       )

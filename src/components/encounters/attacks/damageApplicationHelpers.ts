@@ -28,14 +28,15 @@ interface DamageApplicationParams {
   multiTargetResults: Array<{
     targetId: string
     targetName: string
-    defense: number
-    toughness: number
+    defense?: number
+    toughness?: number
+    outcome?: number
     wounds: number
   }>
   mookRolls: Array<{
     targetId: string
     targetName: string
-    rolls: MookRollResult[] // Use MookRollResult here
+    rolls: MookRollResult[] | import("@/types").MookRoll[]
   }>
   target: Character | undefined
   calculateTargetDefense: (target: Character, targetId: string) => number

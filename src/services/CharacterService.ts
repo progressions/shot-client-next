@@ -16,7 +16,8 @@ import {
 import SharedService from "@/services/SharedService"
 
 interface Service {
-  [key: string]: (character: Character, ...arguments_: object[]) => Character
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: (character: Character, ...arguments_: any[]) => Character
 }
 
 const CharacterService = {
@@ -24,7 +25,8 @@ const CharacterService = {
 
   chain: function (
     character: Character,
-    calls: Array<[string, object[]]>
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    calls: Array<[string, any[]]>
   ): Character {
     let char = character
     for (const [functionName, arguments_] of calls) {
@@ -44,7 +46,7 @@ const CharacterService = {
 
   changeAttack: function (
     character: Character,
-    mainOrSecondary,
+    mainOrSecondary: string,
     attackName: string
   ): Character {
     return {
@@ -357,7 +359,7 @@ const CharacterService = {
   },
 
   wealth: function (character: Character): string {
-    return character.wealth || ""
+    return String(character.wealth || "")
   },
 
   // Not modified by Impairment

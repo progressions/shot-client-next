@@ -78,10 +78,11 @@ export default function EncounterActionBar({
     : false
 
   // Mooks with zero count cannot take actions
-  const isMookWithZeroCount =
+  const isMookWithZeroCount = !!(
     selectedCharacter &&
     CS.isMook(selectedCharacter) &&
     (selectedCharacter.count || 0) === 0
+  )
 
   return (
     <Collapse in={true} timeout={300}>

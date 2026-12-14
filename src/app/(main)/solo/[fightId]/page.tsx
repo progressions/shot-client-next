@@ -1,5 +1,5 @@
 import { CircularProgress, Typography } from "@mui/material"
-import { getServerClient, getCurrentUser, requireCampaign } from "@/lib"
+import { getServerClient, getCurrentUser, requireCampaign } from "@/lib/server"
 import type { Fight } from "@/types"
 import { SoloEncounter } from "@/components/solo"
 import { Suspense } from "react"

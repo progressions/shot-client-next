@@ -2,7 +2,7 @@ import { createTheme } from "@mui/material/styles"
 import { ThemeOptions } from "@mui/material/styles"
 import { customThemeOptions } from "./customThemeOptions"
 
-export const themeOptions: ThemeOptions = {
+export const themeOptions = {
   palette: {
     mode: "dark",
     primary: {
@@ -34,7 +34,7 @@ export const themeOptions: ThemeOptions = {
   shape: {
     borderRadius: 8,
   },
-}
+} satisfies ThemeOptions
 
 // Merge custom and base theme options
 const theme = createTheme({
@@ -44,8 +44,8 @@ const theme = createTheme({
     ...customThemeOptions.palette,
   },
   components: {
-    ...themeOptions.components,
-    ...customThemeOptions.components, // Ensure customThemeOptions components are merged
+    ...(themeOptions as ThemeOptions).components,
+    ...(customThemeOptions as ThemeOptions).components, // Ensure customThemeOptions components are merged
   },
 })
 

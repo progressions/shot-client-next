@@ -8,8 +8,8 @@ import { useState, useEffect } from "react"
 interface PrerequisiteSchtickAutocompleteProperties {
   value: string | null
   onChange: (prerequisiteId: string | null) => void
-  category?: string
-  path?: string
+  category?: string | null
+  path?: string | null
   exclude?: string[]
 }
 

@@ -35,8 +35,10 @@ export default function CampaignBanner({
 
     try {
       const response = await client.getCampaign(initialCampaign.id)
-      if (response.data?.campaign) {
-        setCampaign(response.data.campaign)
+      if (response.data) {
+        setCampaign(
+          (response.data as { campaign?: Campaign }).campaign || response.data
+        )
       }
     } catch (err) {
       console.error("Error fetching campaign:", err)
@@ -117,9 +119,11 @@ export default function CampaignBanner({
           <CampaignName campaign={campaign} />
         </Typography>
         <RichTextRenderer html={campaign.description} />
-        <Typography color="white">
-          GM: <UserName user={campaign.gamemaster} />
-        </Typography>
+        {campaign.gamemaster && (
+          <Typography color="white">
+            GM: <UserName user={campaign.gamemaster} />
+          </Typography>
+        )}
       </Box>
     </Box>
   )

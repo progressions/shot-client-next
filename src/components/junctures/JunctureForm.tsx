@@ -27,6 +27,11 @@ interface JunctureFormProperties {
   onClose: () => void
   title: string
   onJunctureCreated?: () => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onSave?: (...args: any[]) => void | Promise<void>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  initialFormData?: any
+  existingImageUrl?: string | null
 }
 
 export default function JunctureForm({

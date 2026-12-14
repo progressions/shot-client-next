@@ -270,9 +270,9 @@ describe("SharedService", () => {
               }
 
               expect(
-                (SS as Record<string, (character: Person) => number>)[method](
-                  character
-                )
+                (
+                  SS as unknown as Record<string, (character: Person) => number>
+                )[method](character)
               ).toBe(expected[index])
             })
           })

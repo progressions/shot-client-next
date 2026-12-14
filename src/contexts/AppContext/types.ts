@@ -17,7 +17,8 @@ import type { Subscription } from "@rails/actioncable"
  * Callback function for entity update subscriptions.
  * Called when an entity is updated via WebSocket.
  */
-export type EntityUpdateCallback = (data: unknown) => void
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type EntityUpdateCallback<T = any> = (data: T) => void
 
 /**
  * Notification data received from WebSocket.
@@ -70,7 +71,10 @@ export interface AppContextType {
   /** Currently active campaign (null if none selected) */
   campaign: Campaign | null
   /** WebSocket subscription for real-time campaign updates */
-  subscription: Subscription | null
+  subscription:
+    | Subscription
+    | { disconnect?: () => void; unsubscribe?: () => void }
+    | null
   /** Latest data received from campaign WebSocket channel */
   campaignData: CampaignCableData | null
   /** User reducer state for advanced state management */

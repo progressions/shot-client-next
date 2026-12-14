@@ -39,11 +39,13 @@ describe("createSearchClient", () => {
     api: mockApi,
     apiV2: mockApiV2 as unknown as import("@/lib").ApiV2,
     queryParams: mockQueryParams,
-  }
+  } as unknown as Parameters<typeof createSearchClient>[0]
 
   beforeEach(() => {
     jest.clearAllMocks()
-    mockCreateBaseClient.mockReturnValue(mockBaseClient)
+    mockCreateBaseClient.mockReturnValue(
+      mockBaseClient as unknown as ReturnType<typeof createBaseClient>
+    )
   })
 
   describe("search", () => {

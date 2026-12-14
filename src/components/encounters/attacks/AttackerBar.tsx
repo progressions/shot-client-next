@@ -11,20 +11,15 @@ import {
 } from "@mui/material"
 import { CS } from "@/services"
 import type { AttackFormData, Character, Weapon } from "@/types"
-import { FormActions } from "@/reducers"
+import { FormActions, type FormStateAction } from "@/reducers"
 import { NumberField } from "@/components/ui"
 import { EntityAvatar } from "@/components/avatars"
 import { CharacterLink } from "@/components/ui"
 
 interface AttackerBarProps {
   formState: { data: AttackFormData }
-  dispatchForm: (action: {
-    type: string
-    name?: string
-    value?: unknown
-    updates?: Partial<AttackFormData>
-  }) => void
-  attacker: Character | null
+  dispatchForm: (action: FormStateAction<AttackFormData>) => void
+  attacker?: Character | null
   attackerWeapons: Weapon[]
   selectedTargetIds: string[]
   allShots: { character?: Character }[]

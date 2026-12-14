@@ -28,6 +28,8 @@ export default function InfoLink({
 }: InfoLinkProperties) {
   const entity: Entity = {
     id: info,
+    name: info,
+    image_url: "",
     entity_class: "Info",
   }
   return (

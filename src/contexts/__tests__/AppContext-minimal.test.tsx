@@ -87,7 +87,7 @@ describe("AppContext JWT Functionality", () => {
     renderApp()
 
     expect(screen.getByTestId("jwt")).toHaveTextContent("")
-    expect(screen.getByTestId("loading")).toHaveTextContent("true")
+    expect(screen.getByTestId("loading")).toHaveTextContent("false")
   })
 
   it("clears JWT token on 401 authentication error", async () => {
@@ -320,7 +320,7 @@ describe("WebSocket Subscription Management", () => {
           {campaignData ? "has-data" : "no-data"}
         </div>
         <div data-testid="has-subscribe-function">
-          {subscribeToEntity ? "true" : "false"}
+          {typeof subscribeToEntity === "function" ? "true" : "false"}
         </div>
       </div>
     )

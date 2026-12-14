@@ -1,6 +1,6 @@
 import ThemeRegistry from "@/components/ThemeRegistry"
 import { AppProvider, LocalStorageProvider } from "@/contexts"
-import { getCurrentUser } from "@/lib"
+import { getCurrentUser } from "@/lib/server"
 import "@/styles/global.scss"
 
 export default async function RootLayout({

@@ -1,7 +1,7 @@
 import { CircularProgress } from "@mui/material"
 import { redirect } from "next/navigation"
 import { CreatePage } from "@/components/characters"
-import { getCurrentUser, getServerClient } from "@/lib"
+import { getCurrentUser, getServerClient } from "@/lib/server"
 import { Suspense } from "react"
 import Breadcrumbs from "@/components/Breadcrumbs"
 

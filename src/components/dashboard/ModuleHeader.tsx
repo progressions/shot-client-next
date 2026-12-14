@@ -1,8 +1,8 @@
 import { Stack, Typography } from "@mui/material"
 
 type ModuleHeaderProps = {
-  title: string
-  icon: React.ReactElement
+  title?: string
+  icon?: React.ReactNode
 }
 
 export default function ModuleHeader({ title, icon }: ModuleHeaderProps) {

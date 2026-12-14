@@ -1,7 +1,13 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { SpeedDial, SpeedDialAction, SpeedDialIcon } from "@mui/material"
+import {
+  SpeedDial,
+  SpeedDialAction,
+  SpeedDialIcon,
+  type OpenReason,
+  type CloseReason,
+} from "@mui/material"
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz"
 import EditIcon from "@mui/icons-material/Edit"
 import DeleteIcon from "@mui/icons-material/Delete"
@@ -47,7 +53,7 @@ export function SpeedDialMenu({
     }
   }, [open])
 
-  const defaultActions = [
+  const defaultActions: Action[] = [
     { icon: <DeleteIcon />, name: "Delete", onClick: onDelete },
   ]
   if (onEdit) {
@@ -70,7 +76,10 @@ export function SpeedDialMenu({
     }
   }
 
-  const handleOpen = (_event: SyntheticEvent, reason: string) => {
+  const handleOpen = (
+    _event: SyntheticEvent<unknown, Event>,
+    reason: OpenReason
+  ) => {
     if (reason !== "toggle") {
       return
     }
@@ -94,7 +103,10 @@ export function SpeedDialMenu({
       }
     }
 
-  const handleClose = (_event: SyntheticEvent, reason: string) => {
+  const handleClose = (
+    _event: SyntheticEvent<unknown, Event>,
+    reason: CloseReason
+  ) => {
     if (reason === "escapeKeyDown") {
       closeMenu()
       return

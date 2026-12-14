@@ -5,14 +5,15 @@ import debounce from "lodash.debounce"
 
 interface SearchInputProps {
   name?: string
+  value?: string | null
   placeholder: string
   sx?: Record<string, unknown>
-  onFiltersUpdate?: (filters: Record<string, string | boolean>) => void
+  onFiltersUpdate?: (value: string) => void
 }
 
 export function SearchInput({
   name,
-  value: initialValue,
+  value: initialValue = "",
   placeholder,
   sx,
   onFiltersUpdate,
@@ -21,7 +22,7 @@ export function SearchInput({
 
   const debouncedOnFiltersUpdate = useCallback(
     debounce((newValue: string) => {
-      onFiltersUpdate(newValue)
+      onFiltersUpdate?.(newValue)
     }, 300),
     [onFiltersUpdate]
   )

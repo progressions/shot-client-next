@@ -3,14 +3,14 @@
 import { useState, useEffect } from "react"
 import { TextField } from "@/components/ui"
 import { CS } from "@/services"
-import type { Character } from "@/types"
+import type { Character, DescriptionKeys } from "@/types"
 
 type DescriptionValueProps = {
   name: string
   type?: "text" | "number"
   value: string
   character: Character
-  updateCharacter: (character: Character) => Promise<void>
+  updateCharacter?: (character: Character) => Promise<void> | void
 }
 
 export default function DescriptionValue({
@@ -32,8 +32,12 @@ export default function DescriptionValue({
   }
 
   const handleSave = async () => {
-    const updatedCharacter = CS.changeDescriptionValue(character, name, value)
-    await updateCharacter(updatedCharacter)
+    const updatedCharacter = CS.changeDescriptionValue(
+      character,
+      name as DescriptionKeys,
+      value
+    )
+    await updateCharacter?.(updatedCharacter)
   }
 
   return (

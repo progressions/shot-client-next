@@ -39,7 +39,9 @@ type BackendErrorResponse = {
   errors?: Record<string, string[]>
 }
 
-export default function UploadForm() {
+export default function UploadForm({
+  initialIsMobile: _initialIsMobile,
+}: { initialIsMobile?: boolean } = {}) {
   const { client } = useClient()
   const { refreshUser } = useApp()
   const theme = useTheme()
@@ -197,7 +199,7 @@ export default function UploadForm() {
       type: FormActions.RESET,
       payload: {
         ...initialFormState,
-        formData: { files: [], characters: uploadedCharacters, error: "" },
+        data: { files: [], characters: uploadedCharacters, error: "" },
       },
     })
 

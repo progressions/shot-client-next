@@ -19,9 +19,11 @@ import { useImageGeneration } from "@/hooks/useImageGeneration"
 interface GenerateImageDialogProps {
   open: boolean
   onClose: () => void
+  onConfirm?: () => void
   title: string
   entity: Entity
-  setEntity?: (entity: Entity) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setEntity?: (entity: any) => void
 }
 
 type FormStateData = {

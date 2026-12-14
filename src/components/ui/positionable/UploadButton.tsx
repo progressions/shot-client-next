@@ -4,7 +4,7 @@ import { MiniButton } from "../MiniButton"
 import { SystemStyleObject, Theme } from "@mui/system"
 
 type UploadButtonProps = {
-  onClick?: () => void
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void | Promise<void>
   sx?: SystemStyleObject<Theme>
 }
 

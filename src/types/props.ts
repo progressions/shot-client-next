@@ -1,8 +1,15 @@
 import React from "react"
 import { SystemStyleObject, Theme } from "@mui/system"
 import { IconButtonProps } from "@mui/material"
-import { EditorChangeEvent } from "@tiptap/react"
-import { Entity, AutocompleteOption } from "./types"
+import type { EditorChangeEvent, AutocompleteOption } from "./ui"
+import type { Entity } from "./resources"
+
+export interface PopupProps {
+  id: string
+  keyword?: string
+  entity?: Entity
+  data?: unknown
+}
 
 /**
  * Common base prop types used across components
@@ -152,17 +159,18 @@ export interface MembersGroupProps<T> extends BaseProps {
  * Filter and search component props
  */
 export interface GenericFilterProps {
-  entity: keyof typeof import("../lib/filterConfigs").default
+  entity: string
   formState: {
     data: {
-      filters: Record<string, string | boolean | null>
-      [key: string]: unknown
+      filters?: Record<string, string | boolean | null | undefined>
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      [key: string]: any
     }
   }
   onChange?: (value: AutocompleteOption | null) => void
   onFiltersUpdate?: (filters: Record<string, string | boolean | null>) => void
   omit?: string[]
-  excludeIds?: number[]
+  excludeIds?: Array<number | string>
 }
 
 /**

@@ -91,7 +91,7 @@ export function useEntityFilters({
   const initializeFilters = useCallback(() => {
     const filters: Record<string, boolean | string> = {}
     filterConfigs.forEach(config => {
-      const urlValue = searchParams.get(config.name)
+      const urlValue = searchParams?.get(config.name) ?? null
       if (config.type === "dropdown") {
         // For dropdowns, use the URL value or default
         filters[config.name] =

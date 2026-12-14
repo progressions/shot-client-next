@@ -6,9 +6,10 @@
  * @module contexts/AppContext/hooks/useCampaignState
  */
 
-import { useCallback } from "react"
+import { useCallback, useEffect, useRef } from "react"
 import Cookies from "js-cookie"
 import type { Client } from "@/lib"
+import { etagCache } from "@/lib/client/etagCache"
 import type { Campaign } from "@/types"
 import { getCampaignStorageKey } from "../utils"
 
@@ -20,6 +21,7 @@ interface UseCampaignStateResult {
 interface UseCampaignStateProps {
   userId: string
   client: Client
+  campaign?: Campaign | null
   setCampaign: React.Dispatch<React.SetStateAction<Campaign | null>>
   setError: (error: string | null) => void
 }
@@ -38,9 +40,15 @@ interface UseCampaignStateProps {
 export function useCampaignState({
   userId,
   client,
+  campaign,
   setCampaign,
   setError,
 }: UseCampaignStateProps): UseCampaignStateResult {
+  const campaignRef = useRef<Campaign | null>(campaign ?? null)
+  useEffect(() => {
+    campaignRef.current = campaign ?? null
+  }, [campaign])
+
   const setCurrentCampaign = useCallback(
     async (camp: Campaign | null): Promise<Campaign | null> => {
       try {
@@ -74,6 +82,10 @@ export function useCampaignState({
             "🔥 REMOVING JWT TOKEN - Authentication error during campaign set"
           )
           Cookies.remove("jwtToken")
+          if (typeof window !== "undefined") {
+            localStorage.removeItem("jwtToken")
+          }
+          etagCache.clear()
         }
         setError("Failed to set current campaign: " + (error as Error).message)
         return null
@@ -87,18 +99,20 @@ export function useCampaignState({
   // Also persists to localStorage for consistency across navigation.
   const updateCampaign = useCallback(
     (updates: Partial<Campaign>) => {
-      setCampaign(prev => {
-        if (!prev) return prev
-        const updated = { ...prev, ...updates }
-        // Persist to localStorage so navigation doesn't reset the value
-        if (userId) {
+      const current = campaignRef.current
+      if (current) {
+        const updated = { ...current, ...updates }
+        campaignRef.current = updated
+        setCampaign(updated)
+        if (userId && typeof window !== "undefined") {
           localStorage.setItem(
             getCampaignStorageKey(userId),
             JSON.stringify(updated)
           )
         }
-        return updated
-      })
+        return
+      }
+      setCampaign(prev => (prev ? { ...prev, ...updates } : prev))
     },
     [userId, setCampaign]
   )

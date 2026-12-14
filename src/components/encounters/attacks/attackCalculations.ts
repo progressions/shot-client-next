@@ -1,5 +1,11 @@
 import { CS, CES } from "@/services"
-import type { Character, Shot, Weapon, Encounter } from "@/types"
+import type {
+  Character,
+  Shot,
+  Weapon,
+  Encounter,
+  AttackFormData,
+} from "@/types"
 
 /**
  * Calculate the effective attack value considering mook bonuses
@@ -34,17 +40,22 @@ export const calculateEffectiveAttackValue = (
 export const calculateTargetDefense = (
   target: Character,
   targetId: string,
-  manualDefensePerTarget: { [key: string]: string },
-  defenseChoicePerTarget: { [key: string]: "none" | "dodge" | "fortune" },
-  fortuneDiePerTarget: { [key: string]: string },
-  stunt: boolean,
+  manualDefensePerTarget: { [key: string]: string | number } = {},
+  defenseChoicePerTarget: {
+    [key: string]: "none" | "dodge" | "fortune"
+  } = {},
+  fortuneDiePerTarget: { [key: string]: string } = {},
+  stunt: boolean = false,
   attacker?: Character,
   targetMookCount?: number,
   encounter?: Encounter | null
 ): number => {
   // If there's a manual override, use that
-  if (manualDefensePerTarget[targetId]) {
-    return parseInt(manualDefensePerTarget[targetId]) || 0
+  if (
+    manualDefensePerTarget[targetId] !== undefined &&
+    manualDefensePerTarget[targetId] !== ""
+  ) {
+    return parseInt(String(manualDefensePerTarget[targetId])) || 0
   }
 
   // Get defense with effects properly applied
@@ -102,8 +113,8 @@ interface GetDefenseAndToughnessValuesParams {
   stunt: boolean
   defenseChoicePerTarget: { [key: string]: "none" | "dodge" | "fortune" }
   fortuneDiePerTarget: { [key: string]: string }
-  manualDefensePerTarget: { [key: string]: string }
-  manualToughnessPerTarget: { [key: string]: string }
+  manualDefensePerTarget: { [key: string]: string | number }
+  manualToughnessPerTarget: { [key: string]: string | number }
   targetMookCount: number
   targetMookCountPerTarget: { [key: string]: number }
   encounter: Encounter
@@ -160,7 +171,7 @@ export function getDefenseAndToughnessValues({
       const manualToughness = manualToughnessPerTarget[targetId]
       let toughness: number
       if (manualToughness !== undefined && manualToughness !== "") {
-        toughness = parseInt(manualToughness) || 0
+        toughness = parseInt(String(manualToughness)) || 0
       } else {
         const [_toughnessChange, adjustedToughness] = CES.adjustedActionValue(
           target,
@@ -259,8 +270,8 @@ interface CalculateNonMookDamageOutcomeParams {
   allShots: Shot[]
   targetMookCount: number
   targetMookCountPerTarget: { [key: string]: number }
-  manualDefensePerTarget: { [key: string]: string }
-  manualToughnessPerTarget: { [key: string]: string }
+  manualDefensePerTarget: { [key: string]: string | number }
+  manualToughnessPerTarget: { [key: string]: string | number }
   encounter: Encounter
   calculateEffectiveAttackValue: () => number
 }
@@ -322,7 +333,7 @@ export function calculateNonMookDamageOutcome({
 
           // Use manual defense override if set, otherwise use effects-adjusted defense
           const targetDefense = manualDefensePerTarget[targetId]
-            ? parseInt(manualDefensePerTarget[targetId])
+            ? parseInt(String(manualDefensePerTarget[targetId]))
             : CES.adjustedActionValue(
                 targetChar,
                 "Defense",
@@ -331,7 +342,7 @@ export function calculateNonMookDamageOutcome({
               )[1]
           // Use manual toughness override if set, otherwise use effects-adjusted toughness
           const targetToughness = manualToughnessPerTarget[targetId]
-            ? parseInt(manualToughnessPerTarget[targetId])
+            ? parseInt(String(manualToughnessPerTarget[targetId]))
             : CES.adjustedActionValue(
                 targetChar,
                 "Toughness",
@@ -488,7 +499,7 @@ interface RecalculateMookDefenseParams {
   allShots: Shot[]
   targetMookCountPerTarget: { [key: string]: number }
   stunt: boolean
-  manualDefensePerTarget: { [key: string]: string }
+  manualDefensePerTarget: { [key: string]: string | number }
   defenseChoicePerTarget: { [key: string]: "none" | "dodge" | "fortune" }
   fortuneDiePerTarget: { [key: string]: string }
   encounter: Encounter

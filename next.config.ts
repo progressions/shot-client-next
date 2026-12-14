@@ -3,6 +3,7 @@ import path from "path"
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  reactCompiler: true,
   images: {
     remotePatterns: [
       {
@@ -15,12 +16,15 @@ const nextConfig: NextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     qualities: [75, 90],
   },
-  typescript: {
-    // !! WARN !!
-    // Dangerously allow production builds to successfully complete even if
-    // your project has type errors.
-    // !! WARN !!
-    ignoreBuildErrors: true,
+  experimental: {
+    optimizePackageImports: [
+      "@mui/material",
+      "@mui/icons-material",
+      "@mui/x-data-grid",
+      "react-icons",
+      "date-fns",
+      "motion",
+    ],
   },
   turbopack: {
     root: path.resolve(__dirname),

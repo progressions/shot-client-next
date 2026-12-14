@@ -22,6 +22,7 @@ import type { Character } from "@/types"
 
 interface HealPanelProps {
   onComplete?: () => void
+  onClose?: () => void
   preselectedCharacter?: Character
 }
 
@@ -128,9 +129,9 @@ export default function HealPanel({
 
       // Healer spends shots and optionally Fortune
       const healerUpdate: CharacterUpdate = {
-        shot_id: preselectedCharacter.shot_id,
+        shot_id: preselectedCharacter.shot_id || "",
         character_id: preselectedCharacter.id,
-        shot: healerShot.shot - shots,
+        shot: (healerShot.shot ?? 0) - shots,
         event: {
           type: "heal",
           description: `${preselectedCharacter.name} healed ${target.name} for ${actualHealing} wound${actualHealing !== 1 ? "s" : ""}`,
@@ -160,7 +161,7 @@ export default function HealPanel({
 
       // Target's wounds are reduced
       const targetUpdate: CharacterUpdate = {
-        shot_id: target.shot_id,
+        shot_id: target.shot_id || "",
         character_id: target.id,
       }
 

@@ -5,7 +5,9 @@ import { UserMenu } from "./UserMenu"
 import { NotificationBell } from "./NotificationBell"
 import { SearchButton } from "./SearchButton"
 
-export async function Navbar({ user }) {
+import type { User } from "@/types"
+
+export async function Navbar({ user }: { user?: User | null }) {
   return (
     <AppBar position="static" sx={{ bgcolor: "#1d1d1d" }}>
       <Toolbar

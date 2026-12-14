@@ -105,11 +105,11 @@ export function SoloEncounterProvider({
       return {
         id: char.id,
         name: char.name,
-        currentShot: shot.current_shot || 0,
+        currentShot: Number(shot.current_shot || 0),
         wounds: (actionValues["Wounds"] as number) || 0,
         maxWounds: (actionValues["Toughness"] as number) || 35,
         isPlayer: (fight?.solo_player_character_ids || []).includes(char.id),
-        imageUrl: char.image_url,
+        imageUrl: char.image_url || undefined,
       }
     })
     .sort((a, b) => b.currentShot - a.currentShot)
@@ -125,7 +125,7 @@ export function SoloEncounterProvider({
   const checkServerStatus = useCallback(async () => {
     if (!fight) return
     try {
-      const response = await client.get(`/fights/${fight.id}/solo/status`)
+      const response = await client.getSoloStatus(fight.id)
       setServerRunning(response.data?.running || false)
     } catch (error) {
       console.error("Error checking solo server status:", error)
@@ -138,7 +138,7 @@ export function SoloEncounterProvider({
     if (!fight) return
     setIsProcessing(true)
     try {
-      await client.post(`/fights/${fight.id}/solo/start`)
+      await client.startSoloFight(fight.id)
       setServerRunning(true)
       addNarrativeEvent({
         narrative: "The encounter begins...",
@@ -156,7 +156,7 @@ export function SoloEncounterProvider({
     if (!fight) return
     setIsProcessing(true)
     try {
-      await client.post(`/fights/${fight.id}/solo/stop`)
+      await client.stopSoloFight(fight.id)
       setServerRunning(false)
     } catch (error) {
       console.error("Error stopping solo server:", error)
@@ -183,7 +183,7 @@ export function SoloEncounterProvider({
     if (!fight) return
     setIsProcessing(true)
     try {
-      await client.post(`/fights/${fight.id}/solo/advance`)
+      await client.advanceSoloFight(fight.id)
       // Refresh fight state after advance
       await refreshState()
     } catch (error) {
@@ -202,7 +202,7 @@ export function SoloEncounterProvider({
       if (!fight || !playerCharacterId) return
       setIsProcessing(true)
       try {
-        await client.post(`/fights/${fight.id}/solo/action`, {
+        await client.takeSoloAction(fight.id, {
           action_type: params.type,
           target_id: params.targetId,
           character_id: playerCharacterId,

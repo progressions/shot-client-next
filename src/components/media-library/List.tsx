@@ -3,13 +3,12 @@ import { useState, useCallback, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { Box, Pagination, Chip } from "@mui/material"
 import { PhotoLibrary as MediaIcon } from "@mui/icons-material"
-import JSZip from "jszip"
 import {
   useClient,
   useToast,
   useApp,
   useConfirm,
-  useCampaign,
+  useCampaignStateContext,
 } from "@/contexts"
 import { MainHeader } from "@/components/ui"
 import { queryParams } from "@/lib"
@@ -42,7 +41,7 @@ export default function List({ initialFilters, initialData }: ListProps) {
   const { toastSuccess, toastError, toastInfo } = useToast()
   const { confirm } = useConfirm()
   const { user, campaign } = useApp()
-  const { subscribeToEntity } = useCampaign()
+  const { subscribeToEntity } = useCampaignStateContext()
   const isGamemaster = user?.gamemaster || user?.admin || false
   const isInitialRender = useRef(true)
 
@@ -208,7 +207,7 @@ export default function List({ initialFilters, initialData }: ListProps) {
       return
     }
 
-    const url = `/media?${queryParams(filters)}`
+    const url = `/media?${queryParams(filters as unknown as Record<string, unknown>)}`
 
     if (isInitialRender.current) {
       // On initial render, just update URL without triggering navigation
@@ -342,6 +341,7 @@ export default function List({ initialFilters, initialData }: ListProps) {
     toastInfo(`Preparing ${selectedImages.length} images for download...`)
 
     try {
+      const { default: JSZip } = await import("jszip")
       const zip = new JSZip()
 
       // Fetch all images and add to zip

@@ -82,6 +82,7 @@ export default function MenuBar({
   useEffect(() => {
     if (open && panelRef.current) {
       const timer = setTimeout(() => {
+        if (!panelRef.current) return
         const panelTop =
           panelRef.current.getBoundingClientRect().top + window.scrollY
         window.scrollTo({
@@ -117,10 +118,10 @@ export default function MenuBar({
           if (!char.shot_id) return null
           return {
             id: char.shot_id,
-            shot: char.current_shot,
+            shot: Number(char.current_shot ?? 0),
           }
         })
-        .filter(Boolean)
+        .filter((s): s is { id: string; shot: number } => Boolean(s))
 
       // Batch update all shots with new initiative values
       if (shots.length > 0) {

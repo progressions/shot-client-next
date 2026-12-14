@@ -11,9 +11,18 @@ import type {
   Party,
   Weapon,
   Schtick,
-  CharacterJson,
 } from "@/types/resources"
-import type { Location } from "@/types/ui"
+import type { Location, LocationConnection } from "@/types/ui"
+
+export type ID = string | { id?: string }
+
+export interface CacheOptions {
+  cache?: "default" | "no-store" | "force-cache"
+  revalidate?: number
+  skipEtag?: boolean
+}
+
+export type Parameters_ = Record<string, unknown>
 
 /**
  * API Response Types
@@ -26,8 +35,10 @@ export interface ServerErrorResponse {
 
 export interface ApiErrorResponse {
   error?: string
-  errors?: string[]
+  errors?: string[] | Record<string, string>
   message?: string
+  has_account?: boolean
+  field?: string
 }
 
 export interface HttpError extends Error {
@@ -52,30 +63,31 @@ export interface ConfirmationResponse {
  */
 
 export interface CampaignCableData {
-  adventure: Adventure | null
-  fight: Fight | null
-  encounter: Fight | null
-  character: Character | null
-  campaign: Campaign | null
-  user: User | null
-  vehicle: Vehicle | null
-  faction: Faction | null
-  juncture: Juncture | null
-  party: Party | null
-  site: Site | null
-  weapon: Weapon | null
-  schtick: Schtick | null
-  adventures: Adventure[] | string | null
-  campaigns: Campaign[] | string | null
-  fights: Fight[] | string | null
-  junctures: Juncture[] | string | null
-  factions: Faction[] | string | null
-  characters: Character[] | string | null
-  vehicles: Vehicle[] | string | null
-  parties: Party[] | string | null
-  sites: Site[] | string | null
-  schticks: Schtick[] | string | null
-  weapons: Weapon[] | string | null
+  adventure?: Adventure | null
+  fight?: Fight | null
+  encounter?: Fight | import("./encounters").Encounter | null
+  character?: Character | null
+  campaign?: Campaign | null
+  user?: User | null
+  vehicle?: Vehicle | null
+  faction?: Faction | null
+  juncture?: Juncture | null
+  party?: Party | null
+  site?: Site | null
+  weapon?: Weapon | null
+  schtick?: Schtick | null
+  adventures?: Adventure[] | string | null
+  campaigns?: Campaign[] | string | null
+  fights?: Fight[] | string | null
+  junctures?: Juncture[] | string | null
+  factions?: Faction[] | string | null
+  characters?: Character[] | string | null
+  vehicles?: Vehicle[] | string | null
+  parties?: Party[] | string | null
+  sites?: Site[] | string | null
+  schticks?: Schtick[] | string | null
+  weapons?: Weapon[] | string | null
+  users?: User[] | string | null
   // Media library reload signal
   images?: string | null
   // Notion sync log reload signal
@@ -83,6 +95,7 @@ export interface CampaignCableData {
   character_id?: string
   // Locations update from WebSocket (array of Location objects)
   locations?: Location[] | null
+  location_connections?: LocationConnection[] | null
   // Fight ID for locations update (to match with correct fight)
   fight_id?: string
   // Seeding status fields for real-time updates
@@ -90,11 +103,28 @@ export interface CampaignCableData {
   campaign_id?: string
   images_total?: number
   images_completed?: number
+  // Solo mode real-time events
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  solo_npc_action?: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  solo_initiative?: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  solo_player_action?: any
+  status?: string
+  json?: string
+  error?: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any
 }
 
 export interface CableData {
-  status: "preview_ready" | "character_ready" | "error"
-  json?: CharacterJson
+  status?:
+    | "preview_ready"
+    | "character_ready"
+    | "credit_exhausted"
+    | "error"
+    | string
+  json?: string
   character?: Character
   error?: string
 }

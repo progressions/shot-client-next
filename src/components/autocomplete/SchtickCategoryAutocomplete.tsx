@@ -47,7 +47,7 @@ export default function SchtickCategoryAutocomplete({
 
     try {
       const response = await client.getSchtickCategories({ search: inputValue })
-      const { general, core } = response.data
+      const { general = [], core = [] } = response.data
       const generalOptions: Option[] = general.map(
         (category: SchtickCategory) => ({
           label: category || "",

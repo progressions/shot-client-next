@@ -5,9 +5,10 @@ import type { EditorChangeEvent } from "@/types"
 
 type EditableRichTextProps = {
   name: string
-  html: string
+  html?: string | null
   editable?: boolean
-  onChange?: (event: EditorChangeEvent) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onChange?: (event: any) => void
   fallback?: string
 }
 
@@ -22,5 +23,5 @@ export function EditableRichText({
     }
   }
 
-  return <Editor name={name} value={html} onChange={handleSave} />
+  return <Editor name={name} value={html ?? ""} onChange={handleSave} />
 }

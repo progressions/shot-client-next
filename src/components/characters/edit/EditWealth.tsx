@@ -35,7 +35,7 @@ export default function EditWealth({
       ...character,
       wealth: value || null,
     }
-    setCharacterWealth(value || null)
+    setCharacterWealth(value || "")
     updateCharacter(updatedCharacter)
   }
 

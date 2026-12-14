@@ -66,12 +66,18 @@ class ActionCableClient implements UnifiedChannelClient {
   }
 }
 
+interface TopicEntry {
+  channel: Channel
+  joined: boolean
+  subscribers: Set<ChannelOptions>
+}
+
 /**
  * Phoenix Channels implementation (for Elixir backend)
  */
 class PhoenixChannelClient implements UnifiedChannelClient {
   private socket: Socket
-  private channels: Map<string, Channel> = new Map()
+  private topics: Map<string, TopicEntry> = new Map()
 
   private token: string
 
@@ -112,89 +118,111 @@ class PhoenixChannelClient implements UnifiedChannelClient {
     // "CampaignChannel" with {id: "123"} -> "campaign:123"
     const topic = this.convertToPhoenixTopic(channelName, params)
 
-    const channel = this.socket.channel(topic, params)
+    let entry = this.topics.get(topic)
 
-    // Phoenix uses event-based messages, ActionCable uses single 'received'
-    // Listen for both ActionCable compatibility events and Phoenix-specific events
-    channel.on("message", (payload: unknown) => {
-      console.log(
-        `[PhoenixChannelClient] Received "message" event on ${topic}:`,
-        payload
-      )
-      options.received(payload)
-    }) // ActionCable compatibility
-    channel.on("update", (payload: unknown) => {
-      console.log(
-        `[PhoenixChannelClient] Received "update" event on ${topic}:`,
-        payload
-      )
-      options.received(payload)
-    }) // Phoenix Channels convention
-    channel.on("broadcast", (payload: unknown) => {
-      console.log(
-        `[PhoenixChannelClient] Received "broadcast" event on ${topic}:`,
-        payload
-      )
-      options.received(payload)
-    })
-    channel.on("change", (payload: unknown) => {
-      console.log(
-        `[PhoenixChannelClient] Received "change" event on ${topic}:`,
-        payload
-      )
-      options.received(payload)
-    })
+    if (entry) {
+      entry.subscribers.add(options)
+      if (entry.joined && options.connected) {
+        queueMicrotask(() => {
+          if (entry?.subscribers.has(options)) {
+            options.connected?.()
+          }
+        })
+      }
+    } else {
+      const channel = this.socket.channel(topic, params)
+      const subscribers = new Set<ChannelOptions>([options])
+      const newEntry: TopicEntry = {
+        channel,
+        joined: false,
+        subscribers,
+      }
+      entry = newEntry
+      this.topics.set(topic, newEntry)
 
-    // Also listen for specific event types that might be broadcast
-    channel.on("reload", options.received)
-    channel.on("character_update", options.received)
-    channel.on("fight_update", options.received)
+      const notifyReceived = (payload: unknown) => {
+        newEntry.subscribers.forEach(sub => {
+          try {
+            sub.received(payload)
+          } catch (error) {
+            console.error(
+              `[PhoenixChannelClient] Subscriber callback error on ${topic}:`,
+              error
+            )
+          }
+        })
+      }
 
-    // Location-related events for real-time fight location sync
-    channel.on("location_created", options.received)
-    channel.on("location_updated", options.received)
-    channel.on("location_deleted", options.received)
-    channel.on("shot_location_changed", options.received)
+      const forwardEvents = [
+        "message",
+        "update",
+        "broadcast",
+        "change",
+        "reload",
+        "character_update",
+        "fight_update",
+        "location_created",
+        "location_updated",
+        "location_deleted",
+        "shot_location_changed",
+      ]
 
-    // Handle Phoenix lifecycle events
-    channel.on("phx_error", (error: unknown) => {
-      console.error(`[Phoenix] Error on channel ${topic}:`, error)
-      console.error(`[Phoenix] Error details:`, JSON.stringify(error, null, 2))
-    })
-
-    channel.on("phx_close", () => {
-      if (options.disconnected) options.disconnected()
-    })
-
-    channel
-      .join()
-      .receive("ok", (response: unknown) => {
-        console.log(
-          `[PhoenixChannelClient] Successfully joined channel ${topic}`,
-          response
-        )
-        if (options.connected) options.connected()
-      })
-      .receive("error", (error: unknown) => {
-        console.error(
-          `[PhoenixChannelClient] Failed to join channel ${topic}:`,
-          error
-        )
+      forwardEvents.forEach(eventName => {
+        channel.on(eventName, (payload: unknown) => {
+          notifyReceived(payload)
+        })
       })
 
-    this.channels.set(topic, channel)
+      // Handle Phoenix lifecycle events
+      channel.on("phx_error", (error: unknown) => {
+        console.error(`[Phoenix] Error on channel ${topic}:`, error)
+      })
+
+      channel.on("phx_close", () => {
+        newEntry.joined = false
+        newEntry.subscribers.forEach(sub => sub.disconnected?.())
+      })
+
+      channel
+        .join()
+        .receive("ok", (response: unknown) => {
+          newEntry.joined = true
+          console.log(
+            `[PhoenixChannelClient] Successfully joined channel ${topic}`,
+            response
+          )
+          newEntry.subscribers.forEach(sub => sub.connected?.())
+        })
+        .receive("error", (error: unknown) => {
+          console.error(
+            `[PhoenixChannelClient] Failed to join channel ${topic}:`,
+            error
+          )
+        })
+    }
+
+    const activeEntry = entry
+    let disconnected = false
 
     return {
       disconnect: () => {
-        channel.leave()
-        this.channels.delete(topic)
+        if (disconnected) return
+        disconnected = true
+        activeEntry.subscribers.delete(options)
+        if (
+          activeEntry.subscribers.size === 0 &&
+          this.topics.get(topic) === activeEntry
+        ) {
+          activeEntry.channel.leave()
+          this.topics.delete(topic)
+        }
       },
     }
   }
 
   disconnect(): void {
-    this.channels.forEach(channel => channel.leave())
-    this.channels.clear()
+    this.topics.forEach(entry => entry.channel.leave())
+    this.topics.clear()
     this.socket.disconnect()
   }
 

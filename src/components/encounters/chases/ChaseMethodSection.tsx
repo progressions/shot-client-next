@@ -17,11 +17,8 @@ import { NumberField } from "@/components/ui"
 
 interface ChaseMethodSectionProps {
   formState: { data: ChaseFormData }
-  dispatchForm: (action: {
-    type: string
-    name?: string
-    value?: unknown
-  }) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  dispatchForm: (action: any) => void
   hasTarget: boolean
   attacker?: Character | null
   vehicle?: Vehicle | null

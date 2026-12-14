@@ -300,7 +300,7 @@ export default function ProfilePageClient({
               Member Since
             </Typography>
             <Typography variant="body1">
-              {new Date(user.created_at).toLocaleDateString()}
+              {new Date(user.created_at || "").toLocaleDateString()}
             </Typography>
           </Box>
         </Stack>

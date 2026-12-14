@@ -4,18 +4,23 @@ import EntityLink from "./EntityLink"
 import { TypePopup } from "@/components/popups"
 
 type TypeLinkProperties = {
-  characterType: string
+  characterType?: string
+  vehicleType?: string
   data?: string | object
   disablePopup?: boolean
 }
 
 export default function TypeLink({
   characterType,
+  vehicleType,
   data,
   disablePopup = false,
 }: TypeLinkProperties) {
+  const resolvedType = characterType || vehicleType || ""
   const entity: Entity = {
-    id: characterType,
+    id: resolvedType,
+    name: resolvedType,
+    image_url: "",
     entity_class: "Type",
   }
 
@@ -32,7 +37,7 @@ export default function TypeLink({
         cursor: "pointer",
       }}
     >
-      {characterType}
+      {resolvedType}
     </EntityLink>
   )
 }

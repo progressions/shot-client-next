@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback, useRef } from "react"
-import { useClient, useCampaign } from "@/contexts/AppContext"
+import { useClient, useCampaignStateContext } from "@/contexts/AppContext"
 import type { Location } from "@/types"
 
 interface UseLocationsResult {
@@ -30,7 +30,7 @@ interface UseLocationsResult {
  */
 export function useLocations(fightId: string | undefined): UseLocationsResult {
   const { client } = useClient()
-  const { subscribeToEntity } = useCampaign()
+  const { subscribeToEntity } = useCampaignStateContext()
   const [locations, setLocations] = useState<Location[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)

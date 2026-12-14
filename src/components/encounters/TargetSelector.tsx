@@ -19,7 +19,9 @@ interface TargetSelectorProps {
 
   // Configuration from CharacterSelector that we want to expose
   selectionMode?: "single" | "multiple"
-  filterFunction?: (character: Character) => boolean
+  filterFunction?:
+    | ((character: Character) => boolean)
+    | ((shot: Shot, actor?: Character | Vehicle) => boolean)
   characterTypes?: CharacterTypeFilter[]
   excludeShotId?: string
   disabled?: boolean
@@ -28,7 +30,8 @@ interface TargetSelectorProps {
 
   // State Management
   selectedIds: string | string[]
-  onSelectionChange: (selectedIds: string | string[]) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onSelectionChange: (selectedIds: any) => void
 
   // UI Customization
   children?: (selectedTargets: (Character | Vehicle)[]) => React.ReactNode
@@ -36,6 +39,7 @@ interface TargetSelectorProps {
 
 export default function TargetSelector({
   allShots,
+  actor,
   selectionMode = "single",
   filterFunction,
   characterTypes,
@@ -78,6 +82,24 @@ export default function TargetSelector({
     return targets
   }, [selectedIds, allShots])
 
+  const normalizedFilter = useMemo(() => {
+    if (!filterFunction) return undefined
+    if (filterFunction.length >= 2) {
+      return (char: Character) => {
+        const shot =
+          allShots.find(
+            s =>
+              s.character?.shot_id === char.shot_id ||
+              s.vehicle?.shot_id === char.shot_id
+          ) || ({ character: char } as Shot)
+        return (
+          filterFunction as (shot: Shot, actor?: Character | Vehicle) => boolean
+        )(shot, actor)
+      }
+    }
+    return filterFunction as (character: Character) => boolean
+  }, [filterFunction, allShots, actor])
+
   return (
     <>
       <CharacterSelector
@@ -90,7 +112,7 @@ export default function TargetSelector({
         }
         onSelect={handleSelect}
         multiSelect={selectionMode === "multiple"}
-        filterFunction={filterFunction}
+        filterFunction={normalizedFilter}
         characterTypes={characterTypes}
         excludeShotId={excludeShotId}
         disabled={disabled}

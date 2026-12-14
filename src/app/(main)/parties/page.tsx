@@ -1,7 +1,11 @@
 // app/parties/page.tsx
 import { List } from "@/components/parties"
 import ResourcePage from "@/components/ResourcePage"
-import { requireCampaign, applyFilterDefaults, getFilterDefaults } from "@/lib"
+import {
+  requireCampaign,
+  applyFilterDefaults,
+  getFilterDefaults,
+} from "@/lib/server"
 import type { PartiesResponse } from "@/types"
 
 export const metadata = {

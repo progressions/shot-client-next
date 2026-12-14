@@ -1,7 +1,7 @@
 import { CircularProgress, Typography } from "@mui/material"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
-import { getServerClient, getCurrentUser } from "@/lib"
+import { getServerClient, getCurrentUser } from "@/lib/server"
 import type { Site } from "@/types"
 import { NotFound, Show } from "@/components/sites"
 import { Suspense } from "react"

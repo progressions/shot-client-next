@@ -258,7 +258,7 @@ describe("errorHandler", () => {
           field2: ["valid array"],
           field3: null,
         },
-      } as BackendErrorResponse
+      } as unknown as BackendErrorResponse
 
       const axiosError = new AxiosError(
         "Malformed response",

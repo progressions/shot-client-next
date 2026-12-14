@@ -17,6 +17,7 @@ import {
 } from "react"
 import Cookies from "js-cookie"
 import { Client } from "@/lib"
+import { etagCache } from "@/lib/client/etagCache"
 import { defaultUser, defaultCampaign, type User, type Campaign } from "@/types"
 import { UserActions, userReducer, initialUserState } from "@/reducers"
 import {
@@ -56,6 +57,23 @@ interface UseAuthStateProps {
  * @param props - Configuration including initial user and campaign setter
  * @returns Auth state and management functions
  */
+function safeParseJson<T>(raw: string | null): T | null {
+  if (!raw) return null
+  try {
+    return JSON.parse(raw) as T
+  } catch {
+    return null
+  }
+}
+
+function clearAuthTokens(): void {
+  Cookies.remove("jwtToken")
+  if (typeof window !== "undefined") {
+    localStorage.removeItem("jwtToken")
+  }
+  etagCache.clear()
+}
+
 export function useAuthState({
   initialUser,
   setCampaign,
@@ -76,9 +94,20 @@ export function useAuthState({
   const client = useMemo(() => Client({ jwt: jwt || undefined }), [jwt])
   const hasFetched = useRef(false)
 
+  // Disconnect any open WebSocket consumer when client instance changes or unmounts
+  useEffect(() => {
+    return () => {
+      client.disconnectConsumer?.()
+    }
+  }, [client])
+
   // Initial data fetch with cache validation
   useEffect(() => {
-    if (!jwt || hasFetched.current) return
+    if (!jwt) {
+      setLoading(false)
+      return
+    }
+    if (hasFetched.current) return
 
     const hasValidUser = state.user.id && state.user.id !== defaultUser.id
 
@@ -115,9 +144,13 @@ export function useAuthState({
         setLoading(true)
         setError(null)
 
-        const cachedUser = localStorage.getItem(getUserStorageKey(jwt!))
+        const userStorageKey = getUserStorageKey(jwt!)
+        const cachedUser = localStorage.getItem(userStorageKey)
         if (cachedUser) {
-          const parsedUser = JSON.parse(cachedUser)
+          const parsedUser = safeParseJson<User>(cachedUser)
+          if (!parsedUser) {
+            localStorage.removeItem(userStorageKey)
+          }
           const expectedUserId = Cookies.get("userId")
 
           // Validate cached user matches expected user
@@ -128,18 +161,22 @@ export function useAuthState({
           ) {
             dispatch({ type: UserActions.USER, payload: parsedUser })
             // Use cached campaign for immediate display
-            const cachedCampaign = localStorage.getItem(
-              getCampaignStorageKey(parsedUser.id)
-            )
+            const campaignKey = getCampaignStorageKey(parsedUser.id)
+            const cachedCampaign = localStorage.getItem(campaignKey)
             if (cachedCampaign) {
-              const parsedCampaign = JSON.parse(cachedCampaign)
-              const normalizedCampaign = normalizeStoredCampaign(parsedCampaign)
-              if (
-                normalizedCampaign &&
-                normalizedCampaign.id &&
-                normalizedCampaign.id !== defaultCampaign.id
-              ) {
-                setCampaign(normalizedCampaign)
+              const parsedCampaign = safeParseJson<unknown>(cachedCampaign)
+              if (!parsedCampaign) {
+                localStorage.removeItem(campaignKey)
+              } else {
+                const normalizedCampaign =
+                  normalizeStoredCampaign(parsedCampaign)
+                if (
+                  normalizedCampaign &&
+                  normalizedCampaign.id &&
+                  normalizedCampaign.id !== defaultCampaign.id
+                ) {
+                  setCampaign(normalizedCampaign)
+                }
               }
             }
           } else if (
@@ -148,23 +185,39 @@ export function useAuthState({
             parsedUser.id !== expectedUserId
           ) {
             console.warn("🔧 Cache mismatch detected, clearing user cache")
-            localStorage.removeItem(getUserStorageKey(jwt!))
+            localStorage.removeItem(userStorageKey)
           }
         }
 
-        const userResponse = await client.getCurrentUser()
+        // Fetch user and current campaign in parallel to avoid a sequential startup waterfall.
+        // Wrap with Promise.resolve().then(...) so rejections are always captured and mocks
+        // returning undefined don't throw before Promise.all settles.
+        const [userResult, campaignResult] = await Promise.all([
+          Promise.resolve()
+            .then(() => client.getCurrentUser())
+            .then(res => ({ ok: true as const, res }))
+            .catch(err => ({ ok: false as const, err })),
+          Promise.resolve()
+            .then(() => client.getCurrentCampaign())
+            .then(res => ({ ok: true as const, res }))
+            .catch(err => ({ ok: false as const, err })),
+        ])
+        if (!userResult.ok) {
+          throw userResult.err
+        }
+        const userResponse = userResult.res
         const { data: userData } = userResponse || {}
         if (!userData) {
           setError("Failed to fetch user data")
           console.error("🔥 REMOVING JWT TOKEN - Failed to fetch user data")
-          Cookies.remove("jwtToken")
+          clearAuthTokens()
           setLoading(false)
           return
         }
 
         // Check for authentication conflict with cached user
         if (cachedUser) {
-          const parsedCachedUser = JSON.parse(cachedUser)
+          const parsedCachedUser = safeParseJson<User>(cachedUser)
           if (parsedCachedUser && parsedCachedUser.id !== userData.id) {
             console.warn(
               "🔥 Auth conflict detected: localStorage user doesn't match backend user"
@@ -182,25 +235,11 @@ export function useAuthState({
         dispatch({ type: UserActions.USER, payload: userData })
         localStorage.setItem(getUserStorageKey(jwt!), JSON.stringify(userData))
 
-        // Load cached campaign for immediate display
-        const cachedCampaign = localStorage.getItem(
-          getCampaignStorageKey(userData.id)
-        )
-        if (cachedCampaign) {
-          const parsedCampaign = JSON.parse(cachedCampaign)
-          const normalizedCampaign = normalizeStoredCampaign(parsedCampaign)
-          if (
-            normalizedCampaign &&
-            normalizedCampaign.id &&
-            normalizedCampaign.id !== defaultCampaign.id
-          ) {
-            setCampaign(normalizedCampaign)
-          }
+        if (!campaignResult.ok) {
+          throw campaignResult.err
         }
 
-        // Always fetch fresh campaign data from API
-        const campaignResponse = await client.getCurrentCampaign()
-        const { data: campaignData } = campaignResponse || {}
+        const { data: campaignData } = campaignResult.res || {}
         if (!campaignData) {
           setError("No campaign data available")
           setCampaign(defaultCampaign)
@@ -217,7 +256,7 @@ export function useAuthState({
 
         if (statusCode === 401) {
           console.error("🔥 REMOVING JWT TOKEN - Authentication error:", error)
-          Cookies.remove("jwtToken")
+          clearAuthTokens()
           setError("Authentication expired")
         } else if (statusCode === 404) {
           setCampaign(defaultCampaign)

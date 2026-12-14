@@ -6,7 +6,12 @@ import { FightName } from "@/components/fights"
 import { ShotCounter } from "@/components/encounters"
 import { useEncounter } from "@/contexts"
 
-export default function Encounter() {
+export default function Encounter(
+  _props: {
+    encounter?: unknown
+    initialIsMobile?: boolean
+  } = {}
+) {
   const { encounterState, encounter } = useEncounter()
   const { status } = encounterState
 

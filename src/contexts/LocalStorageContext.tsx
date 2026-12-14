@@ -17,55 +17,48 @@ interface LocalStorageProviderProperties {
   children: React.ReactNode
 }
 
-const LocalStorageContext = createContext<LocalStorageContextType>({
-  saveLocally: () => {},
-  getLocally: () => null,
-})
+function saveLocally(key: string, value: unknown) {
+  if (globalThis.window !== undefined) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value))
+    } catch (error) {
+      console.error("Failed to save to localStorage", error)
+    }
+  }
+}
+
+function getLocally(key: string): unknown | null {
+  if (globalThis.window !== undefined) {
+    try {
+      const item = localStorage.getItem(key)
+      return item ? JSON.parse(item) : null
+    } catch (error) {
+      console.error("Failed to parse localStorage item", error)
+      return null
+    }
+  }
+  return null
+}
+
+const stableLocalStorageValue: LocalStorageContextType = {
+  saveLocally,
+  getLocally,
+}
+
+const LocalStorageContext = createContext<LocalStorageContextType>(
+  stableLocalStorageValue
+)
 
 /**
  * Provider component for localStorage access throughout the app.
- *
- * Wraps localStorage operations with:
- * - SSR safety (checks for window availability)
- * - Automatic JSON serialization/parsing
- * - Error handling with console logging
- *
- * @example
- * ```tsx
- * // In app layout
- * <LocalStorageProvider>
- *   <App />
- * </LocalStorageProvider>
- * ```
+ * Uses a module-level stable value reference so consumers never re-render
+ * or re-fire effects due to unstable saveLocally/getLocally identities.
  */
 export function LocalStorageProvider({
   children,
 }: LocalStorageProviderProperties) {
-  function saveLocally(key: string, value: unknown) {
-    if (globalThis.window !== undefined) {
-      try {
-        localStorage.setItem(key, JSON.stringify(value))
-      } catch (error) {
-        console.error("Failed to save to localStorage", error)
-      }
-    }
-  }
-
-  function getLocally(key: string): unknown | null {
-    if (globalThis.window !== undefined) {
-      try {
-        const item = localStorage.getItem(key)
-        return item ? JSON.parse(item) : null
-      } catch (error) {
-        console.error("Failed to parse localStorage item", error)
-        return null
-      }
-    }
-    return null
-  }
-
   return (
-    <LocalStorageContext.Provider value={{ saveLocally, getLocally }}>
+    <LocalStorageContext.Provider value={stableLocalStorageValue}>
       {children}
     </LocalStorageContext.Provider>
   )

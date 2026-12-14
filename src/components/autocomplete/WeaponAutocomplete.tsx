@@ -6,8 +6,8 @@ import { useClient } from "@/contexts"
 import { useState, useEffect } from "react"
 
 type WeaponsAutocompleteProperties = {
-  value: string
-  onChange: (value: string | null) => void
+  value: string | null
+  onChange: (value: Weapon | null) => void
   options?: Option[]
   exclude?: string[]
   allowNone?: boolean
@@ -63,8 +63,8 @@ export default function WeaponsAutocomplete({
       }))
   }
 
-  const handleChange = (selectedOption: Option | null) => {
-    const weapon = weapons.find(s => s.id === selectedOption)
+  const handleChange = (selectedId: string | null) => {
+    const weapon = weapons.find(s => s.id === selectedId) || null
     onChange(weapon)
   }
 

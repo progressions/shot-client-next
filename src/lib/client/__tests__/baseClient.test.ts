@@ -14,7 +14,7 @@ describe("createBaseClient", () => {
     status: 200,
     statusText: "OK",
     headers: {},
-    config: {},
+    config: {} as AxiosResponse["config"],
   }
 
   let baseClient: ReturnType<typeof createBaseClient>

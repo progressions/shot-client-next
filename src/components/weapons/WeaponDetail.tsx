@@ -107,7 +107,10 @@ export default function WeaponDetail({
             Reload: {weapon.reload_value || "-"}
           </Typography>
         </Box>
-        <RichTextRenderer key={weapon.description} html={weapon.description} />
+        <RichTextRenderer
+          key={weapon.description}
+          html={weapon.description || ""}
+        />
         {error && (
           <Alert severity="error" sx={{ mt: 2 }}>
             {error}

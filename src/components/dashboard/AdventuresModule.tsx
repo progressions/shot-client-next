@@ -1,4 +1,4 @@
-import { getServerClient } from "@/lib"
+import { getServerClient } from "@/lib/server"
 import { Icon } from "@/components/ui"
 import { ErrorModule } from "@/components/dashboard"
 import AdventuresModuleClient from "./AdventuresModuleClient"

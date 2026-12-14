@@ -3,18 +3,19 @@ import type { ShotDetails } from "@/types"
 import { Character } from "@/components/encounters"
 
 interface ShotDetailItemProps {
-  detail: ShotDetails
+  detail?: ShotDetails
 }
 
 export default function ShotDetailItem({ detail }: ShotDetailItemProps) {
-  if (detail.character) {
+  if (detail?.character) {
     return (
       <ListItem sx={{ py: 0.5 }}>
         <ListItemText
-          primary={title}
-          secondary={<Character detail={detail.character} />}
+          primary={detail.character.name}
+          secondary={<Character character={detail.character} />}
         />
       </ListItem>
     )
   }
+  return null
 }

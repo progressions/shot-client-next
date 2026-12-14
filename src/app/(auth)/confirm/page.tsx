@@ -29,7 +29,7 @@ export default function ConfirmPage() {
   const [response, setResponse] = useState<ConfirmationResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const confirmationToken = searchParams.get("confirmation_token")
+  const confirmationToken = searchParams?.get("confirmation_token") ?? null
 
   const confirmAccount = useCallback(async () => {
     if (!confirmationToken) return

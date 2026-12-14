@@ -1,5 +1,7 @@
 "use client"
 
+import type { CloseReason, OpenReason } from "@mui/material/SpeedDial"
+
 import AccessibilityNewIcon from "@mui/icons-material/AccessibilityNew"
 import FileDownloadIcon from "@mui/icons-material/FileDownload"
 import DeleteIcon from "@mui/icons-material/Delete"
@@ -89,11 +91,16 @@ export default function CharacterSpeedDial({
       console.error("Failed to delete character:", error_)
 
       // Handle 422 response with association details
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const err = error_ as any
       if (
-        error_.response?.status === 422 &&
-        error_.response?.data?.error_type === "associations_exist"
+        err?.response?.status === 422 &&
+        err?.response?.data?.error_type === "associations_exist"
       ) {
-        const { constraints } = error_.response.data
+        const constraints = (err.response.data.constraints || {}) as Record<
+          string,
+          { count: number; label: string }
+        >
         const constraintsList = Object.entries(constraints)
           .map(
             ([_key, data]: [string, { count: number; label: string }]) =>
@@ -114,7 +121,7 @@ export default function CharacterSpeedDial({
         }
       } else {
         alert(
-          `Failed to delete character: ${error_.message || "Unknown error"}`
+          `Failed to delete character: ${(error_ as Error)?.message || "Unknown error"}`
         )
       }
     }
@@ -246,7 +253,10 @@ Action Values: ${JSON.stringify(character.actionValues, null, 2)}
       }
     }
 
-  const handleOpen = (_event: SyntheticEvent, reason: string) => {
+  const handleOpen = (
+    _event: SyntheticEvent<unknown, Event>,
+    reason: OpenReason
+  ) => {
     if (reason !== "toggle") {
       return
     }
@@ -254,7 +264,10 @@ Action Values: ${JSON.stringify(character.actionValues, null, 2)}
     setSpeedDialOpen(true)
   }
 
-  const handleClose = (_event: SyntheticEvent, reason: string) => {
+  const handleClose = (
+    _event: SyntheticEvent<unknown, Event>,
+    reason: CloseReason
+  ) => {
     if (reason === "escapeKeyDown") {
       setPersist(false)
       setSpeedDialOpen(false)

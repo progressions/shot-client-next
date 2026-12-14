@@ -1,5 +1,7 @@
 "use client"
 
+import type { CloseReason, OpenReason } from "@mui/material/SpeedDial"
+
 import DeleteIcon from "@mui/icons-material/Delete"
 import ContentCopyIcon from "@mui/icons-material/ContentCopy"
 import { SpeedDial, SpeedDialAction, SpeedDialIcon } from "@mui/material"
@@ -86,7 +88,10 @@ export default function SchtickSpeedDial({
       }
     }
 
-  const handleOpen = (_event: SyntheticEvent, reason: string) => {
+  const handleOpen = (
+    _event: SyntheticEvent<unknown, Event>,
+    reason: OpenReason
+  ) => {
     if (reason !== "toggle") {
       return
     }
@@ -94,7 +99,10 @@ export default function SchtickSpeedDial({
     setSpeedDialOpen(true)
   }
 
-  const handleClose = (_event: SyntheticEvent, reason: string) => {
+  const handleClose = (
+    _event: SyntheticEvent<unknown, Event>,
+    reason: CloseReason
+  ) => {
     if (reason === "escapeKeyDown") {
       setPersist(false)
       setSpeedDialOpen(false)

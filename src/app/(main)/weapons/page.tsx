@@ -1,7 +1,11 @@
 // app/weapons/page.tsx
 import { List } from "@/components/weapons"
 import ResourcePage from "@/components/ResourcePage"
-import { requireCampaign, applyFilterDefaults, getFilterDefaults } from "@/lib"
+import {
+  requireCampaign,
+  applyFilterDefaults,
+  getFilterDefaults,
+} from "@/lib/server"
 import type { WeaponsResponse } from "@/types"
 
 export const metadata = {

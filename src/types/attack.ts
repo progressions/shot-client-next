@@ -21,7 +21,7 @@ export interface AttackFormData {
   swerve: string
   defenseValue: string
   toughnessValue: string
-  outcome: string
+  outcome?: string
   smackdown: string
   finalDamage: string
   stunt: boolean
@@ -37,8 +37,8 @@ export interface AttackFormData {
   defenseChoicePerTarget: { [targetId: string]: DefenseChoice }
   fortuneDiePerTarget: { [targetId: string]: string }
   defenseAppliedPerTarget: { [targetId: string]: boolean }
-  manualDefensePerTarget: { [targetId: string]: string }
-  manualToughnessPerTarget: { [targetId: string]: string }
+  manualDefensePerTarget: { [targetId: string]: string | number }
+  manualToughnessPerTarget: { [targetId: string]: string | number }
   multiTargetResults: MultiTargetResult[]
   showMultiTargetResults: boolean
   targetShotId?: string
@@ -50,13 +50,13 @@ export interface AttackFormData {
 export type CalculateTargetDefenseFn = (
   target: Character,
   targetId: string,
-  manualDefense?: { [targetId: string]: string },
+  manualDefense?: { [targetId: string]: string | number },
   defenseChoices?: { [targetId: string]: DefenseChoice },
   fortuneDice?: { [targetId: string]: string },
   includeStunt?: boolean,
   attacker?: Character,
   targetMookCount?: number,
-  encounter?: Encounter | null
+  encounter?: Encounter
 ) => number
 
 /**
@@ -67,6 +67,7 @@ export interface MultiTargetResult {
   targetName: string
   defense?: number
   toughness?: number
+  outcome?: number
   wounds: number
   killed?: boolean
 }
@@ -89,6 +90,8 @@ export interface MookRoll {
 export interface MookTargetGroup {
   targetId: string
   targetName: string
+  targetDefense?: number
+  targetToughness?: number
   rolls: MookRoll[]
 }
 
@@ -128,10 +131,10 @@ export interface TargetSectionProps {
   updateFields: (updates: Partial<AttackFormData>) => void
   updateDefenseAndToughness: (
     targetIds: string[],
-    includeStunt: boolean,
+    includeStunt?: boolean,
     defenseChoices?: { [targetId: string]: DefenseChoice },
     fortuneDice?: { [targetId: string]: string },
-    manualDefense?: { [targetId: string]: string }
+    manualDefense?: { [targetId: string]: string | number }
   ) => void
   distributeMooks: (targetIds: string[]) => void
   calculateTargetDefense: CalculateTargetDefenseFn
@@ -149,18 +152,18 @@ export interface TargetDefenseDisplayProps {
   targetMookCountPerTarget: { [targetId: string]: number }
   defenseChoicePerTarget: { [targetId: string]: DefenseChoice }
   fortuneDiePerTarget: { [targetId: string]: string }
-  manualDefensePerTarget: { [targetId: string]: string }
-  manualToughnessPerTarget: { [targetId: string]: string }
+  manualDefensePerTarget: { [targetId: string]: string | number }
+  manualToughnessPerTarget: { [targetId: string]: string | number }
   selectedTargetIds: string[]
   calculateTargetDefense: CalculateTargetDefenseFn
   updateField: (name: string, value: unknown) => void
   updateFields: (updates: Partial<AttackFormData>) => void
   updateDefenseAndToughness: (
     targetIds: string[],
-    includeStunt: boolean,
+    includeStunt?: boolean,
     defenseChoices?: { [targetId: string]: DefenseChoice },
     fortuneDice?: { [targetId: string]: string },
-    manualDefense?: { [targetId: string]: string }
+    manualDefense?: { [targetId: string]: string | number }
   ) => void
 }
 

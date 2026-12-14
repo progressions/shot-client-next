@@ -35,6 +35,7 @@ type FormStateData = {
 }
 
 interface ShowProperties {
+  initialIsMobile?: boolean
   vehicle: Vehicle
 }
 

@@ -7,12 +7,12 @@ import { useClient, useCampaign, useToast } from "@/contexts"
 interface EntityAtAGlanceToggleProps {
   entity: {
     id: string
-    entity_class: string
-    at_a_glance?: boolean
+    entity_class?: string
+    at_a_glance?: boolean | null
   }
   handleChangeAndSave: (
     event: React.ChangeEvent<HTMLInputElement>
-  ) => Promise<void>
+  ) => Promise<void> | void
 }
 
 export function EntityAtAGlanceToggle({

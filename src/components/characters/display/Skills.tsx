@@ -7,7 +7,10 @@ type SkillsProps = {
 }
 
 export default function Skills({ character }: SkillsProps) {
-  const skillValues = CS.knownSkills({ skills: [], ...character })
+  const skillValues = CS.knownSkills({
+    ...character,
+    skills: character.skills || {},
+  })
 
   if (skillValues.length === 0) return null
 

@@ -1,27 +1,27 @@
 "use client"
 
 import { Stack, Box } from "@mui/material"
-import type { Character } from "@/types"
+import type { Character, DescriptionKeys, EditorChangeEvent } from "@/types"
 import { CS } from "@/services"
 import { Icon, EditableRichText, SectionHeader } from "@/components/ui"
 import { DescriptionValue } from "@/components/characters"
 
 type DescriptionProps = {
   character: Character
-  updateCharacter: (character: Character) => Promise<void>
+  updateCharacter?: (character: Character) => Promise<void> | void
 }
 
 export default function Description({
   character,
   updateCharacter,
 }: DescriptionProps) {
-  const handleChange = async event => {
+  const handleChange = async (event: EditorChangeEvent) => {
     const updatedCharacter = CS.changeDescriptionValue(
       character,
-      event.target.name,
+      event.target.name as DescriptionKeys,
       event.target.value
     )
-    await updateCharacter(updatedCharacter)
+    await updateCharacter?.(updatedCharacter)
   }
 
   if (CS.isMook(character)) {

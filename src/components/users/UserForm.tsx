@@ -33,6 +33,11 @@ interface UserFormProperties {
   open: boolean
   onClose: () => void
   title: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onSave?: (...args: any[]) => void | Promise<void>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  initialFormData?: any
+  existingImageUrl?: string | null
 }
 
 export default function UserForm({ open, onClose, title }: UserFormProperties) {
@@ -89,7 +94,7 @@ export default function UserForm({ open, onClose, title }: UserFormProperties) {
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault()
     if (disabled) return
-    if (!first_name.trim() || !last_name.trim()) {
+    if (!first_name?.trim() || !last_name?.trim()) {
       dispatchForm({
         type: FormActions.ERROR,
         payload: "First and last name are required",

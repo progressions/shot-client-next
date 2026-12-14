@@ -45,34 +45,30 @@ function TemplatePreviewCard({ template, onSelect }: TemplatePreviewCardProps) {
   const actionValues = template.action_values || {}
   const isMook = actionValues["Type"] === "Mook"
 
+  const ma = actionValues["Martial Arts"] ?? 0
+  const guns = actionValues["Guns"] ?? 0
+  const sorcery = actionValues["Sorcery"] ?? 0
+  const creaturePowers = actionValues["Creature Powers"] ?? 0
+
   // Determine which attack value to show
-  const mainAttack =
-    actionValues["Martial Arts"] ||
-    actionValues["Guns"] ||
-    actionValues["Sorcery"] ||
-    actionValues["Creature Powers"] ||
-    0
+  const mainAttack = ma || guns || sorcery || creaturePowers || 0
   const mainAttackLabel =
-    actionValues["Martial Arts"] > 0
+    ma > 0
       ? "Martial Arts"
-      : actionValues["Guns"] > 0
+      : guns > 0
         ? "Guns"
-        : actionValues["Sorcery"] > 0
+        : sorcery > 0
           ? "Sorcery"
-          : actionValues["Creature Powers"] > 0
+          : creaturePowers > 0
             ? "Creature Powers"
             : "Attack"
 
   const secondaryAttack =
-    actionValues["Guns"] > 0 && actionValues["Martial Arts"] > 0
-      ? actionValues["Guns"]
-      : actionValues["Sorcery"] > 0 && actionValues["Martial Arts"] > 0
-        ? actionValues["Sorcery"]
-        : 0
+    guns > 0 && ma > 0 ? guns : sorcery > 0 && ma > 0 ? sorcery : 0
   const secondaryAttackLabel =
-    secondaryAttack > 0 && actionValues["Guns"] === secondaryAttack
+    secondaryAttack > 0 && guns === secondaryAttack
       ? "Guns"
-      : secondaryAttack > 0 && actionValues["Sorcery"] === secondaryAttack
+      : secondaryAttack > 0 && sorcery === secondaryAttack
         ? "Sorcery"
         : ""
 
@@ -105,7 +101,7 @@ function TemplatePreviewCard({ template, onSelect }: TemplatePreviewCardProps) {
 
             <Grid container spacing={1}>
               {/* Main Attack */}
-              <Grid item xs={2}>
+              <Grid size={2}>
                 <Box
                   sx={{
                     border: "1px solid",
@@ -129,7 +125,7 @@ function TemplatePreviewCard({ template, onSelect }: TemplatePreviewCardProps) {
 
               {/* Secondary Attack - not for Mooks */}
               {!isMook && (
-                <Grid item xs={2}>
+                <Grid size={2}>
                   <Box
                     sx={{
                       border: "1px solid",
@@ -155,7 +151,7 @@ function TemplatePreviewCard({ template, onSelect }: TemplatePreviewCardProps) {
               )}
 
               {/* Defense */}
-              <Grid item xs={2}>
+              <Grid size={2}>
                 <Box
                   sx={{
                     border: "1px solid",
@@ -181,7 +177,7 @@ function TemplatePreviewCard({ template, onSelect }: TemplatePreviewCardProps) {
 
               {/* Toughness - not for Mooks */}
               {!isMook && (
-                <Grid item xs={2}>
+                <Grid size={2}>
                   <Box
                     sx={{
                       border: "1px solid",
@@ -207,7 +203,7 @@ function TemplatePreviewCard({ template, onSelect }: TemplatePreviewCardProps) {
               )}
 
               {/* Speed */}
-              <Grid item xs={2}>
+              <Grid size={2}>
                 <Box
                   sx={{
                     border: "1px solid",
@@ -232,7 +228,7 @@ function TemplatePreviewCard({ template, onSelect }: TemplatePreviewCardProps) {
               </Grid>
 
               {/* Damage for NPCs */}
-              <Grid item xs={2}>
+              <Grid size={2}>
                 <Box
                   sx={{
                     border: "1px solid",
@@ -418,7 +414,7 @@ export default function GMCTemplatesPage() {
           ) : (
             <Grid container spacing={3}>
               {currentTemplates.map(template => (
-                <Grid item xs={12} sm={6} md={4} key={template.id}>
+                <Grid size={{ xs: 12, sm: 6, md: 4 }} key={template.id}>
                   <TemplatePreviewCard
                     template={template}
                     onSelect={handleSelectTemplate}

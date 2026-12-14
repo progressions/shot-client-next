@@ -19,7 +19,12 @@ const mockSubscription = {
 
 const mockConsumerInstance = {
   subscriptions: {
-    create: jest.fn(() => mockSubscription),
+    create: jest.fn(
+      (
+        _channel?: unknown,
+        _handlers?: { received: (data: CableData) => void }
+      ) => mockSubscription
+    ),
   },
 }
 
@@ -163,8 +168,8 @@ describe("useImageGeneration", () => {
     beforeEach(() => {
       mockClient.generateAiImages.mockResolvedValue({ data: { success: true } })
       mockConsumerInstance.subscriptions.create.mockImplementation(
-        (channel, handlers) => {
-          receivedCallback = handlers.received
+        (_channel, handlers) => {
+          if (handlers) receivedCallback = handlers.received
           return mockSubscription
         }
       )
@@ -279,7 +284,7 @@ describe("useImageGeneration", () => {
         receivedCallback({
           status: "other_status",
           data: "some data",
-        })
+        } as unknown as CableData)
       })
 
       // Should not trigger additional form dispatches
@@ -366,7 +371,7 @@ describe("useImageGeneration", () => {
         active: true,
         created_at: "2023-01-01T00:00:00.000Z",
         updated_at: "2023-01-01T00:00:00.000Z",
-      }
+      } as unknown as Entity
 
       const { result } = renderHook(() =>
         useImageGeneration({ ...defaultProps, entity: minimalEntity })

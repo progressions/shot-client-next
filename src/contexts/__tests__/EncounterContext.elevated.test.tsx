@@ -30,7 +30,7 @@ jest.mock("@/hooks", () => ({
   }),
 }))
 
-const mockEncounter: Encounter = {
+const mockEncounter = {
   id: "1",
   name: "Test Encounter",
   description: "Test Description",
@@ -44,7 +44,7 @@ const mockEncounter: Encounter = {
           name: "Alice",
           character_type: "PC",
           action_values: {},
-        },
+        } as unknown as import("@/types").Character,
       ],
     },
     {
@@ -56,11 +56,11 @@ const mockEncounter: Encounter = {
           name: "Bob",
           character_type: "PC",
           action_values: {},
-        },
+        } as unknown as import("@/types").Character,
       ],
     },
   ],
-}
+} as unknown as Encounter
 
 // Test component that uses the new selectedActorId functionality
 const TestComponent = () => {

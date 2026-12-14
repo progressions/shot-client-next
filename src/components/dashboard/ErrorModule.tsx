@@ -1,5 +1,5 @@
 import { Box, Typography } from "@mui/material"
-import { ModuleHeader } from "@/components/dashboard"
+import ModuleHeader from "@/components/dashboard/ModuleHeader"
 
 type ErrorModuleProps = {
   title?: string

@@ -116,7 +116,7 @@ export default function FightDetail({
               ? fight.characters.map((actor, index) => (
                   <span key={`${actor.id}-${index}`}>
                     <CharacterLink character={actor} />
-                    {index < fight.characters.length - 1 && ", "}
+                    {index < (fight.characters || []).length - 1 && ", "}
                   </span>
                 ))
               : "No fighters yet!"}

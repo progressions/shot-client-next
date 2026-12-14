@@ -1,6 +1,13 @@
 import React from "react"
-import { List, ListItem, ListItemIcon, ListItemText, Box } from "@mui/material"
-import { Icon } from "./Icon"
+import {
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Box,
+} from "@mui/material"
+import { Icon } from "@/components/ui"
 
 // Define the keyword type (same as in Icon.tsx)
 type Keyword =
@@ -63,20 +70,20 @@ export const ConceptSelector: React.FC<ConceptSelectorProps> = ({
     >
       <List>
         {keywords.map(keyword => (
-          <ListItem
-            key={keyword}
-            button
-            selected={selectedKeyword === keyword}
-            onClick={() => onSelect(keyword)}
-            sx={{
-              "&:hover": { bgcolor: "action.hover" },
-              "&.Mui-selected": { bgcolor: "action.selected" },
-            }}
-          >
-            <ListItemIcon>
-              <Icon keyword={keyword} />
-            </ListItemIcon>
-            <ListItemText primary={keyword} />
+          <ListItem key={keyword} disablePadding>
+            <ListItemButton
+              selected={selectedKeyword === keyword}
+              onClick={() => onSelect(keyword)}
+              sx={{
+                "&:hover": { bgcolor: "action.hover" },
+                "&.Mui-selected": { bgcolor: "action.selected" },
+              }}
+            >
+              <ListItemIcon>
+                <Icon keyword={keyword} />
+              </ListItemIcon>
+              <ListItemText primary={keyword} />
+            </ListItemButton>
           </ListItem>
         ))}
       </List>

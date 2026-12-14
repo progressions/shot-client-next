@@ -1,4 +1,5 @@
 "use client"
+import type { User } from "@/types"
 import EntityLink from "./EntityLink"
 import dynamic from "next/dynamic"
 
@@ -10,7 +11,7 @@ type UserLinkProperties = {
   user: User
   data?: string | object
   disablePopup?: boolean
-  children: React.ReactNode
+  children?: React.ReactNode
   sx?: React.CSSProperties
 }
 

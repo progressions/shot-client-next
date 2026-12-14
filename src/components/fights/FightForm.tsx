@@ -33,6 +33,12 @@ type FormStateData = Fight & {
 interface FightFormProperties {
   open: boolean
   onClose: () => void
+  title?: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onSave?: (...args: any[]) => void | Promise<void>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  initialFormData?: any
+  existingImageUrl?: string | null
 }
 
 export default function FightForm({ open, onClose }: FightFormProperties) {

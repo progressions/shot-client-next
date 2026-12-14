@@ -1,5 +1,60 @@
+import type { ThemeOptions } from "@mui/material/styles"
+
+export interface CustomPalette {
+  gold: {
+    main: string
+    light: string
+  }
+  purple: {
+    main: string
+    light: string
+  }
+  grey: {
+    main: string
+  }
+  amber: {
+    main: string
+    light: string
+    dark: string
+    glow: string
+    border: string
+    hover: string
+    bg: string
+  }
+  panel: {
+    gradient: string
+    border: string
+    shadow: string
+    bg: string
+  }
+  disabled: {
+    bg: string
+    border: string
+    text: string
+  }
+  neutral: {
+    text: string
+    textLight: string
+  }
+}
+
+declare module "@mui/material/styles" {
+  interface Palette {
+    custom: CustomPalette
+  }
+  interface PaletteOptions {
+    custom?: Partial<CustomPalette>
+  }
+}
+
+declare module "@mui/material/Button" {
+  interface ButtonPropsSizeOverrides {
+    mini: true
+  }
+}
+
 // Custom theme options for icon categories
-export const customThemeOptions: ThemeOptions = {
+export const customThemeOptions = {
   palette: {
     error: {
       main: "#f44336",
@@ -43,4 +98,4 @@ export const customThemeOptions: ThemeOptions = {
       },
     },
   },
-}
+} satisfies ThemeOptions

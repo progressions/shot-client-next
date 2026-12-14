@@ -8,10 +8,12 @@ import { SectionHeader } from "../SectionHeader"
 import { Box } from "@mui/material"
 
 type ManagerProperties = {
-  icon: React.ReactNode
+  icon?: React.ReactNode
+  name?: string
   title: string
-  description: React.ReactNode
-  parentEntity: Entity
+  description?: React.ReactNode
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  parentEntity: Entity | any
   childEntityName:
     | "Adventure"
     | "Character"
@@ -19,12 +21,14 @@ type ManagerProperties = {
     | "Weapon"
     | "Vehicle"
     | "Fight"
+    | "Faction"
     | "Party"
     | "Juncture"
     | "Campaign"
     | "User"
     | "Site"
-  onListUpdate: (entity: Entity) => Promise<void>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onListUpdate?: (entity: any) => Promise<void> | void
   excludeIds?: string[]
   manage?: boolean
   allowDuplicates?: boolean

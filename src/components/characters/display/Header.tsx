@@ -1,4 +1,4 @@
-import type { Character } from "@/types"
+import type { Character, Faction } from "@/types"
 import { Avatar, Stack, Typography } from "@mui/material"
 import { HeroImage } from "@/components/ui"
 import { CS } from "@/services"

@@ -2,7 +2,7 @@ import CharacterService from "@/services/CharacterService"
 import VehicleService from "@/services/VehicleService"
 import DiceService from "@/services/DiceService"
 import { brick, carolina, shing } from "@/__tests__/factories/Characters"
-import type { Person, Vehicle, Swerve } from "@/types"
+import type { Character, Person, Vehicle, Swerve } from "@/types"
 
 describe("Service Integration Tests", () => {
   beforeEach(() => {
@@ -205,7 +205,7 @@ describe("Service Integration Tests", () => {
       const damagedDefender = CharacterService.chain(defender, [
         [
           "updateActionValue",
-          ["Wounds", defender.action_values.Wounds + damage],
+          ["Wounds", (defender.action_values.Wounds ?? 0) + damage],
         ],
       ])
 
@@ -326,7 +326,10 @@ describe("Service Integration Tests", () => {
   describe("Service Error Handling Integration", () => {
     it("handles cascading errors gracefully across services", () => {
       // Test invalid character data propagation
-      const invalidCharacter = { ...brick, action_values: null } as Character
+      const invalidCharacter = {
+        ...brick,
+        action_values: null,
+      } as unknown as Character
 
       // Services should handle invalid data gracefully
       const skill = CharacterService.skill(invalidCharacter, "Martial Arts")

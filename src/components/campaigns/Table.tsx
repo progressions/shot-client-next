@@ -81,7 +81,7 @@ export default function View({ formState, dispatchForm }: ViewProps) {
           name: "filters",
           value: {
             ...formState.data.filters,
-            page: formState.data.filters.page, // This will trigger the useEffect in List component
+            page: formState.data.filters?.page, // This will trigger the useEffect in List component
           },
         })
       }, 100)

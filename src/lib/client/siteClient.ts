@@ -43,7 +43,7 @@ export function createSiteClient(deps: ClientDependencies) {
   }
 
   async function getSite(
-    site: Site | string,
+    site: Site | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<Site>> {
     return get(apiV2.sites(site), {}, cacheOptions)
@@ -62,21 +62,21 @@ export function createSiteClient(deps: ClientDependencies) {
   }
 
   async function syncSiteToNotion(
-    site: Site | string
+    site: Site | { id: string } | string
   ): Promise<AxiosResponse<Site>> {
     const siteId = typeof site === "string" ? site : site.id
     return post(`${apiV2.sites({ id: siteId })}/sync`)
   }
 
   async function syncSiteFromNotion(
-    site: Site | string
+    site: Site | { id: string } | string
   ): Promise<AxiosResponse<Site>> {
     const siteId = typeof site === "string" ? site : site.id
     return post(apiV2.syncSiteFromNotion({ id: siteId }))
   }
 
   async function getNotionSyncLogsForSite(
-    site: Site | string,
+    site: Site | { id: string } | string,
     parameters: Parameters_ = {},
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<NotionSyncLogsResponse>> {
@@ -90,7 +90,7 @@ export function createSiteClient(deps: ClientDependencies) {
   }
 
   async function pruneNotionSyncLogsForSite(
-    site: Site | string,
+    site: Site | { id: string } | string,
     daysOld: number = 30
   ): Promise<
     AxiosResponse<{ pruned_count: number; days_old: number; message: string }>
@@ -153,7 +153,7 @@ export function createSiteClient(deps: ClientDependencies) {
   }
 
   async function getJuncture(
-    juncture: Juncture | string,
+    juncture: Juncture | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<Juncture>> {
     return get(apiV2.junctures(juncture), {}, cacheOptions)
@@ -172,21 +172,21 @@ export function createSiteClient(deps: ClientDependencies) {
   }
 
   async function syncJunctureToNotion(
-    juncture: Juncture | string
+    juncture: Juncture | { id: string } | string
   ): Promise<AxiosResponse<Juncture>> {
     const junctureId = typeof juncture === "string" ? juncture : juncture.id
     return post(`${apiV2.junctures({ id: junctureId })}/sync`)
   }
 
   async function syncJunctureFromNotion(
-    juncture: Juncture | string
+    juncture: Juncture | { id: string } | string
   ): Promise<AxiosResponse<Juncture>> {
     const junctureId = typeof juncture === "string" ? juncture : juncture.id
     return post(apiV2.syncJunctureFromNotion({ id: junctureId }))
   }
 
   async function getNotionSyncLogsForJuncture(
-    juncture: Juncture | string,
+    juncture: Juncture | { id: string } | string,
     parameters: Parameters_ = {},
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<NotionSyncLogsResponse>> {
@@ -200,7 +200,7 @@ export function createSiteClient(deps: ClientDependencies) {
   }
 
   async function pruneNotionSyncLogsForJuncture(
-    juncture: Juncture | string,
+    juncture: Juncture | { id: string } | string,
     daysOld: number = 30
   ): Promise<
     AxiosResponse<{ pruned_count: number; days_old: number; message: string }>

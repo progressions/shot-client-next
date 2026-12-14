@@ -10,20 +10,24 @@ import {
   InputLabel,
   MenuItem,
   Select,
+  type SelectChangeEvent,
   Tooltip,
 } from "@mui/material"
 import { ArrowDropDown, ArrowDropUp } from "@mui/icons-material"
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp"
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown"
-import { FormStateType, FormActions } from "@/reducers"
+import { FormStateType, FormActions, type FormStateAction } from "@/reducers"
 
 type SortControlsProps = {
+  route?: string
   isMobile: boolean
   validSorts: string[]
   children?: React.ReactNode
   filter?: React.ReactNode
-  formState: FormStateType
-  dispatchForm: React.Dispatch<FormStateType>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  formState: FormStateType<any>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  dispatchForm: (action: FormStateAction<any>) => void
 }
 
 export function SortControls({

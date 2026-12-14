@@ -1,10 +1,11 @@
 "use client"
 import { Box } from "@mui/material"
 import StarterKit from "@tiptap/starter-kit"
+import type { Editor as TipTapEditor } from "@tiptap/core"
 import CustomMention from "@/components/editor/CustomMention"
 import styles from "@/components/editor/Editor.module.scss"
-import { RichTextEditor } from "mui-tiptap"
-import { useCallback, useRef, useEffect } from "react"
+import { RichTextEditor, type RichTextEditorRef } from "mui-tiptap"
+import { useCallback, useMemo, useRef, useEffect } from "react"
 import suggestion from "./suggestion.js"
 import type { EditorChangeEvent } from "@/types"
 import { useClient } from "@/contexts"
@@ -13,16 +14,16 @@ import { styleOverrides } from "@/components/editor/styleOverrides"
 
 type EditorProps = {
   name: string
-  value: string
+  value?: string | null
   onChange?: (event: EditorChangeEvent) => void
 }
 
 export default function Editor({ name, value, onChange }: EditorProps) {
   const { user, client } = useClient()
   const theme = useTheme()
-  const editorReference = useRef(null)
+  const editorReference = useRef<RichTextEditorRef>(null)
   const saveOnBlur = useCallback(
-    ({ editor }) => {
+    ({ editor }: { editor: TipTapEditor }) => {
       const html = editor.getHTML()
       const event = {
         target: {
@@ -30,7 +31,7 @@ export default function Editor({ name, value, onChange }: EditorProps) {
           value: html,
         },
       }
-      onChange(event)
+      onChange?.(event)
     },
     [name, onChange]
   )
@@ -49,15 +50,16 @@ export default function Editor({ name, value, onChange }: EditorProps) {
     }
   }, [value])
 
-  const extensions = [
-    StarterKit.configure({
-      mention: false,
-    }),
-    CustomMention.configure({
-      HTMLAttributes: { class: styles.mention },
-      suggestion: suggestion(user, client),
-    }),
-  ]
+  const extensions = useMemo(
+    () => [
+      StarterKit,
+      CustomMention.configure({
+        HTMLAttributes: { class: styles.mention },
+        suggestion: suggestion(user, client),
+      }),
+    ],
+    [user, client]
+  )
   return (
     <Box
       sx={{
@@ -72,7 +74,6 @@ export default function Editor({ name, value, onChange }: EditorProps) {
         ref={editorReference}
         extensions={extensions}
         content={value || ""}
-        name={name}
         immediatelyRender={false}
         onBlur={saveOnBlur}
         sx={styleOverrides}

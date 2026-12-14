@@ -54,7 +54,7 @@ jest.mock("@/components/characters/PCTemplatePreviewCard", () => ({
     onSelect,
     isLoading,
   }: {
-    template: unknown
+    template: { name?: string; archetype?: string }
     onSelect: (t: unknown) => void
     isLoading: boolean
   }) => (
@@ -100,7 +100,7 @@ describe("CreatePage", () => {
         { id: "w2", name: "Cyberlimb", damage: 12, concealment: 0, reload: 0 },
       ],
     },
-  ] as Character[]
+  ] as unknown as Character[]
 
   beforeEach(() => {
     jest.clearAllMocks()

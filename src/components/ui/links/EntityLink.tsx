@@ -1,7 +1,6 @@
 "use client"
 import { Box, Popover, Link } from "@mui/material"
 import { useRef, useState, useEffect, useCallback } from "react"
-import type { Entity } from "@/types"
 import pluralize from "pluralize"
 import dynamic from "next/dynamic"
 import { sluggedPath } from "@/lib/slug"
@@ -115,18 +114,19 @@ const popupOnlyEntityTypes = new Set([
  * @property noUnderline - Remove underline from link (defaults to false)
  */
 type EntityLinkProperties = {
-  entity: Entity
+  entity: {
+    id: string
+    name?: string
+    entity_class?: string
+    [key: string]: unknown
+  }
   data?: string | object
   disablePopup?: boolean
   children?: React.ReactNode
-  sx?: React.CSSProperties
-  popupOverride?: React.ComponentType<{
-    id: string
-    keyword?: string
-    handleClose: () => void
-    anchorEl: HTMLElement | null
-    open: boolean
-  }>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  sx?: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  popupOverride?: React.ComponentType<any>
   href?: string
   noUnderline?: boolean
 }
@@ -179,7 +179,7 @@ export default function EntityLink({
   const { campaign } = useCampaign()
 
   const handleMouseEnterLink = useCallback(
-    (event: MouseEvent<HTMLAnchorElement>) => {
+    (event: React.MouseEvent<HTMLAnchorElement>) => {
       if (!disablePopup) {
         target.current = event.currentTarget as HTMLAnchorElement
         openTimeoutRef.current = setTimeout(() => {

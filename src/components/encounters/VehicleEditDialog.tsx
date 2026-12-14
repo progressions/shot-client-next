@@ -50,10 +50,12 @@ export default function VehicleEditDialog({
       // Current shot initialization removed - no longer relevant
 
       // Get chase points from action_values
-      setChasePoints(vehicle.action_values?.["Chase Points"] || 0)
+      setChasePoints(Number(vehicle.action_values?.["Chase Points"] || 0))
 
       // Get condition points from action_values
-      setConditionPoints(vehicle.action_values?.["Condition Points"] || 0)
+      setConditionPoints(
+        Number(vehicle.action_values?.["Condition Points"] || 0)
+      )
 
       // Get impairments from shot data
       const vehicleWithShotImpairments = vehicle as Vehicle & {
@@ -156,7 +158,7 @@ export default function VehicleEditDialog({
           {/* Combat Stats Row */}
           <Box>
             <Grid container spacing={2}>
-              <Grid item xs={4}>
+              <Grid size={4}>
                 <Typography
                   variant="caption"
                   color="text.secondary"
@@ -185,7 +187,7 @@ export default function VehicleEditDialog({
                 />
               </Grid>
 
-              <Grid item xs={4}>
+              <Grid size={4}>
                 <Typography
                   variant="caption"
                   color="text.secondary"
@@ -214,7 +216,7 @@ export default function VehicleEditDialog({
                 />
               </Grid>
 
-              <Grid item xs={4}>
+              <Grid size={4}>
                 <Typography
                   variant="caption"
                   color="text.secondary"

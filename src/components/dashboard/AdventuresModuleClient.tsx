@@ -6,7 +6,7 @@ import Link from "next/link"
 import { useClient, useCampaign } from "@/contexts"
 import { AdventureBadge } from "@/components/badges"
 import { Icon } from "@/components/ui"
-import { ModuleHeader } from "@/components/dashboard"
+import ModuleHeader from "@/components/dashboard/ModuleHeader"
 import type { Adventure } from "@/types"
 
 interface AdventuresModuleClientProps {

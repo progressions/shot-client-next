@@ -1,7 +1,11 @@
 // app/fights/page.tsx
 import { List } from "@/components/fights"
 import ResourcePage from "@/components/ResourcePage"
-import { requireCampaign, applyFilterDefaults, getFilterDefaults } from "@/lib"
+import {
+  requireCampaign,
+  applyFilterDefaults,
+  getFilterDefaults,
+} from "@/lib/server"
 import type { FightsResponse } from "@/types"
 
 export const metadata = {

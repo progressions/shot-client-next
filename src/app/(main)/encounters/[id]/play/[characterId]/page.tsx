@@ -1,6 +1,6 @@
 import { Typography } from "@mui/material"
 import { EncounterProvider } from "@/contexts"
-import { getServerClient, getCurrentUser, requireCampaign } from "@/lib"
+import { getServerClient, getCurrentUser, requireCampaign } from "@/lib/server"
 import type { Encounter } from "@/types"
 import { NotFound } from "@/components/encounters"
 import PlayerEncounterView from "@/components/encounters/player/PlayerEncounterView"

@@ -1,4 +1,5 @@
 "use client"
+import type { Schtick } from "@/types"
 import { Stack, Typography } from "@mui/material"
 import { SchtickDetail } from "@/components/schticks"
 import { useToast } from "@/contexts"
@@ -6,7 +7,7 @@ import { useToast } from "@/contexts"
 interface SchticksMobileProps {
   formState: {
     data: {
-      schticks: Array<unknown> // Replace unknown with specific type if available
+      schticks: Array<Schtick> // Replace unknown with specific type if available
     }
   }
 }

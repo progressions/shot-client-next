@@ -15,9 +15,9 @@
 import { useToast } from "@/contexts/ToastContext"
 import { useClient, useApp } from "@/contexts/AppContext"
 import { useConfirm } from "@/contexts"
-import type { Entity } from "@/types"
+import type { Entity, EditorChangeEvent } from "@/types"
 import pluralize from "pluralize"
-import { FormActions } from "@/reducers"
+import { FormActions, type FormStateAction } from "@/reducers"
 import { useRouter } from "next/navigation"
 import { handleEntityDeletion } from "@/lib/deletionHandler"
 import { AxiosError } from "axios"
@@ -49,16 +49,23 @@ import { AxiosError } from "axios"
  * await deleteEntity()
  * ```
  */
-export function useEntity(
-  entity: Entity,
-  dispatchForm: React.Dispatch<FormActions>
+export function useEntity<T extends Entity = Entity>(
+  entity: T,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  dispatchForm: (action: FormStateAction<any>) => void
 ) {
   const { client } = useClient()
+
+  const dynamicClient = client as unknown as Record<
+    string,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (...args: any[]) => Promise<{ data: any }>
+  >
   const { toastSuccess, toastError } = useToast()
   const { confirm } = useConfirm()
   const { refreshUser } = useApp()
-  const entityClass = entity.entity_class
-  const name = entity.entity_class.toLowerCase()
+  const entityClass = entity.entity_class || "Entity"
+  const name = entityClass.toLowerCase()
 
   const router = useRouter()
 
@@ -71,17 +78,18 @@ export function useEntity(
   const getEntities = async (params?: Record<string, unknown>) => {
     dispatchForm({ type: FormActions.EDIT, name: "loading", value: true })
     try {
-      const response = await client[getFunction](params)
+      const response = await dynamicClient[getFunction](params)
       return response.data
     } catch (error) {
       console.error(`Error fetching ${pluralName}:`, error)
       toastError(`Error fetching ${pluralName}.`)
       throw error
+    } finally {
+      dispatchForm({ type: FormActions.EDIT, name: "loading", value: false })
     }
-    dispatchForm({ type: FormActions.EDIT, name: "loading", value: false })
   }
 
-  const updateEntity = async (updatedEntity: Entity) => {
+  const updateEntity = async (updatedEntity: T) => {
     dispatchForm({ type: FormActions.EDIT, name: "saving", value: true })
     try {
       dispatchForm({
@@ -94,7 +102,10 @@ export function useEntity(
         ...updatedEntity,
       }
       formData.append(name, JSON.stringify(entityData))
-      const response = await client[updateFunction](updatedEntity.id, formData)
+      const response = await dynamicClient[updateFunction](
+        updatedEntity.id,
+        formData
+      )
       dispatchForm({
         type: FormActions.UPDATE,
         name: "entity",
@@ -110,12 +121,14 @@ export function useEntity(
     }
   }
 
-  const deleteEntity = async () => {
+  const deleteEntity = async (deleteParams?: { force?: boolean }) => {
     if (!entity?.id) return
 
     await handleEntityDeletion(
       entity,
-      (entity, params) => client[deleteFunction](entity, params),
+      async (ent, params) => {
+        await dynamicClient[deleteFunction](ent, params || deleteParams)
+      },
       {
         entityName: name,
         onSuccess: () => {
@@ -130,13 +143,14 @@ export function useEntity(
     )
   }
 
-  const createEntity = async (newEntity: Entity, image: File | null) => {
+  const createEntity = async (newEntity: T, image?: File | null) => {
     const formData = new FormData()
+    const merged = { ...entity, ...newEntity } as Record<string, unknown>
     const {
-      _tempImageFile,
-      image: entityImage,
+      _tempImageFile: _ignoredTemp,
+      image: _entityImage,
       ...cleanedEntity
-    } = { ...entity, ...newEntity }
+    } = merged
     const entityData = cleanedEntity
 
     formData.set(name, JSON.stringify(entityData))
@@ -145,7 +159,7 @@ export function useEntity(
     }
 
     try {
-      const response = await client[createFunction](formData)
+      const response = await dynamicClient[createFunction](formData)
       toastSuccess(`${entityClass} created successfully`)
 
       // Refresh user data to update onboarding progress for milestone-tracked entities
@@ -169,24 +183,31 @@ export function useEntity(
 
       // Return the created entity data
       return response.data
-    } catch (error) {
-      console.error("Error creating entity:", error.response.data.errors)
+    } catch (error: unknown) {
+      const axiosErr = error as AxiosError<{ errors?: unknown }>
+      console.error("Error creating entity:", axiosErr?.response?.data?.errors)
       toastError(`Error creating ${name}.`)
       throw error
     }
   }
 
   const handleChangeAndSave = async (
-    event: React.ChangeEvent<HTMLInputElement>
+    event:
+      | React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+      | EditorChangeEvent
   ) => {
+    const target = event.target as {
+      type?: string
+      checked?: boolean
+      name: string
+      value: string
+    }
     const value =
-      event.target.type === "checkbox"
-        ? event.target.checked
-        : event.target.value
+      target.type === "checkbox" ? Boolean(target.checked) : target.value
     const updatedEntity = {
       ...entity,
-      [event.target.name]: value,
-    }
+      [target.name]: value,
+    } as T
     await updateEntity(updatedEntity)
   }
 

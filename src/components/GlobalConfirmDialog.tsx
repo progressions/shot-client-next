@@ -1,10 +1,10 @@
 "use client"
 
 import { ConfirmDialog } from "@/components/ui"
-import { useConfirm } from "@/contexts/ConfirmContext"
+import { useConfirmState } from "@/contexts/ConfirmContext"
 
 export default function GlobalConfirmDialog() {
-  const { confirmState, handleConfirm, handleCancel } = useConfirm()
+  const { confirmState, handleConfirm, handleCancel } = useConfirmState()
 
   return (
     <ConfirmDialog

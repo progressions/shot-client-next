@@ -3,15 +3,17 @@ import { SystemStyleObject, Theme } from "@mui/system"
 import pluralize from "pluralize"
 import { EntityAvatar } from "@/components/avatars"
 
+import type { Entity } from "@/types"
+
 // Define a generic type for the items and props
-interface MembersGroupProps<T> {
+interface MembersGroupProps<T extends Entity = Entity> {
   items: T[]
   max?: number
   sx?: SystemStyleObject<Theme>
   disableImageViewer?: boolean
 }
 
-export function MembersGroup<T>({
+export function MembersGroup<T extends Entity = Entity>({
   items,
   max = 5,
   sx,
@@ -45,7 +47,7 @@ export function MembersGroup<T>({
         <EntityAvatar
           entity={item}
           href={
-            item.id
+            item.id && item.entity_class
               ? `/${pluralize(item.entity_class.toLowerCase())}/${item.id}`
               : undefined
           }

@@ -260,7 +260,7 @@ export default function InitiativeDialog({
               </Typography>
             )}
           </Typography>
-          {isDriving && (
+          {isDriving && charWithDriving.driving && (
             <Typography variant="body2" color="info.main" sx={{ mt: 0.5 }}>
               {charWithDriving.driving.name}
             </Typography>
@@ -337,7 +337,7 @@ export default function InitiativeDialog({
 
         <Grid container spacing={3}>
           {/* PCs Column */}
-          <Grid item xs={12} md={6}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <Box sx={{ mb: 1, display: "flex", alignItems: "center", gap: 1 }}>
               <Typography variant="h6">Player Characters</Typography>
               {pcs.length === 0 && (
@@ -351,7 +351,7 @@ export default function InitiativeDialog({
           </Grid>
 
           {/* NPCs Column */}
-          <Grid item xs={12} md={6}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <Box sx={{ mb: 1, display: "flex", alignItems: "center", gap: 1 }}>
               <Typography variant="h6">NPCs & Enemies</Typography>
               {npcs.length > 0 && (

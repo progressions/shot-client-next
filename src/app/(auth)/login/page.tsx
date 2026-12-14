@@ -17,6 +17,7 @@ import { PasskeyLogin } from "@/components/auth"
 import Cookies from "js-cookie"
 import { useClient } from "@/contexts"
 import { createClient } from "@/lib/client"
+import { etagCache } from "@/lib/client/etagCache"
 import { UserActions } from "@/reducers"
 import KeyIcon from "@mui/icons-material/Key"
 
@@ -40,8 +41,12 @@ export default function LoginPage() {
   const searchParams = useSearchParams()
   const { dispatchCurrentUser } = useClient()
 
-  const redirectTo = searchParams.get("redirect") || "/"
-  const authError = searchParams.get("error")
+  const rawRedirect = searchParams?.get("redirect")
+  const redirectTo =
+    rawRedirect && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
+      ? rawRedirect
+      : "/"
+  const authError = searchParams?.get("error")
 
   // Clear cookies when there's an auth error from server component
   useEffect(() => {
@@ -52,9 +57,10 @@ export default function LoginPage() {
     ) {
       console.log("Clearing invalid authentication data due to:", authError)
 
-      // Clear cookies
+      // Clear cookies and in-memory ETag cache
       Cookies.remove("jwtToken")
       Cookies.remove("userId")
+      etagCache.clear()
 
       // Clear localStorage
       if (typeof window !== "undefined") {

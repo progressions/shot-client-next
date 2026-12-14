@@ -30,7 +30,11 @@ jest.mock("@/lib/client/schtickClient")
 jest.mock("@/lib/client/aiClient")
 jest.mock("@/lib/client/editorClient")
 
-const mockCookies = Cookies as jest.Mocked<typeof Cookies>
+const mockCookies = Cookies as unknown as {
+  get: jest.Mock
+  set: jest.Mock
+  remove: jest.Mock
+}
 const mockCreateConsumer = createConsumer as jest.MockedFunction<
   typeof createConsumer
 >
@@ -48,6 +52,7 @@ describe("createClient", () => {
     subscriptions: {
       create: jest.fn(),
     },
+    disconnect: jest.fn(),
   }
 
   const mockAuthClient = {
@@ -97,11 +102,11 @@ describe("createClient", () => {
   }
 
   const mockAiClient = {
-    generateCharacter: jest.fn(),
+    generateAiCharacter: jest.fn(),
   }
 
   const mockEditorClient = {
-    updateContent: jest.fn(),
+    getSuggestions: jest.fn(),
   }
 
   // Mock localStorage
@@ -134,11 +139,15 @@ describe("createClient", () => {
     // Mock queryParams
     ;(
       queryParams as jest.MockedFunction<typeof queryParams>
-    ).mockImplementation(params => params)
+    ).mockImplementation(params => JSON.stringify(params || ""))
 
     // Mock createConsumer
-    mockCreateConsumer.mockReturnValue(mockConsumerInstance as unknown)
-    mockConsumerFunction.mockReturnValue(mockConsumerInstance as unknown)
+    mockCreateConsumer.mockReturnValue(
+      mockConsumerInstance as unknown as ReturnType<typeof createConsumer>
+    )
+    mockConsumerFunction.mockReturnValue(
+      mockConsumerInstance as unknown as ReturnType<typeof consumer>
+    )
 
     // Mock all client creation functions
     const authModule = require("@/lib/client/authClient")
@@ -231,7 +240,8 @@ describe("createClient", () => {
     it("handles server-side rendering (no window)", () => {
       // Mock window as undefined to simulate SSR
       const originalWindow = global.window
-      delete (global as unknown).window
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      delete (global as any).window
 
       const jwt = "param-jwt-token"
       const client = createClient({ jwt })
@@ -261,29 +271,37 @@ describe("createClient", () => {
   })
 
   describe("WebSocket consumer creation", () => {
-    it("creates WebSocket consumer with JWT", () => {
+    it("lazily creates WebSocket consumer with JWT on first consumer() call", () => {
       const jwt = "websocket-jwt-token"
 
       const client = createClient({ jwt })
 
-      expect(mockConsumerFunction).toHaveBeenCalledWith({ jwt, api: mockApi })
+      expect(mockConsumerFunction).not.toHaveBeenCalled()
       expect(client.consumer()).toBe(mockConsumerInstance)
+      expect(mockConsumerFunction).toHaveBeenCalledTimes(1)
+      expect(mockConsumerFunction).toHaveBeenCalledWith({ jwt, api: mockApi })
+      // Subsequent calls reuse the cached instance
+      expect(client.consumer()).toBe(mockConsumerInstance)
+      expect(mockConsumerFunction).toHaveBeenCalledTimes(1)
     })
 
-    it("creates consumer with no JWT", () => {
+    it("lazily creates consumer with no JWT when consumer() is invoked", () => {
       const client = createClient()
 
+      expect(mockConsumerFunction).not.toHaveBeenCalled()
+      client.consumer()
       expect(mockConsumerFunction).toHaveBeenCalledWith({
         jwt: undefined,
         api: mockApi,
       })
     })
 
-    it("returns consumer as function", () => {
-      const client = createClient()
+    it("disconnects active consumer via disconnectConsumer()", () => {
+      const client = createClient({ jwt: "ws-jwt" })
+      client.consumer()
+      client.disconnectConsumer()
 
-      expect(typeof client.consumer).toBe("function")
-      expect(client.consumer()).toBe(mockConsumerInstance)
+      expect(mockConsumerInstance.disconnect).toHaveBeenCalledTimes(1)
     })
   })
 
@@ -389,10 +407,10 @@ describe("createClient", () => {
       expect(client.getSchticks).toBe(mockSchtickClient.getSchticks)
 
       // AI client methods
-      expect(client.generateCharacter).toBe(mockAiClient.generateCharacter)
+      expect(client.generateAiCharacter).toBe(mockAiClient.generateAiCharacter)
 
       // Editor client methods
-      expect(client.updateContent).toBe(mockEditorClient.updateContent)
+      expect(client.getSuggestions).toBe(mockEditorClient.getSuggestions)
     })
   })
 
@@ -428,7 +446,7 @@ describe("createClient", () => {
       expect(client.setCurrentCampaign).toBeDefined()
 
       // Should have AI methods
-      expect(client.generateCharacter).toBeDefined()
+      expect(client.generateAiCharacter).toBeDefined()
     })
   })
 

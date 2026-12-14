@@ -39,7 +39,7 @@ export type { FormStateType, FormStateAction } from "@/types"
  * // { edited: false, loading: true, saving: false, disabled: true, ... }
  * ```
  */
-export function initializeFormState<T extends Record<string, unknown>>(
+export function initializeFormState<T extends object = Record<string, unknown>>(
   data: T | null = null
 ): FormStateType<T> {
   return {
@@ -91,12 +91,35 @@ export function initializeFormState<T extends Record<string, unknown>>(
  * dispatch({ type: FormActions.ERRORS, payload: { email: "Invalid email" } })
  * ```
  */
-export function formReducer<T extends Record<string, unknown>>(
+export function formReducer<T extends object = Record<string, unknown>>(
   state: FormStateType<T>,
   action: FormStateAction<T>
 ): FormStateType<T> {
   switch (action.type) {
     case FormActions.EDIT: {
+      if (action.name === "loading" && typeof action.value === "boolean") {
+        return {
+          ...state,
+          edited: true,
+          loading: action.value,
+          data: {
+            ...state.data,
+            [action.name]: action.value,
+          } as T,
+        }
+      }
+      if (action.name === "error") {
+        return {
+          ...state,
+          edited: true,
+          loading: false,
+          error: (action.value as string | null) ?? null,
+          data: {
+            ...state.data,
+            [action.name]: action.value,
+          } as T,
+        }
+      }
       if (action.name && action.value !== undefined) {
         return {
           ...state,
@@ -114,44 +137,60 @@ export function formReducer<T extends Record<string, unknown>>(
       }
     }
     case FormActions.UPDATE: {
+      const nextData = action.name
+        ? ({
+            ...state.data,
+            [action.name]: action.value,
+          } as T)
+        : action.payload
+          ? ({
+              ...state.data,
+              ...action.payload,
+            } as T)
+          : state.data
       return {
         ...state,
         edited: true,
         disabled: false,
         saving: false,
-        data: {
-          ...state.data,
-          [action.name]: action.value,
-        } as T,
+        data: nextData,
       }
     }
     case FormActions.OPEN: {
       return {
         ...state,
-        open: action.payload,
+        open: Boolean(action.payload ?? action.value),
       }
     }
     case FormActions.DISABLE: {
       return {
         ...state,
-        disabled: action.payload,
+        disabled: Boolean(action.payload ?? action.value),
       }
     }
     case FormActions.LOADING: {
       return {
         ...state,
-        loading: action.payload,
+        loading: Boolean(action.payload ?? action.value),
       }
     }
     case FormActions.ERROR: {
+      const errName = action.name ?? "error"
+      const errVal =
+        action.value !== undefined
+          ? action.value
+          : action.payload !== undefined
+            ? action.payload
+            : null
       return {
         ...state,
         disabled: true,
         saving: false,
         loading: false,
+        error: errVal,
         errors: {
           ...state.errors,
-          [action.name]: action.value,
+          [errName]: errVal,
         },
         success: null,
       }
@@ -162,20 +201,28 @@ export function formReducer<T extends Record<string, unknown>>(
         disabled: true,
         saving: false,
         loading: false,
-        errors: action.payload ?? {},
+        errors: action.payload ?? action.value ?? {},
         success: null,
       }
     }
     case FormActions.STATUS: {
+      if (action.value !== undefined) {
+        return {
+          ...state,
+          status: action.value,
+        }
+      }
       return {
         ...state,
         status: {
-          severity: action.severity,
-          message: action.message as string,
+          severity: action.severity ?? "info",
+          message: (action.message as string) ?? "",
         },
       }
     }
     case FormActions.SUCCESS: {
+      const msg =
+        action.payload !== undefined ? action.payload : (action.value ?? null)
       return {
         ...state,
         disabled: false,
@@ -184,9 +231,9 @@ export function formReducer<T extends Record<string, unknown>>(
         errors: {},
         status: {
           severity: "success",
-          message: action.payload || "Operation successful",
+          message: msg || "Operation successful",
         },
-        success: action.payload,
+        success: msg,
       }
     }
     case FormActions.SUBMIT: {
@@ -244,7 +291,9 @@ export function formReducer<T extends Record<string, unknown>>(
  * dispatchForm({ type: FormActions.ERRORS, payload: { name: "Required" } })
  * ```
  */
-export function useForm<T extends Record<string, unknown>>(initialData: T) {
+export function useForm<T extends object = Record<string, unknown>>(
+  initialData: T
+) {
   const initialFormState = initializeFormState<T>(initialData)
   const [formState, dispatchForm] = useReducer(formReducer<T>, initialFormState)
 

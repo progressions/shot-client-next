@@ -14,6 +14,14 @@ export function FilterSelector({
   handleAddMember,
   collectionIds,
   collectionName,
+}: {
+  selectedChild?: { id?: string } | null
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setSelectedChild: (child: any) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  handleAddMember?: (child: any) => void
+  collectionIds?: string[]
+  collectionName: string
 }) {
   const autocompleteMap: Record<string, React.ReactNode> = {
     characters: (

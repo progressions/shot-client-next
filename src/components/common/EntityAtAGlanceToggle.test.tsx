@@ -220,7 +220,7 @@ describe("EntityAtAGlanceToggle", () => {
       let resolvePromise: (() => void) | undefined
       mockHandleChangeAndSave.mockImplementation(
         () =>
-          new Promise(resolve => {
+          new Promise<void>(resolve => {
             resolvePromise = resolve
           })
       )
@@ -256,7 +256,7 @@ describe("EntityAtAGlanceToggle", () => {
       let resolvePromise: (() => void) | undefined
       mockHandleChangeAndSave.mockImplementation(
         () =>
-          new Promise(resolve => {
+          new Promise<void>(resolve => {
             resolvePromise = resolve
           })
       )

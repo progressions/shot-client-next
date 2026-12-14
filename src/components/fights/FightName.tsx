@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react"
 import { useCampaign } from "@/contexts"
-import type { Fight } from "@/types"
+import type { Fight, Encounter } from "@/types"
 
 interface FightNameProperties {
-  fight: Fight
+  fight: Fight | Encounter
 }
 
 export default function FightName({ fight }: FightNameProperties) {

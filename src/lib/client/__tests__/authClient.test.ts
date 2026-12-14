@@ -62,7 +62,7 @@ describe("createAuthClient", () => {
     delete: mockDelete,
     requestFormData: mockRequestFormData,
     request: jest.fn(),
-  }
+  } as unknown as ReturnType<typeof createBaseClient>
 
   const mockJWT = "test-jwt-token"
   const deps = {
@@ -70,7 +70,7 @@ describe("createAuthClient", () => {
     api: mockApi,
     apiV2: mockApiV2,
     queryParams: mockQueryParams,
-  }
+  } as unknown as Parameters<typeof createAuthClient>[0]
 
   let authClient: ReturnType<typeof createAuthClient>
 
@@ -94,7 +94,7 @@ describe("createAuthClient", () => {
     status: 200,
     statusText: "OK",
     headers: {},
-    config: {},
+    config: {} as AxiosResponse["config"],
   }
 
   beforeEach(() => {
@@ -270,11 +270,11 @@ describe("createAuthClient", () => {
     it("confirms user publicly with token via GET request", async () => {
       const confirmationToken = "confirm-public-123"
       const mockConfirmationResponse: AxiosResponse<ConfirmationResponse> = {
-        data: { message: "User confirmed", success: true },
+        data: { message: "User confirmed" } as ConfirmationResponse,
         status: 200,
         statusText: "OK",
         headers: {},
-        config: {},
+        config: {} as AxiosResponse["config"],
       }
       mockGetPublic.mockResolvedValue(mockConfirmationResponse)
 
@@ -321,11 +321,13 @@ describe("createAuthClient", () => {
 
   describe("getPlayers", () => {
     const mockUsersResponse: AxiosResponse<UsersResponse> = {
-      data: { users: [mockUser], total: 1, page: 1, pages: 1 },
+      data: {
+        users: [mockUser],
+      } as unknown as UsersResponse,
       status: 200,
       statusText: "OK",
       headers: {},
-      config: {},
+      config: {} as AxiosResponse["config"],
     }
 
     beforeEach(() => {
@@ -362,11 +364,13 @@ describe("createAuthClient", () => {
 
   describe("getCurrentUsers", () => {
     const mockUsersResponse: AxiosResponse<UsersResponse> = {
-      data: { users: [mockUser], total: 1, page: 1, pages: 1 },
+      data: {
+        users: [mockUser],
+      } as unknown as UsersResponse,
       status: 200,
       statusText: "OK",
       headers: {},
-      config: {},
+      config: {} as AxiosResponse["config"],
     }
 
     beforeEach(() => {
@@ -390,11 +394,13 @@ describe("createAuthClient", () => {
 
   describe("getUsers", () => {
     const mockUsersResponse: AxiosResponse<UsersResponse> = {
-      data: { users: [mockUser], total: 1, page: 1, pages: 1 },
+      data: {
+        users: [mockUser],
+      } as unknown as UsersResponse,
       status: 200,
       statusText: "OK",
       headers: {},
-      config: {},
+      config: {} as AxiosResponse["config"],
     }
 
     beforeEach(() => {
@@ -436,7 +442,7 @@ describe("createAuthClient", () => {
         status: 200,
         statusText: "OK",
         headers: {},
-        config: {},
+        config: {} as AxiosResponse["config"],
       }
 
     beforeEach(() => {

@@ -1,9 +1,8 @@
 "use client"
-import { useRouter } from "next/navigation"
 import { useRef, useEffect, useCallback, useState } from "react"
 import { Box } from "@mui/material"
 import type { Character, Faction, PaginationMeta } from "@/types"
-import { useCampaign, useClient, useLocalStorage } from "@/contexts"
+import { useCampaignStateContext, useClient, useLocalStorage } from "@/contexts"
 import { FormActions, useForm } from "@/reducers"
 import { Icon, MainHeader } from "@/components/ui"
 import { queryParams } from "@/lib"
@@ -20,6 +19,8 @@ export type FormStateData = {
   archetypes: string[]
   meta: PaginationMeta
   filters: {
+    visibility?: string
+    [key: string]: unknown
     sort: string
     order: string
     character_type: string
@@ -34,9 +35,8 @@ export type FormStateData = {
 
 export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const { client } = useClient()
-  const { subscribeToEntity } = useCampaign()
+  const { subscribeToEntity } = useCampaignStateContext()
   const { saveLocally } = useLocalStorage()
-  const router = useRouter()
   const [viewMode, setViewMode] = useState<"table" | "mobile">(
     initialIsMobile ? "mobile" : "table"
   )
@@ -46,7 +46,7 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const isInitialRender = useRef(true)
 
   const fetchCharacters = useCallback(
-    async filters => {
+    async (filters: Record<string, unknown>) => {
       if (isFetching.current) return
       isFetching.current = true
       try {
@@ -97,11 +97,11 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
       return
     }
     const url = `/characters?${queryParams(filters)}`
-    router.push(url, {
-      scroll: false,
-    })
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", url)
+    }
     fetchCharacters(filters)
-  }, [filters, fetchCharacters, router, viewMode])
+  }, [filters, fetchCharacters])
 
   useEffect(() => {
     saveLocally("characterViewMode", viewMode)

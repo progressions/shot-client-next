@@ -123,7 +123,7 @@ describe("LocalStorageProvider", () => {
       // Create window if it doesn't exist (SSR scenario)
       global.window = {
         localStorage: mockLocalStorage,
-      } as unknown
+      } as unknown as Window & typeof globalThis
     }
   })
 
@@ -360,12 +360,13 @@ describe("LocalStorageProvider", () => {
   })
 
   describe("server-side rendering (SSR) handling", () => {
-    let originalWindow: unknown
+    let originalWindow: (Window & typeof globalThis) | undefined
 
     beforeEach(() => {
       // Store original window and remove it to simulate SSR
       originalWindow = global.window
-      delete (global as unknown).window
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      delete (global as any).window
     })
 
     afterEach(() => {

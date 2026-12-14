@@ -1,5 +1,6 @@
 import {
   FormActions,
+  FormStateAction,
   FormStateType,
   formReducer,
   initializeFormState,
@@ -65,7 +66,7 @@ describe("formReducer", () => {
   })
 
   it("maintains state immutability", () => {
-    const action = {
+    const action: FormStateAction<TestData> = {
       type: FormActions.EDIT,
       name: "name",
       value: "New Name",
@@ -81,7 +82,7 @@ describe("formReducer", () => {
 
   describe("EDIT action", () => {
     it("updates data field and sets edited flag when name and value provided", () => {
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.EDIT,
         name: "name",
         value: "Updated Name",
@@ -96,7 +97,7 @@ describe("formReducer", () => {
     })
 
     it("handles boolean values correctly", () => {
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.EDIT,
         name: "active",
         value: false,
@@ -109,7 +110,7 @@ describe("formReducer", () => {
     })
 
     it("handles numeric values correctly", () => {
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.EDIT,
         name: "count",
         value: 42,
@@ -122,7 +123,7 @@ describe("formReducer", () => {
     })
 
     it("only sets edited flag when no name or value provided", () => {
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.EDIT,
       }
 
@@ -135,7 +136,7 @@ describe("formReducer", () => {
 
   describe("UPDATE action", () => {
     it("updates data and sets form to editable state", () => {
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.UPDATE,
         name: "email",
         value: "new@example.com",
@@ -204,7 +205,7 @@ describe("formReducer", () => {
 
   describe("OPEN action", () => {
     it("sets open state to true", () => {
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.OPEN,
         payload: true,
       }
@@ -216,7 +217,7 @@ describe("formReducer", () => {
 
     it("sets open state to false", () => {
       const stateWithOpen = { ...initialState, open: true }
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.OPEN,
         payload: false,
       }
@@ -230,7 +231,7 @@ describe("formReducer", () => {
   describe("DISABLE action", () => {
     it("sets disabled state", () => {
       const stateWithEnabled = { ...initialState, disabled: false }
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.DISABLE,
         payload: true,
       }
@@ -244,7 +245,7 @@ describe("formReducer", () => {
   describe("LOADING action", () => {
     it("sets loading state to true", () => {
       const stateWithoutLoading = { ...initialState, loading: false }
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.LOADING,
         payload: true,
       }
@@ -255,7 +256,7 @@ describe("formReducer", () => {
     })
 
     it("sets loading state to false", () => {
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.LOADING,
         payload: false,
       }
@@ -268,7 +269,7 @@ describe("formReducer", () => {
 
   describe("ERROR action", () => {
     it("sets field-specific error and disables form", () => {
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.ERROR,
         name: "email",
         value: "Invalid email format",
@@ -288,7 +289,7 @@ describe("formReducer", () => {
         ...initialState,
         errors: { email: "Some error" },
       }
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.ERROR,
         name: "email",
         value: null,
@@ -304,7 +305,7 @@ describe("formReducer", () => {
         ...initialState,
         errors: { name: "Name required", email: "Invalid email" },
       }
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.ERROR,
         name: "email",
         value: "New email error",
@@ -320,7 +321,7 @@ describe("formReducer", () => {
   describe("ERRORS action", () => {
     it("sets multiple errors and disables form", () => {
       const errors = { name: "Required", email: "Invalid" }
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.ERRORS,
         payload: errors,
       }
@@ -339,7 +340,7 @@ describe("formReducer", () => {
         ...initialState,
         errors: { name: "Error", email: "Error" },
       }
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.ERRORS,
         payload: null,
       }
@@ -352,7 +353,7 @@ describe("formReducer", () => {
 
   describe("STATUS action", () => {
     it("sets status with severity and message", () => {
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.STATUS,
         severity: "warning",
         message: "This is a warning",
@@ -376,7 +377,7 @@ describe("formReducer", () => {
         saving: true,
         loading: true,
       }
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.SUCCESS,
         payload: "Successfully saved!",
       }
@@ -395,7 +396,7 @@ describe("formReducer", () => {
     })
 
     it("uses default success message when payload is null", () => {
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.SUCCESS,
         payload: null,
       }
@@ -418,9 +419,9 @@ describe("formReducer", () => {
         success: "Previous success",
         edited: true,
         saving: false,
-        status: { severity: "error", message: "Error" },
+        status: { severity: "error" as const, message: "Error" },
       }
-      const action = { type: FormActions.SUBMIT }
+      const action: FormStateAction<TestData> = { type: FormActions.SUBMIT }
 
       const newState = formReducer(stateWithErrorsAndSuccess, action)
 
@@ -441,7 +442,7 @@ describe("formReducer", () => {
         active: false,
         count: 100,
       })
-      const action = {
+      const action: FormStateAction<TestData> = {
         type: FormActions.RESET,
         payload: newFormState,
       }
@@ -455,7 +456,9 @@ describe("formReducer", () => {
 
   describe("unknown action", () => {
     it("returns current state unchanged", () => {
-      const unknownAction = { type: "UNKNOWN_ACTION" } as unknown
+      const unknownAction = {
+        type: "UNKNOWN_ACTION",
+      } as unknown as FormStateAction<TestData>
 
       const newState = formReducer(initialState, unknownAction)
 

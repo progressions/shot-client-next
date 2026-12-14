@@ -12,25 +12,33 @@ import { useTheme } from "@mui/material/styles"
  */
 type NumberFieldProps = {
   /** The name attribute for the input field, used for form identification */
-  name: string
+  name?: string
   /** The current value of the field - can be a number, null, or string representation */
-  value: number | null | string
+  value: number | null | string | undefined
   /** Size preset affecting font size and padding - "small" for compact displays, "large" for prominent fields (default: "large") */
-  size: "small" | "large"
+  size?: "small" | "medium" | "large"
   /** Custom width for the field (CSS value like "100px" or "8rem") */
-  width: string
+  width?: string
   /** Whether the field is in an error state, affecting visual styling */
-  error: boolean
+  error?: boolean
   /** Callback fired when the input value changes */
-  onChange: (event: React.ChangeEvent<HTMLInputElement>) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onChange: (event: any) => void
   /** Callback fired when the input loses focus - also triggered by increment/decrement buttons */
-  onBlur: (event: React.FocusEvent<HTMLInputElement>) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onBlur?: (event: any) => void
   /** Additional MUI sx styles to apply to the input. Defaults to an empty object (`{}`). */
   sx?: SystemStyleObject<Theme>
   /** Optional label text displayed above the field */
   label?: string
   /** Background color for the label - defaults to theme.palette.background.paper for dark theme compatibility */
-  labelBackgroundColor?: string
+  labelBackgroundColor?: string | ((theme: Theme) => string)
+  disabled?: boolean
+  min?: number
+  max?: number
+  fullWidth?: boolean
+  required?: boolean
+  margin?: string
 }
 
 /**
@@ -61,30 +69,34 @@ type NumberFieldProps = {
  * ```
  */
 export function NumberField({
-  name,
+  name = "",
   value,
   size = "large",
   width,
-  error,
+  error = false,
   onChange,
   onBlur,
   sx = {},
   label,
   labelBackgroundColor,
+  disabled = false,
 }: NumberFieldProps) {
   const theme = useTheme()
   const [isFocused, setIsFocused] = useState<boolean>(false)
   const [isHovered, setIsHovered] = useState<boolean>(false)
   const fontSizeMap = {
     small: { xs: "1.25rem", sm: "1.5rem" },
+    medium: { xs: "1.5rem", sm: "2rem" },
     large: { xs: "2rem", sm: "3rem" },
   }
   const paddingMap = {
     small: { xs: "0.5rem", sm: "1rem" },
+    medium: { xs: "1rem", sm: "1.5rem" },
     large: { xs: "1.5rem", sm: "2rem" },
   }
   const widthMap = {
     small: { xs: "60px", sm: "80px" },
+    medium: { xs: "80px", sm: "110px" },
     large: { xs: "100px", sm: "140px" },
   }
 
@@ -99,7 +111,7 @@ export function NumberField({
     const fakeBlurEvent = {
       target: { name, value: newValue.toString() },
     } as React.FocusEvent<HTMLInputElement>
-    onBlur(fakeBlurEvent)
+    onBlur?.(fakeBlurEvent)
   }
 
   const handleDecrement = () => {
@@ -113,10 +125,8 @@ export function NumberField({
     const fakeBlurEvent = {
       target: { name, value: newValue.toString() },
     } as React.FocusEvent<HTMLInputElement>
-    onBlur(fakeBlurEvent)
+    onBlur?.(fakeBlurEvent)
   }
-
-  if (!onBlur) throw "WTF"
 
   return (
     <FormControl sx={{ minWidth: width || widthMap[size] }}>
@@ -126,7 +136,9 @@ export function NumberField({
           sx={{
             opacity: 1,
             backgroundColor:
-              labelBackgroundColor || theme.palette.background.paper,
+              (typeof labelBackgroundColor === "function"
+                ? labelBackgroundColor(theme)
+                : labelBackgroundColor) || theme.palette.background.paper,
             color: "#ffffff",
             px: 0.5,
             ml: -0.5,
@@ -149,11 +161,12 @@ export function NumberField({
       >
         <TextField
           name={name}
+          disabled={disabled}
           value={value?.toString() ?? ""}
           onChange={onChange}
           onBlur={event => {
             setIsFocused(false)
-            onBlur(event)
+            onBlur?.(event)
           }}
           onFocus={() => setIsFocused(true)}
           error={error}

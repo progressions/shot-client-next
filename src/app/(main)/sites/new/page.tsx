@@ -2,7 +2,11 @@
 // Renders the sites list with the create form drawer open
 import { List } from "@/components/sites"
 import ResourcePage from "@/components/ResourcePage"
-import { requireCampaign, applyFilterDefaults, getFilterDefaults } from "@/lib"
+import {
+  requireCampaign,
+  applyFilterDefaults,
+  getFilterDefaults,
+} from "@/lib/server"
 import type { SitesResponse } from "@/types"
 
 export const metadata = {

@@ -1,9 +1,8 @@
 "use client"
-import { useRouter } from "next/navigation"
 import { useEffect, useCallback, useState, useRef } from "react"
 import { Box } from "@mui/material"
 import type { Campaign, Faction, PaginationMeta } from "@/types"
-import { useCampaign, useClient, useLocalStorage } from "@/contexts"
+import { useCampaignStateContext, useClient, useLocalStorage } from "@/contexts"
 import { FormActions, useForm } from "@/reducers"
 import { Icon, MainHeader } from "@/components/ui"
 import { queryParams } from "@/lib"
@@ -20,6 +19,8 @@ export type FormStateData = {
   archetypes: string[]
   meta: PaginationMeta
   filters: {
+    visibility?: string
+    [key: string]: unknown
     sort: string
     order: string
     campaign_type: string
@@ -33,9 +34,8 @@ export type FormStateData = {
 
 export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const { client } = useClient()
-  const { subscribeToEntity, campaignData } = useCampaign()
+  const { subscribeToEntity } = useCampaignStateContext()
   const { saveLocally } = useLocalStorage()
-  const router = useRouter()
   const [viewMode, setViewMode] = useState<"table" | "mobile">(
     initialIsMobile ? "mobile" : "table"
   )
@@ -46,7 +46,7 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const isInitialRender = useRef(true)
 
   const fetchCampaigns = useCallback(
-    async filters => {
+    async (filters: Record<string, unknown>) => {
       try {
         console.log("🔄 Fetching campaigns with filters:", filters)
         const response = await client.getCampaigns(filters)
@@ -63,22 +63,17 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
         })
       } catch (error) {
         console.error("❌ Fetch campaigns error:", error)
-        console.error("Error details:", error.response?.data || error.message)
+        const err = error as {
+          response?: { data?: unknown }
+          message?: string
+        }
+        console.error("Error details:", err?.response?.data || err?.message)
       }
     },
     [client, dispatchForm]
   )
 
-  // Subscribe to campaign updates using campaignData (same pattern as factions)
-  useEffect(() => {
-    if (!campaignData) return
-    if (campaignData.campaigns === "reload") {
-      // Use cache_buster for WebSocket-triggered reloads
-      fetchCampaigns({ ...filters, cache_buster: "true" })
-    }
-  }, [campaignData, fetchCampaigns, filters])
-
-  // Also keep the subscribeToEntity pattern for backwards compatibility
+  // Subscribe to campaign updates via subscribeToEntity (single handler, avoids double-fetch)
   useEffect(() => {
     const unsubscribe = subscribeToEntity("campaigns", data => {
       if (data === "reload") {
@@ -96,11 +91,11 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
       return
     }
     const url = `/campaigns?${queryParams(filters)}`
-    router.push(url, {
-      scroll: false,
-    })
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", url)
+    }
     fetchCampaigns(filters)
-  }, [filters, fetchCampaigns, router, viewMode])
+  }, [filters, fetchCampaigns])
 
   // Listen for campaign creation events to refresh the list
   useEffect(() => {

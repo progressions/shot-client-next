@@ -90,8 +90,8 @@ export interface LocationShot {
   character_id?: string
   vehicle_id?: string
   character?: {
-    id: string
-    name: string
+    id?: string
+    name?: string
     image_url?: string
     character_type?: string
     faction?: string
@@ -99,8 +99,8 @@ export interface LocationShot {
     color?: string
   }
   vehicle?: {
-    id: string
-    name: string
+    id?: string
+    name?: string
     image_url?: string
     color?: string
   }
@@ -181,9 +181,34 @@ export interface ShotWithLocation {
   vehicle?: { id: string; name: string }
 }
 
+export interface ShotDetails {
+  character?: import("./character").Character
+  vehicle?: import("./resources").Vehicle
+}
+
 export interface Shot {
   id?: string
-  shot: number
+  shot: number | null
+  position?: number
+  uniqueIndex?: number
+  shot_details?: ShotDetails
+  characters?: import("./character").Character[]
+  vehicles?: import("./resources").Vehicle[]
+  character?: import("./character").Character
+  vehicle?: import("./resources").Vehicle
+  character_id?: string | null
+  vehicle_id?: string | null
+  driver_id?: string | null
+  driving_id?: string | null
+  count?: number
+  color?: string
+  impairments?: number
+  current_shot?: number | string | null
+  location?: string | null
+  location_id?: string | null
+  location_data?: Location | null
+  was_rammed_or_damaged?: boolean
+  fight_id?: string
 }
 
 export type Archetype = string
@@ -208,11 +233,13 @@ export interface Invitation {
   id?: string
   email?: string
   campaign_id?: string
+  user_id?: string | null
   campaign?: import("./resources").Campaign
+  gamemaster?: User
   user?: User
   pending_user?: User
   redeemed?: boolean
-  redeemed_at?: string
+  redeemed_at?: string | null
   created_at?: string
   updated_at?: string
   entity_class?: string
@@ -283,23 +310,46 @@ type EntityReturnValue =
   | import("./resources").Advancement
   | import("./resources").Advancement[]
   | ErrorMessages
+  | Shot
+  | Shot[]
   | ShotType
   | ShotType[]
+  | Location
+  | Location[]
+  | LocationConnection
+  | LocationConnection[]
+  | import("./resources").CharacterEffect
+  | import("./resources").CharacterEffect[]
   | import("./resources").CharacterEffects
   | import("./resources").VehicleActionValues
   | import("./resources").ActionValues
   | import("./resources").SkillValues
+  | import("./resources").PartySlot
+  | import("./resources").PartySlot[]
+  | import("./resources").ChaseRelationship
+  | import("./resources").ChaseRelationship[]
+  | ImagePosition
+  | ImagePosition[]
+  | import("./resources").Effect
+  | import("./resources").Effect[]
+  | import("@/lib/onboarding").OnboardingProgress
+  | Record<string, unknown>
 
 export interface BaseEntity {
   [key: string]: EntityReturnValue
   id: string
   name: string
-  image_url: string
-  created_at: string
-  updated_at: string
-  image_positions: ImagePosition[]
+  image_url?: string | null
+  created_at?: string
+  updated_at?: string
+  image_positions?: ImagePosition[]
   entity_class?: string
   at_a_glance?: boolean
+  active?: boolean
+  task?: boolean
+  shot_id?: string
+  faction?: import("./resources").Faction | null
+  faction_id?: string | null
 }
 
 // Generic interface for entities that have a specific collection

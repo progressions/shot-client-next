@@ -5,11 +5,15 @@ import type { Entity } from "@/types"
 import { PositionableImage } from "./PositionableImage"
 
 type HeroImageProps = {
-  entity: Entity
-  setEntity?: (entity: Entity) => void
-  pageContext: "index" | "entity" | "play" | "edit"
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  entity: Entity | any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setEntity?: (entity: any) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  updateEntity?: (entity: any) => Promise<void> | void
+  pageContext?: "index" | "entity" | "play" | "edit"
   positionable?: boolean
-  height?: number
+  height?: number | string
   creationMode?: boolean
   onPositionChange?: (position: {
     x_position: number
@@ -27,13 +31,15 @@ export function HeroImage({
   creationMode = false,
   onPositionChange,
 }: HeroImageProps) {
+  const numericHeight =
+    typeof height === "string" ? Number(height) || 300 : height
   if (positionable) {
     return (
       <PositionableImage
         entity={entity}
         setEntity={setEntity}
         pageContext={pageContext}
-        height={height}
+        height={numericHeight}
         creationMode={creationMode}
         onPositionChange={onPositionChange}
       />

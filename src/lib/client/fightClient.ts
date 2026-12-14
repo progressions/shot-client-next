@@ -12,9 +12,12 @@ import type {
 
 interface ClientDependencies {
   jwt?: string
+  api?: import("@/lib").Api
   apiV2: import("@/lib").ApiV2
   queryParams: typeof import("@/lib").queryParams
 }
+
+type FightRef = Fight | Encounter | { id: string } | string
 
 export function createFightClient(deps: ClientDependencies) {
   const { apiV2, queryParams } = deps
@@ -27,9 +30,15 @@ export function createFightClient(deps: ClientDependencies) {
   } = createBaseClient(deps)
 
   async function getEncounter(
-    fight?: Fight | string
+    fight?: FightRef
   ): Promise<AxiosResponse<Encounter>> {
-    return get(apiV2.encounters(fight), {}, { cache: "no-store" })
+    return get(
+      apiV2.encounters(fight as Fight | string),
+      {},
+      {
+        cache: "no-store",
+      }
+    )
   }
 
   async function getFights(
@@ -41,11 +50,11 @@ export function createFightClient(deps: ClientDependencies) {
   }
 
   async function getFight(
-    fight: Fight | string,
+    fight: FightRef,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<Fight>> {
     const response = await get<{ fight?: Fight }>(
-      apiV2.fights(fight),
+      apiV2.fights(fight as Fight | string),
       {},
       cacheOptions
     )
@@ -75,28 +84,26 @@ export function createFightClient(deps: ClientDependencies) {
     return normalizeFightResponse(response)
   }
 
-  async function touchFight(
-    fight: Fight | string
-  ): Promise<AxiosResponse<Fight>> {
+  async function touchFight(fight: FightRef): Promise<AxiosResponse<Fight>> {
     const response = await patch<{ fight?: Fight }>(
-      `${apiV2.fights(fight)}/touch`
+      `${apiV2.fights(fight as Fight | string)}/touch`
     )
     return normalizeFightResponse(response)
   }
 
   async function deleteFight(
-    fight: Fight,
+    fight: FightRef,
     params = {}
   ): Promise<AxiosResponse<void>> {
-    return delete_(apiV2.fights(fight), params)
+    return delete_(apiV2.fights(fight as Fight | string), params)
   }
 
   async function getFightEvents(
-    fight: Fight | string,
+    fight: FightRef,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<FightEvent[]>> {
     const response = await get<{ fight_events: FightEvent[] }>(
-      apiV2.fightEvents(fight),
+      apiV2.fightEvents(fight as Fight | string),
       {},
       cacheOptions
     )
@@ -108,19 +115,22 @@ export function createFightClient(deps: ClientDependencies) {
   }
 
   async function createFightEvent(
-    fight: Fight | string,
+    fight: FightRef,
     fightEvent: FightEvent
   ): Promise<AxiosResponse<FightEvent>> {
-    return post(apiV2.fightEvents(fight), { fight_event: fightEvent })
+    return post(apiV2.fightEvents(fight as Fight | string), {
+      fight_event: fightEvent,
+    })
   }
 
   async function spendShots(
-    fight: Fight,
+    fight: FightRef,
     entity: Entity,
     shots: number,
-    actionId?: string
+    actionId?: string | null
   ): Promise<AxiosResponse<Encounter>> {
-    return patch(`${apiV2.encounters()}/${fight.id}/act`, {
+    const fightId = typeof fight === "string" ? fight : fight.id
+    return patch(`${apiV2.encounters()}/${fightId}/act`, {
       shot_id: entity.shot_id,
       shots: shots,
       action_id: actionId,
@@ -128,7 +138,7 @@ export function createFightClient(deps: ClientDependencies) {
   }
 
   async function applyBoostAction(
-    fight: Fight | string,
+    fight: FightRef,
     boosterId: string,
     targetId: string,
     boostType: "attack" | "defense",
@@ -145,7 +155,7 @@ export function createFightClient(deps: ClientDependencies) {
   }
 
   async function applyCombatAction(
-    fight: Fight | string,
+    fight: FightRef,
     characterUpdates: Array<{
       shot_id?: string
       character_id?: string
@@ -171,7 +181,7 @@ export function createFightClient(deps: ClientDependencies) {
   }
 
   async function applyUpCheck(
-    fight: Fight | string,
+    fight: FightRef,
     characterId: string,
     swerve: number,
     fortune: number = 0,
@@ -188,7 +198,7 @@ export function createFightClient(deps: ClientDependencies) {
   }
 
   async function applyChaseAction(
-    fight: Fight | string,
+    fight: FightRef,
     vehicleUpdates: Array<{
       vehicle_id: string
       target_vehicle_id?: string
@@ -207,7 +217,7 @@ export function createFightClient(deps: ClientDependencies) {
   }
 
   async function updateInitiatives(
-    fight: Fight | string,
+    fight: FightRef,
     shots: Array<{ id: string; shot: number }>
   ): Promise<AxiosResponse<Encounter>> {
     const fightId = typeof fight === "string" ? fight : fight.id
@@ -217,7 +227,7 @@ export function createFightClient(deps: ClientDependencies) {
   }
 
   async function endFight(
-    fight: Fight | string,
+    fight: FightRef,
     notes?: string
   ): Promise<AxiosResponse<Fight>> {
     const fightId = typeof fight === "string" ? fight : fight.id
@@ -229,7 +239,7 @@ export function createFightClient(deps: ClientDependencies) {
   }
 
   async function resetFight(
-    fight: Fight | string,
+    fight: FightRef,
     deleteEvents: boolean = false
   ): Promise<AxiosResponse<Fight>> {
     const fightId = typeof fight === "string" ? fight : fight.id
@@ -296,6 +306,50 @@ export function createFightClient(deps: ClientDependencies) {
     })
   }
 
+  async function getSoloStatus(
+    fight: FightRef
+  ): Promise<AxiosResponse<{ running: boolean }>> {
+    const fightId = typeof fight === "string" ? fight : fight.id
+    return get(
+      `${apiV2.fights({ id: fightId })}/solo/status`,
+      {},
+      { cache: "no-store" }
+    )
+  }
+
+  async function startSoloFight(
+    fight: FightRef
+  ): Promise<AxiosResponse<Record<string, unknown>>> {
+    const fightId = typeof fight === "string" ? fight : fight.id
+    return post(`${apiV2.fights({ id: fightId })}/solo/start`)
+  }
+
+  async function stopSoloFight(
+    fight: FightRef
+  ): Promise<AxiosResponse<Record<string, unknown>>> {
+    const fightId = typeof fight === "string" ? fight : fight.id
+    return post(`${apiV2.fights({ id: fightId })}/solo/stop`)
+  }
+
+  async function advanceSoloFight(
+    fight: FightRef
+  ): Promise<AxiosResponse<Record<string, unknown>>> {
+    const fightId = typeof fight === "string" ? fight : fight.id
+    return post(`${apiV2.fights({ id: fightId })}/solo/advance`)
+  }
+
+  async function takeSoloAction(
+    fight: FightRef,
+    payload: {
+      action_type: "attack" | "defend" | "stunt"
+      target_id?: string
+      character_id: string
+    }
+  ): Promise<AxiosResponse<Record<string, unknown>>> {
+    const fightId = typeof fight === "string" ? fight : fight.id
+    return post(`${apiV2.fights({ id: fightId })}/solo/action`, payload)
+  }
+
   function normalizeFightResponse(
     response: AxiosResponse<{ fight?: Fight }>
   ): AxiosResponse<Fight> {
@@ -326,5 +380,10 @@ export function createFightClient(deps: ClientDependencies) {
     generatePlayerViewToken,
     listPlayerViewTokens,
     updateShotLocationById,
+    getSoloStatus,
+    startSoloFight,
+    stopSoloFight,
+    advanceSoloFight,
+    takeSoloAction,
   }
 }

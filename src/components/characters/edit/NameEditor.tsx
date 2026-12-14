@@ -47,7 +47,7 @@ export default function NameEditor({
       try {
         await updateCharacter(updatedCharacter)
       } catch (error) {
-        setServerError(error.message)
+        setServerError(error instanceof Error ? error.message : String(error))
       }
     }
   }

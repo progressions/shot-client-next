@@ -53,10 +53,13 @@ export function createBaseClient({ jwt }: ClientDependencies) {
       console.error("No JWT provided, cannot make GET request", url)
       throw new Error("No JWT provided")
     }
+    etagCache.ensureScope(jwt)
     const headers: { [key: string]: string } = {
       Accept: "application/json",
       "Content-Type": "application/json",
-      Authorization: `Bearer ${jwt}`,
+    }
+    if (jwt) {
+      headers.Authorization = `Bearer ${jwt}`
     }
     if (cacheOptions.cache === "no-store") {
       headers["Cache-Control"] =
@@ -228,15 +231,18 @@ export function createBaseClient({ jwt }: ClientDependencies) {
     url: string,
     parameters: Parameters_ = {}
   ): Promise<AxiosResponse<T>> {
+    const headers: { [key: string]: string } = {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    }
+    if (jwt) {
+      headers.Authorization = `Bearer ${jwt}`
+    }
     const response = await axios({
       url: url,
       method: "DELETE",
       params: parameters,
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${jwt}`,
-      },
+      headers,
       proxy: false,
     })
     // Invalidate cache for this resource on delete
@@ -274,7 +280,9 @@ export function createBaseClient({ jwt }: ClientDependencies) {
     const headers: { [key: string]: string } = {
       Accept: "application/json",
       "Content-Type": "application/json",
-      Authorization: `Bearer ${jwt}`,
+    }
+    if (jwt) {
+      headers.Authorization = `Bearer ${jwt}`
     }
     if (cacheOptions.cache === "no-store") {
       headers["Cache-Control"] =
@@ -301,15 +309,18 @@ export function createBaseClient({ jwt }: ClientDependencies) {
     url: string,
     formData: FormData
   ): Promise<AxiosResponse<T>> {
+    const headers: { [key: string]: string } = {
+      Accept: "application/json",
+      "Content-Type": "multipart/form-data",
+    }
+    if (jwt) {
+      headers.Authorization = `Bearer ${jwt}`
+    }
     return await axios({
       url: url,
       method: method,
       data: formData,
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "multipart/form-data",
-        Authorization: `Bearer ${jwt}`,
-      },
+      headers,
       proxy: false,
     }).catch(error => {
       console.error("Error in requestFormData:", error)

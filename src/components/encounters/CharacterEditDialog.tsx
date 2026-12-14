@@ -430,7 +430,7 @@ export default function CharacterEditDialog({
           {/* Combat Stats Row */}
           <Box sx={{ display: "flex", alignItems: "flex-end", gap: 1 }}>
             <Grid container spacing={2} sx={{ flex: 1 }}>
-              <Grid item xs={isMook() ? 6 : isPC() ? 2.4 : 4}>
+              <Grid size={isMook() ? 6 : isPC() ? 2.4 : 4}>
                 <Typography
                   variant="caption"
                   color="text.secondary"
@@ -464,7 +464,7 @@ export default function CharacterEditDialog({
                 />
               </Grid>
 
-              <Grid item xs={isMook() ? 6 : isPC() ? 2.4 : 4}>
+              <Grid size={isMook() ? 6 : isPC() ? 2.4 : 4}>
                 <Typography
                   variant="caption"
                   color="text.secondary"
@@ -494,7 +494,7 @@ export default function CharacterEditDialog({
               </Grid>
 
               {!isMook() && (
-                <Grid item xs={isPC() ? 2.4 : 4}>
+                <Grid size={isPC() ? 2.4 : 4}>
                   <Typography
                     variant="caption"
                     color="text.secondary"
@@ -528,7 +528,7 @@ export default function CharacterEditDialog({
 
               {isPC() && (
                 <>
-                  <Grid item xs={2.4}>
+                  <Grid size={2.4}>
                     <Typography
                       variant="caption"
                       color="text.secondary"
@@ -558,7 +558,7 @@ export default function CharacterEditDialog({
                       fullWidth
                     />
                   </Grid>
-                  <Grid item xs={2.4}>
+                  <Grid size={2.4}>
                     <Typography
                       variant="caption"
                       color="text.secondary"

@@ -58,6 +58,7 @@ export default function SkillsManager({
     characterSkills: CS.knownSkills(character),
     skillName: null,
     skillValue: null,
+    open: false,
     options: unknownSkills.map(skill => ({
       label: skill,
       value: skill,
@@ -222,9 +223,7 @@ export default function SkillsManager({
       <Grid container spacing={1}>
         {[leftColumnSkills, rightColumnSkills].map((columnSkills, index) => (
           <Grid
-            item
-            xs={12}
-            sm={6}
+            size={{ xs: 12, sm: 6 }}
             key={`skills-column-${index}`}
             sx={{ p: { sm: 1, xs: 0 } }}
           >

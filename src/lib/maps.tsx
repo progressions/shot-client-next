@@ -78,7 +78,8 @@ export const popupComponents: Record<
 }
 
 // Map entity_class to Name components
-export const nameComponents: Record<string, React.ComponentType<unknown>> = {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const nameComponents: Record<string, React.ComponentType<any>> = {
   Fight: FightName,
   Character: CharacterName,
   Vehicle: VehicleName,

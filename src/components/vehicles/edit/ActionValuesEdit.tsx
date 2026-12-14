@@ -1,24 +1,26 @@
 "use client"
-import type { Entity } from "@/types"
+import type { Vehicle } from "@/types"
 import { Box, Grid } from "@mui/material"
 import { VS } from "@/services"
 import { ActionValueEdit as ActionValue } from "@/components/characters"
 type ActionValuesEditProps = {
-  entity: Entity
-  size: "small" | "large"
-  setEntity: (entity: Entity) => void
-  updateEntity: (updatedEntity: Entity) => Promise<void>
+  entity: Vehicle
+  size?: "small" | "large"
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setEntity: (entity: any) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  updateEntity: (updatedEntity: any) => Promise<void>
 }
 export default function ActionValuesEdit({
   entity,
-  size,
+  size = "large",
   setEntity,
   updateEntity,
 }: ActionValuesEditProps) {
   return (
     <Box sx={{ width: "100%" }}>
       <Grid container spacing={2} justifyContent="center">
-        <Grid item xs={6} sm={4} md={2.4}>
+        <Grid size={{ xs: 6, sm: 4, md: 2.4 }}>
           <ActionValue
             name="Acceleration"
             value={VS.acceleration(entity)}
@@ -28,7 +30,7 @@ export default function ActionValuesEdit({
             updateCharacter={updateEntity}
           />
         </Grid>
-        <Grid item xs={6} sm={4} md={2.4}>
+        <Grid size={{ xs: 6, sm: 4, md: 2.4 }}>
           <ActionValue
             name="Handling"
             value={VS.handling(entity)}
@@ -38,7 +40,7 @@ export default function ActionValuesEdit({
             updateCharacter={updateEntity}
           />
         </Grid>
-        <Grid item xs={6} sm={4} md={2.4}>
+        <Grid size={{ xs: 6, sm: 4, md: 2.4 }}>
           <ActionValue
             name="Squeal"
             value={VS.squeal(entity)}
@@ -48,7 +50,7 @@ export default function ActionValuesEdit({
             updateCharacter={updateEntity}
           />
         </Grid>
-        <Grid item xs={6} sm={4} md={2.4}>
+        <Grid size={{ xs: 6, sm: 4, md: 2.4 }}>
           <ActionValue
             name="Frame"
             value={VS.frame(entity)}
@@ -58,7 +60,7 @@ export default function ActionValuesEdit({
             updateCharacter={updateEntity}
           />
         </Grid>
-        <Grid item xs={6} sm={4} md={2.4}>
+        <Grid size={{ xs: 6, sm: 4, md: 2.4 }}>
           <ActionValue
             name="Crunch"
             value={VS.crunch(entity)}

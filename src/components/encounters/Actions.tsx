@@ -79,7 +79,10 @@ export default function Actions({ entity }: ActionsProps) {
   }
 
   const currentShot = getCurrentShot()
-  const newShot = currentShot !== null ? currentShot - shotCost : null
+  const newShot =
+    currentShot !== null && currentShot !== undefined
+      ? Number(currentShot) - shotCost
+      : null
 
   return (
     <>

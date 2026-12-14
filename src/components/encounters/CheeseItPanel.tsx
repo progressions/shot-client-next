@@ -6,11 +6,12 @@ import { useEncounter, useToast, useClient } from "@/contexts"
 import { Avatar } from "@/components/avatars"
 import { NumberField, Icon } from "@/components/ui"
 import BasePanel from "./BasePanel"
-import type { Character } from "@/types"
+import type { Character, Shot } from "@/types"
 
 interface CheeseItPanelProps {
   preselectedCharacter: Character
   onComplete?: () => void
+  onClose?: () => void
 }
 
 export default function CheeseItPanel({

@@ -21,7 +21,7 @@ const FightService = {
 
     const users: User[] = []
     encounter.shots.forEach((shot: Shot) => {
-      shot.characters.forEach((char: Character) => {
+      ;(shot.characters || []).forEach((char: Character) => {
         if (
           CS.isPC(char) &&
           char?.user &&
@@ -37,7 +37,7 @@ const FightService = {
   firstUp: function (encounter: Encounter): Character | Vehicle | undefined {
     if (!encounter?.shots || encounter.shots.length === 0) return undefined
     const firstShot = encounter.shots[0]
-    return firstShot.characters[0] || firstShot.vehicles[0]
+    return (firstShot.characters || [])[0] || (firstShot.vehicles || [])[0]
   },
 
   playerCharactersForInitiative: function (encounter: Encounter): Character[] {
@@ -53,7 +53,7 @@ const FightService = {
 
     const characters: Character[] = []
     encounter.shots.forEach((shot: Shot) => {
-      shot.characters.forEach((character: Character) => {
+      ;(shot.characters || []).forEach((character: Character) => {
         if (CS.isPC(character)) {
           characters.push(character)
         }
@@ -67,7 +67,7 @@ const FightService = {
 
     const characters: Character[] = []
     encounter.shots.forEach((shot: Shot) => {
-      shot.characters.forEach((character: Character) => {
+      ;(shot.characters || []).forEach((character: Character) => {
         characters.push(character)
       })
     })
@@ -79,7 +79,7 @@ const FightService = {
 
     const vehicles: Vehicle[] = []
     encounter.shots.forEach((shot: Shot) => {
-      shot.vehicles.forEach((vehicle: Vehicle) => {
+      ;(shot.vehicles || []).forEach((vehicle: Vehicle) => {
         vehicles.push(vehicle)
       })
     })
@@ -99,7 +99,7 @@ const FightService = {
     if (!encounter?.shots) return []
 
     for (const shot of encounter.shots) {
-      const foundChar = shot.characters.find(
+      const foundChar = (shot.characters || []).find(
         c => c.shot_id === character.shot_id
       )
       if (foundChar) {

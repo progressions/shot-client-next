@@ -44,14 +44,11 @@ interface ClientInstance {
   getCampaigns: (
     filters: Record<string, unknown>
   ) => Promise<AxiosResponse<ApiResponse>>
-  [key: string]: unknown
 }
 
 // Type for API response with data array
-interface ApiResponse<T = ApiRecord> {
-  data?: T[]
-  [key: string]: unknown
-}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ApiResponse = Record<string, any>
 
 // Mapping of model names to their corresponding client methods
 // These explicit references ensure methods won't be removed during tree-shaking

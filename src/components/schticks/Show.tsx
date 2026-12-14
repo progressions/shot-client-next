@@ -31,6 +31,7 @@ import { FormActions, useForm } from "@/reducers"
 import Link from "next/link"
 
 interface ShowProperties {
+  initialIsMobile?: boolean
   schtick: Schtick
 }
 
@@ -129,7 +130,10 @@ export default function Show({ schtick: initialSchtick }: ShowProperties) {
           value={schtick.prerequisite_id || null}
           onChange={async prerequisiteId => {
             await handleChangeAndSave({
-              target: { name: "prerequisite_id", value: prerequisiteId },
+              target: {
+                name: "prerequisite_id",
+                value: prerequisiteId || "",
+              },
             })
           }}
           category={schtick.category}

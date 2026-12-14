@@ -19,7 +19,7 @@ import DetailButtons from "@/components/DetailButtons"
 interface JunctureDetailProperties {
   juncture: Juncture
   onDelete: (junctureId: string) => void
-  onEdit: (juncture: Juncture) => void
+  onEdit?: (juncture: Juncture) => void
 }
 
 export default function JunctureDetail({
@@ -66,7 +66,7 @@ export default function JunctureDetail({
   }
 
   const handleEdit = () => {
-    onEdit(juncture)
+    onEdit?.(juncture)
   }
 
   // Format created_at timestamp for display

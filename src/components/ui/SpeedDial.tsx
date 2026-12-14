@@ -3,10 +3,18 @@
 import { SpeedDialMenu } from "./SpeedDialMenu"
 import { useState } from "react"
 
-export const actions = []
+export type SpeedDialActionItem = {
+  [key: string]: unknown
+  icon: React.ReactNode
+  name: string
+  onClick?: (event: React.MouseEvent<HTMLElement>) => void
+  preventClose?: boolean
+}
+
+export const actions: SpeedDialActionItem[] = []
 
 type SpeedDialProps = {
-  actions?: typeof actions
+  actions?: SpeedDialActionItem[]
 }
 
 export function SpeedDial({

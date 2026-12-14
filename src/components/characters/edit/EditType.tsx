@@ -1,6 +1,6 @@
 "use client"
 
-import type { Character } from "@/types"
+import type { Character, CharacterTypes } from "@/types"
 import { Autocomplete } from "@/components/ui"
 import { useState, useEffect } from "react"
 import { CS } from "@/services"
@@ -40,7 +40,7 @@ export default function EditType({
     if (!value) return
 
     const updatedCharacter = CS.updateActionValue(character, "Type", value)
-    setCharacterType(value)
+    setCharacterType(value as CharacterTypes)
     updateCharacter(updatedCharacter)
   }
 

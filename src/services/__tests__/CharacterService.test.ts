@@ -1,5 +1,5 @@
 import CharacterService from "@/services/CharacterService"
-import type { Person } from "@/types"
+import type { Character, Person } from "@/types"
 import {
   brick,
   carolina,
@@ -155,20 +155,20 @@ describe("CharacterService", () => {
     describe("skill function edge cases", () => {
       it("handles character without action_values", () => {
         const invalidCharacter = { ...carolina, action_values: undefined }
-        const result = CS.skill(invalidCharacter as unknown, "Driving")
+        const result = CS.skill(
+          invalidCharacter as unknown as Character,
+          "Driving"
+        )
         expect(result).toBe(13) // Carolina has Driving: 13 in skills, which skill() checks
       })
 
       it("handles null skill name", () => {
-        const result = CS.skill(carolina, null as unknown as string | number)
+        const result = CS.skill(carolina, null as unknown as string)
         expect(result).toBe(7) // Should return default
       })
 
       it("handles undefined skill name", () => {
-        const result = CS.skill(
-          carolina,
-          undefined as unknown as string | number
-        )
+        const result = CS.skill(carolina, undefined as unknown as string)
         expect(result).toBe(7) // Should return default
       })
 
@@ -208,9 +208,9 @@ describe("CharacterService", () => {
           ...brick,
           action_values: {
             ...brick.action_values,
-            Type: undefined as unknown as string | number,
+            Type: undefined,
           },
-        }
+        } as unknown as Character
 
         expect(CS.isPC(characterWithoutType)).toBe(false)
         expect(CS.isBoss(characterWithoutType)).toBe(false)
@@ -222,9 +222,9 @@ describe("CharacterService", () => {
           ...brick,
           action_values: {
             ...brick.action_values,
-            Type: null as unknown as string | number,
+            Type: null,
           },
-        }
+        } as unknown as Character
 
         expect(CS.isPC(characterWithNullType)).toBe(false)
         expect(CS.isBoss(characterWithNullType)).toBe(false)
@@ -236,9 +236,9 @@ describe("CharacterService", () => {
           ...brick,
           action_values: {
             ...brick.action_values,
-            Type: "invalid_type" as unknown,
+            Type: "invalid_type",
           },
-        }
+        } as unknown as Character
 
         expect(CS.isPC(characterWithInvalidType)).toBe(false)
         expect(CS.isBoss(characterWithInvalidType)).toBe(false)
@@ -305,11 +305,11 @@ describe("CharacterService", () => {
 
     describe("fullHeal edge cases", () => {
       it("handles character without action_values", () => {
-        const invalidCharacter = { ...brick }
-        delete (invalidCharacter as unknown).action_values
+        const invalidCharacter: Record<string, unknown> = { ...brick }
+        delete invalidCharacter.action_values
 
         // fullHeal now handles missing action_values gracefully
-        const result = CS.fullHeal(invalidCharacter as unknown)
+        const result = CS.fullHeal(invalidCharacter as unknown as Character)
         expect(result.action_values.Wounds).toBe(0)
         expect(result.action_values.Fortune).toBe(0) // Uses 0 as default when Max Fortune is missing
         expect(result.action_values["Marks of Death"]).toBe(0)
@@ -323,7 +323,7 @@ describe("CharacterService", () => {
             Toughness: 8,
             // Missing Wounds, Fortune, Marks of Death
           },
-        }
+        } as unknown as Character
 
         const result = CS.fullHeal(partialCharacter)
 
@@ -333,10 +333,14 @@ describe("CharacterService", () => {
       })
 
       it("handles character with undefined impairments", () => {
-        const characterWithoutImpairments = { ...brick }
-        delete (characterWithoutImpairments as unknown).impairments
+        const characterWithoutImpairments: Record<string, unknown> = {
+          ...brick,
+        }
+        delete characterWithoutImpairments.impairments
 
-        const result = CS.fullHeal(characterWithoutImpairments as unknown)
+        const result = CS.fullHeal(
+          characterWithoutImpairments as unknown as Character
+        )
         expect(result.impairments).toBe(0) // Should set to 0
       })
 
@@ -345,11 +349,11 @@ describe("CharacterService", () => {
           ...brick,
           action_values: {
             ...brick.action_values,
-            Wounds: null as unknown as string | number,
-            Fortune: null as unknown as string | number,
-            "Marks of Death": null as unknown as string | number,
+            Wounds: null,
+            Fortune: null,
+            "Marks of Death": null,
           },
-        }
+        } as unknown as Character
 
         const result = CS.fullHeal(characterWithNullValues)
 
@@ -383,10 +387,10 @@ describe("CharacterService", () => {
 
     describe("mainAttack edge cases", () => {
       it("handles character without action_values", () => {
-        const invalidCharacter = { ...carolina }
-        delete (invalidCharacter as unknown).action_values
+        const invalidCharacter: Record<string, unknown> = { ...carolina }
+        delete invalidCharacter.action_values
 
-        const result = CS.mainAttack(invalidCharacter as unknown)
+        const result = CS.mainAttack(invalidCharacter as unknown as Character)
         expect(result).toBe("") // otherActionValue returns empty string on error
       })
 
@@ -412,7 +416,7 @@ describe("CharacterService", () => {
             Toughness: 8,
             // No Guns or Martial Arts
           },
-        }
+        } as unknown as Character
 
         const result = CS.mainAttack(noAttackCharacter)
         expect(result).toBe("") // When MainAttack is undefined, returns empty string
@@ -444,7 +448,7 @@ describe("CharacterService", () => {
       it("handles malformed chain arguments", () => {
         const result = CS.chain(brick, [
           ["updateActionValue", []], // Missing required arguments
-        ] as unknown)
+        ] as unknown as [string, unknown[]][])
 
         // Should handle gracefully without crashing
         expect(result).toBeDefined()
@@ -452,7 +456,7 @@ describe("CharacterService", () => {
 
       it("handles null character in chain", () => {
         expect(() => {
-          CS.chain(null as unknown as string | number, [
+          CS.chain(null as unknown as Character, [
             ["updateActionValue", ["Toughness", 9]],
           ])
         }).toThrow() // Should handle null character appropriately

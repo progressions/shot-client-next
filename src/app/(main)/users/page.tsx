@@ -1,7 +1,7 @@
 // app/users/page.tsx
 import { List } from "@/components/users"
 import ResourcePage from "@/components/ResourcePage"
-import { applyFilterDefaults } from "@/lib"
+import { applyFilterDefaults, getFilterDefaults } from "@/lib"
 import type { UsersResponse } from "@/types"
 
 export const metadata = {
@@ -19,6 +19,7 @@ export default async function UsersPage({
     at_a_glance?: string
   }>
 }) {
+  const defaults = getFilterDefaults("User")
   return (
     <ResourcePage
       resourceName="users"

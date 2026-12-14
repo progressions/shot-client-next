@@ -296,7 +296,7 @@ export default function PCTemplatePreviewCard({
               </Typography>
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
                 {Object.entries(template.skills)
-                  .filter(([_, value]) => value > 0)
+                  .filter(([_, value]) => (value ?? 0) > 0)
                   .map(([skill, value]) => (
                     <Chip
                       key={skill}

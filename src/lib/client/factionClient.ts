@@ -21,7 +21,7 @@ export function createFactionClient(deps: ClientDependencies) {
   const { get, post, delete: delete_, requestFormData } = createBaseClient(deps)
 
   async function getFaction(
-    faction: Faction | string,
+    faction: Faction | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<Faction>> {
     return get(apiV2.factions(faction), {}, cacheOptions)
@@ -55,7 +55,7 @@ export function createFactionClient(deps: ClientDependencies) {
   }
 
   async function deleteFaction(
-    faction: Faction | string
+    faction: Faction | { id: string } | string
   ): Promise<AxiosResponse<void>> {
     return delete_(apiV2.factions(faction))
   }
@@ -67,21 +67,21 @@ export function createFactionClient(deps: ClientDependencies) {
   }
 
   async function syncFactionToNotion(
-    faction: Faction | string
+    faction: Faction | { id: string } | string
   ): Promise<AxiosResponse<Faction>> {
     const factionId = typeof faction === "string" ? faction : faction.id
     return post(`${apiV2.factions({ id: factionId })}/sync`)
   }
 
   async function syncFactionFromNotion(
-    faction: Faction | string
+    faction: Faction | { id: string } | string
   ): Promise<AxiosResponse<Faction>> {
     const factionId = typeof faction === "string" ? faction : faction.id
     return post(apiV2.syncFactionFromNotion({ id: factionId }))
   }
 
   async function getNotionSyncLogsForFaction(
-    faction: Faction | string,
+    faction: Faction | { id: string } | string,
     parameters: Parameters_ = {},
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<NotionSyncLogsResponse>> {
@@ -95,7 +95,7 @@ export function createFactionClient(deps: ClientDependencies) {
   }
 
   async function pruneNotionSyncLogsForFaction(
-    faction: Faction | string,
+    faction: Faction | { id: string } | string,
     daysOld: number = 30
   ): Promise<
     AxiosResponse<{ pruned_count: number; days_old: number; message: string }>

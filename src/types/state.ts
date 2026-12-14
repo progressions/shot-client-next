@@ -1,4 +1,5 @@
 import { User } from "./resources"
+import type { Severity } from "./ui"
 
 /**
  * Form state management types
@@ -21,8 +22,9 @@ export enum FormActions {
 
 export interface EditAction {
   type: FormActions.EDIT
-  name?: string
-  value?: string | boolean | number
+  name?: string | number | symbol
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  value?: any
 }
 
 export interface SubmitAction {
@@ -31,62 +33,82 @@ export interface SubmitAction {
 
 export interface UpdateAction {
   type: FormActions.UPDATE
-  payload: Record<string, unknown>
+  name?: string | number | symbol
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  value?: any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  payload?: Record<string, any>
 }
 
 export interface OpenAction {
   type: FormActions.OPEN
+  payload?: boolean
   value?: boolean
 }
 
 export interface DisableAction {
   type: FormActions.DISABLE
+  payload?: boolean
   value?: boolean
 }
 
 export interface LoadingAction {
   type: FormActions.LOADING
+  payload?: boolean
   value?: boolean
 }
 
 export interface ErrorAction {
   type: FormActions.ERROR
-  value?: string
+  name?: string
+  value?: string | null
+  payload?: string | null
 }
 
 export interface ErrorsAction {
   type: FormActions.ERRORS
-  value?: { [key: string]: string }
+  payload?: { [key: string]: string | null | undefined } | null
+  value?: { [key: string]: string | null | undefined } | null
 }
 
 export interface StatusAction {
   type: FormActions.STATUS
-  value?: { severity: string; message: string } | null
+  severity?: Severity
+  message?: string | null
+  value?: { severity: Severity; message: string } | null
 }
 
 export interface SuccessAction {
   type: FormActions.SUCCESS
+  payload?: string | null
   value?: string | null
 }
 
-export interface ResetAction<T> {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export interface ResetAction<_T = any> {
   type: FormActions.RESET
-  payload: FormStateType<T>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  payload?: FormStateType<any>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  value?: any
 }
 
-export interface FormStateType<T> {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export interface FormStateType<T = any> {
   edited: boolean
   loading: boolean
   saving: boolean
   disabled: boolean
   open: boolean
-  errors: { [key: string]: string }
-  status: { severity: string; message: string } | null
+  error?: string | null
+  errors: { [key: string]: string | null | undefined }
+  status: { severity: Severity; message: string } | null
   success: string | null
   data: T
 }
 
-export type FormStateAction<T> =
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type FormStateAction<T = any> =
   | EditAction
   | SubmitAction
   | UpdateAction

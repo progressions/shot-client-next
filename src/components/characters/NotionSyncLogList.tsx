@@ -54,17 +54,18 @@ type PruneResponse = {
   message: string
 }
 
-interface NotionSyncLogListProps {
-  entity: NotionSyncEntity
+interface NotionSyncLogListProps<
+  T extends NotionSyncEntity = NotionSyncEntity,
+> {
+  entity: T
   entityType: NotionEntityType
-  onSync?: (entity: NotionSyncEntity) => void
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onSync?: (entity: any) => void
 }
 
-export default function NotionSyncLogList({
-  entity,
-  entityType,
-  onSync,
-}: NotionSyncLogListProps) {
+export default function NotionSyncLogList<
+  T extends NotionSyncEntity = NotionSyncEntity,
+>({ entity, entityType, onSync }: NotionSyncLogListProps<T>) {
   const { client } = useClient()
   const { toastSuccess, toastError } = useToast()
   const { subscribeToEntity } = useCampaign()

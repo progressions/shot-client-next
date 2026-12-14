@@ -1,4 +1,5 @@
 "use client"
+import type { Schtick } from "@/types"
 import EntityLink from "./EntityLink"
 import dynamic from "next/dynamic"
 
@@ -10,7 +11,7 @@ type SchtickLinkProperties = {
   schtick: Schtick
   data?: string | object
   disablePopup?: boolean
-  children: React.ReactNode
+  children?: React.ReactNode
   sx?: React.CSSProperties
 }
 

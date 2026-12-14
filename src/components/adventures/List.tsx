@@ -1,9 +1,9 @@
 "use client"
-import { useRouter, usePathname } from "next/navigation"
+import { usePathname } from "next/navigation"
 import { useEffect, useCallback, useState, useRef } from "react"
 import { Box } from "@mui/material"
 import type { Adventure, PaginationMeta } from "@/types"
-import { useCampaign, useClient, useLocalStorage } from "@/contexts"
+import { useCampaignStateContext, useClient, useLocalStorage } from "@/contexts"
 import { FormActions, useForm } from "@/reducers"
 import { Icon, MainHeader } from "@/components/ui"
 import { queryParams } from "@/lib"
@@ -18,6 +18,8 @@ export type FormStateData = {
   adventures: Adventure[]
   meta: PaginationMeta
   filters: {
+    visibility?: string
+    [key: string]: unknown
     sort: string
     order: string
     page: number
@@ -29,9 +31,8 @@ export type FormStateData = {
 
 export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const { client } = useClient()
-  const { subscribeToEntity } = useCampaign()
+  const { subscribeToEntity } = useCampaignStateContext()
   const { saveLocally } = useLocalStorage()
-  const router = useRouter()
   const pathname = usePathname()
   const isFirstRender = useRef(true)
   const [viewMode, setViewMode] = useState<"table" | "mobile">(
@@ -41,7 +42,7 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
   const { filters } = formState.data
 
   const fetchAdventures = useCallback(
-    async filters => {
+    async (filters: Record<string, unknown>) => {
       try {
         const response = await client.getAdventures(filters)
         dispatchForm({
@@ -82,11 +83,11 @@ export default function List({ initialFormData, initialIsMobile }: ListProps) {
     const basePath =
       pathname === "/adventures/new" ? "/adventures/new" : "/adventures"
     const url = `${basePath}?${queryParams(filters)}`
-    router.push(url, {
-      scroll: false,
-    })
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", url)
+    }
     fetchAdventures(filters)
-  }, [filters, fetchAdventures, router, viewMode, pathname])
+  }, [filters, fetchAdventures, pathname])
 
   useEffect(() => {
     saveLocally("adventureViewMode", viewMode)

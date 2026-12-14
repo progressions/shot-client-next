@@ -17,6 +17,7 @@ import {
   JunctureName,
 } from "@/components/names"
 import { extractId } from "@/lib/slug"
+import type { Client } from "@/lib"
 
 interface BreadcrumbItem {
   label: string | React.ReactNode
@@ -25,8 +26,9 @@ interface BreadcrumbItem {
 
 async function fetchCrumbName(
   pathnames: string[],
-  client: Client
+  client: Client | null
 ): Promise<React.ReactNode | null> {
+  if (!client) return null
   if (!pathnames || pathnames.length === 0) {
     console.warn("fetchCrumbName: pathnames is empty or undefined", {
       pathnames,
@@ -102,7 +104,11 @@ async function fetchCrumbName(
   return null
 }
 
-export default async function Breadcrumbs({ client }) {
+export default async function Breadcrumbs({
+  client,
+}: {
+  client: Client | null
+}) {
   const labelMap: { [key: string]: string } = {
     adventures: "Adventures",
     characters: "Characters",
@@ -145,7 +151,7 @@ export default async function Breadcrumbs({ client }) {
 
     for (const [index, segment] of displayPathnames.entries()) {
       currentPath += `/${segment}`
-      let label =
+      let label: React.ReactNode =
         labelMap[segment] || segment.charAt(0).toUpperCase() + segment.slice(1)
       if (index === displayPathnames.length - 1 && crumbName) {
         label = crumbName

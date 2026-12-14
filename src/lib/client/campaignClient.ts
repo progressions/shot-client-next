@@ -98,7 +98,7 @@ export function createCampaignClient(deps: ClientDependencies) {
   }
 
   async function getInvitation(
-    invitation: Invitation | string,
+    invitation: Invitation | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<Invitation>> {
     const id = typeof invitation === "string" ? invitation : invitation.id
@@ -127,8 +127,8 @@ export function createCampaignClient(deps: ClientDependencies) {
 
   async function redeemInvitation(
     invitation: Invitation,
-    user: User | string
-  ): Promise<AxiosResponse<User>> {
+    user: User | { id: string } | string
+  ): Promise<AxiosResponse<User & { message?: string; campaign?: Campaign }>> {
     return patch(apiV2.invitationRedeem(invitation), { user: user })
   }
 
@@ -182,7 +182,7 @@ export function createCampaignClient(deps: ClientDependencies) {
   }
 
   async function getCampaign(
-    campaign: Campaign | string,
+    campaign: Campaign | { id: string } | string,
     cacheOptions: CacheOptions = {}
   ): Promise<AxiosResponse<Campaign>> {
     const response = await get<CampaignPayload>(

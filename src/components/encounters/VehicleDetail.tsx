@@ -24,7 +24,7 @@ import { MdEdit } from "react-icons/md"
 import {
   VehicleHeader,
   ChaseConditionPoints,
-  Vehicle,
+  Vehicle as VehicleAvatar,
   VehicleEditDialog,
   Actions,
 } from "@/components/encounters"
@@ -149,7 +149,11 @@ export default function VehicleDetail({
   const handleLocationSave = async () => {
     try {
       // Update the shot location
-      await client.updateShotLocation(encounter, vehicle.shot_id, newLocation)
+      await client.updateShotLocation(
+        encounter,
+        vehicle.shot_id || "",
+        newLocation
+      )
       toastSuccess(`Updated location for ${vehicle.name}`)
       setLocationDialogOpen(false)
     } catch (error) {
@@ -204,7 +208,7 @@ export default function VehicleDetail({
           }
           secondary={
             <Box component="span" sx={{ display: "block", mt: 0.5 }}>
-              <Vehicle vehicle={vehicle} />
+              <VehicleAvatar vehicle={vehicle} />
               {vehicle.driver && (
                 <Typography
                   variant="caption"
