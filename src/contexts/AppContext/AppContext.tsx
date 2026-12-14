@@ -105,6 +105,7 @@ export function AppProvider({ children, initialUser }: AppProviderProps) {
   const campaignState = useCampaignState({
     userId: auth.user.id,
     client: auth.client,
+    campaign,
     setCampaign,
     setError,
   })

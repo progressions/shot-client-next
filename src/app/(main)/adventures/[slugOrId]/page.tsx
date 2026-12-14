@@ -1,5 +1,5 @@
 import { CircularProgress, Typography } from "@mui/material"
-import { getServerClient, getCurrentUser } from "@/lib"
+import { getServerClient, getCurrentUser } from "@/lib/server"
 import type { Adventure } from "@/types"
 import { NotFound, Show } from "@/components/adventures"
 import { Suspense } from "react"

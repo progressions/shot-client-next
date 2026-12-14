@@ -94,8 +94,13 @@ export function useImageGeneration({
     dispatchForm({ type: FormActions.UPDATE, name: "image_urls", value: [] })
     dispatchForm({ type: FormActions.SUBMIT })
     setPending(true)
+    if (subscription) {
+      subscription.disconnect()
+      setSubscription(null)
+    }
+    let activeSub: Subscription | null = null
     try {
-      await client.generateAiImages({ entity })
+      // Subscribe BEFORE firing HTTP trigger so fast WebSocket completions are never missed
       const sub = client.consumer().subscriptions.create(
         { channel: "CampaignChannel", id: campaignId },
         {
@@ -140,8 +145,14 @@ export function useImageGeneration({
           },
         }
       )
+      activeSub = sub
       setSubscription(sub)
+      await client.generateAiImages({ entity })
     } catch (err) {
+      if (activeSub) {
+        activeSub.disconnect()
+        setSubscription(null)
+      }
       const errorMessage =
         err instanceof Error ? err.message : "Failed to generate images"
       handleError(err, dispatchForm)

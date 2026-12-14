@@ -69,13 +69,28 @@ export default function createClient(parameters: ClientParameters = {}) {
   }
   const api = new Api()
   const apiV2 = new ApiV2()
-  const consumerInstance = createUnifiedConsumer({ jwt, api })
+  let consumerInstance: ReturnType<typeof createUnifiedConsumer> | null = null
+
+  const getConsumer = () => {
+    if (!consumerInstance) {
+      consumerInstance = createUnifiedConsumer({ jwt, api })
+    }
+    return consumerInstance
+  }
+
+  const disconnectConsumer = () => {
+    if (consumerInstance) {
+      consumerInstance.disconnect()
+      consumerInstance = null
+    }
+  }
 
   return {
     jwt,
     api,
     apiV2,
-    consumer: () => consumerInstance,
+    consumer: getConsumer,
+    disconnectConsumer,
     ...auth.createAuthClient({ jwt, api, apiV2, queryParams }),
     ...character.createCharacterClient({ jwt, api, apiV2, queryParams }),
     ...vehicle.createVehicleClient({ jwt, api, apiV2, queryParams }),

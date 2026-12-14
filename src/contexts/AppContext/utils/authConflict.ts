@@ -10,6 +10,7 @@
 
 import Cookies from "js-cookie"
 import type { Client } from "@/lib"
+import { etagCache } from "@/lib/client/etagCache"
 
 /**
  * Storage key patterns used for authentication data.
@@ -33,6 +34,7 @@ export function handleAuthConflictResolution(
   client: Client
 ): void {
   console.log("🔄 Resolving authentication conflict...")
+  etagCache.clear()
 
   // 1. Clear all localStorage authentication data
   if (typeof window !== "undefined") {

@@ -72,11 +72,12 @@ export function consumer({
   jwt,
   api,
 }: ClientDependencies): Consumer | ConsumerAdapter {
-  // Don't create consumer without a JWT - prevents failed connection loops
-  if (!jwt) {
+  // Don't create consumer without a JWT or during SSR - prevents server socket leaks
+  if (!jwt || typeof window === "undefined") {
     return {
       subscriptions: {
         create: () => ({
+          disconnect: () => {},
           unsubscribe: () => {},
         }),
       },

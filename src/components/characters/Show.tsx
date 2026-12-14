@@ -1,7 +1,7 @@
 "use client"
 
 import type { Character } from "@/types"
-import { useToast, useClient, useCampaign } from "@/contexts"
+import { useToast, useClient, useCampaignStateContext } from "@/contexts"
 import { useState, useEffect, useMemo, useCallback } from "react"
 import { useMediaQuery, Box, Stack } from "@mui/material"
 import { useTheme } from "@mui/material/styles"
@@ -52,9 +52,9 @@ export default function Show({
   character: initialCharacter,
   initialIsMobile = false,
 }: ShowProps) {
-  const { subscribeToEntity, campaign } = useCampaign()
+  const { subscribeToEntity, campaign } = useCampaignStateContext()
   const { client, user } = useClient()
-  const { toastSuccess } = useToast()
+  const { toastSuccess, toastError } = useToast()
   const theme = useTheme()
   const smallScreen = useMediaQuery(theme.breakpoints.down("sm"))
   const isMobile = initialIsMobile || smallScreen
@@ -77,7 +77,8 @@ export default function Show({
   }, [subscribeToEntity, initialCharacter.id])
 
   const updateCharacter = useCallback(
-    async updatedCharacter => {
+    async (updatedCharacter: Character) => {
+      const previousCharacter = character
       try {
         setCharacter(updatedCharacter)
 
@@ -96,10 +97,12 @@ export default function Show({
 
         return response.data
       } catch (error) {
+        setCharacter(previousCharacter)
+        toastError("Failed to update character")
         console.error("Error updating character:", error)
       }
     },
-    [character.id, client, toastSuccess]
+    [character, client, toastSuccess, toastError]
   )
 
   // Handle change and save for EntityActiveToggle and EntityAtAGlanceToggle

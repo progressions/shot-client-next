@@ -2,7 +2,11 @@
 // Renders the vehicles list with the create form drawer open
 import { List } from "@/components/vehicles"
 import ResourcePage from "@/components/ResourcePage"
-import { requireCampaign, applyFilterDefaults, getFilterDefaults } from "@/lib"
+import {
+  requireCampaign,
+  applyFilterDefaults,
+  getFilterDefaults,
+} from "@/lib/server"
 import type { VehiclesResponse } from "@/types"
 
 export const metadata = {

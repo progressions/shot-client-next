@@ -289,6 +289,12 @@ type EntityReturnValue =
   | import("./resources").VehicleActionValues
   | import("./resources").ActionValues
   | import("./resources").SkillValues
+  | ImagePosition
+  | ImagePosition[]
+  | import("./resources").Effect
+  | import("./resources").Effect[]
+  | import("@/lib/onboarding").OnboardingProgress
+  | Record<string, unknown>
 
 export interface BaseEntity {
   [key: string]: EntityReturnValue

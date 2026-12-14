@@ -92,8 +92,24 @@ export function useWebSocketSubscriptions({
         })
       }
 
+      // Invoke fight_id callbacks first so dependent location/connection callbacks
+      // always filter against the current payload's fight_id regardless of key ordering
+      if ("fight_id" in data) {
+        const fightIdCallbacks = entityUpdateCallbacks.current.get("fight_id")
+        if (fightIdCallbacks && fightIdCallbacks.size > 0) {
+          fightIdCallbacks.forEach(callback => {
+            try {
+              callback(data.fight_id)
+            } catch (error) {
+              console.error("Error in fight_id callback:", error)
+            }
+          })
+        }
+      }
+
       // Invoke registered entity callbacks directly (avoids an extra render bounce)
       Object.entries(data).forEach(([key, value]) => {
+        if (key === "fight_id") return
         const callbacks = entityUpdateCallbacks.current.get(key)
         if (callbacks && callbacks.size > 0) {
           callbacks.forEach(callback => {
@@ -213,9 +229,9 @@ export function useWebSocketSubscriptions({
     setSubscription(sub)
     return () => {
       sub.unsubscribe()
+      setSubscription(null)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- client intentionally omitted to prevent reconnection loops
-  }, [userId, campaignId, loading, dispatchIncomingCampaignData])
+  }, [userId, campaignId, client, loading, dispatchIncomingCampaignData])
 
   // UserChannel subscription for campaign list updates and notifications
   useEffect(() => {

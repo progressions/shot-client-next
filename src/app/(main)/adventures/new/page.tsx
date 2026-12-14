@@ -2,7 +2,11 @@
 // Renders the adventures list with the create form drawer open
 import { List } from "@/components/adventures"
 import ResourcePage from "@/components/ResourcePage"
-import { requireCampaign, applyFilterDefaults, getFilterDefaults } from "@/lib"
+import {
+  requireCampaign,
+  applyFilterDefaults,
+  getFilterDefaults,
+} from "@/lib/server"
 import type { AdventuresResponse } from "@/types"
 
 export const metadata = {

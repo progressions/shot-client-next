@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import { List } from "@/components/media-library"
-import { requireCampaign, getCurrentUser, getServerClient } from "@/lib"
+import { requireCampaign, getCurrentUser, getServerClient } from "@/lib/server"
 import type {
   MediaLibraryFilters,
   MediaLibrarySortField,

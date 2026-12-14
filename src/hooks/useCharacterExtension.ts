@@ -102,10 +102,9 @@ export function useCharacterExtension({
     }
 
     setPending(true)
+    let activeSub: Subscription | null = null
     try {
-      await client.extendCharacter(character)
-
-      // Subscribe to WebSocket for status updates
+      // Subscribe BEFORE firing HTTP trigger so fast WebSocket completions are never missed
       const sub = client.consumer().subscriptions.create(
         { channel: "CampaignChannel", id: campaignId },
         {
@@ -144,8 +143,15 @@ export function useCharacterExtension({
           },
         }
       )
+      activeSub = sub
       subscriptionRef.current = sub
+
+      await client.extendCharacter(character)
     } catch (err) {
+      if (activeSub) {
+        activeSub.disconnect()
+      }
+      subscriptionRef.current = null
       const errorMessage =
         err instanceof Error ? err.message : "Failed to extend character"
       toastError(errorMessage)

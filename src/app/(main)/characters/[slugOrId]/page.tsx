@@ -1,7 +1,7 @@
 import { cache } from "react"
 import { redirect } from "next/navigation"
 import { CircularProgress } from "@mui/material"
-import { getCurrentUser, getServerClient } from "@/lib"
+import { getCurrentUser, getServerClient } from "@/lib/server"
 import type { Character } from "@/types"
 import type { Metadata } from "next"
 import Breadcrumbs from "@/components/Breadcrumbs"

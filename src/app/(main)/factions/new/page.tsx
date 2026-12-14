@@ -2,7 +2,11 @@
 // Renders the factions list with the create form drawer open
 import { List } from "@/components/factions"
 import ResourcePage from "@/components/ResourcePage"
-import { requireCampaign, applyFilterDefaults, getFilterDefaults } from "@/lib"
+import {
+  requireCampaign,
+  applyFilterDefaults,
+  getFilterDefaults,
+} from "@/lib/server"
 import type { FactionsResponse } from "@/types"
 
 export const metadata = {

@@ -1,5 +1,5 @@
 import { Stack, Box } from "@mui/material"
-import { getCurrentUser } from "@/lib"
+import { getCurrentUser } from "@/lib/server"
 import { Suspense } from "react"
 import { Campaign } from "@/types"
 import {

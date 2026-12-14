@@ -102,9 +102,25 @@ export function EncounterProvider({
     dispatchEncounter
   )
   const currentShot = contextEncounter?.shots?.[0]?.shot
-  const localActionRef = useRef<string | null>(null)
+  const pendingActionIdsRef = useRef<Set<string>>(new Set())
+  const pendingActionTimersRef = useRef<
+    Map<string, ReturnType<typeof setTimeout>>
+  >(new Map())
   const contextEncounterRef = useRef(contextEncounter)
-  contextEncounterRef.current = contextEncounter
+
+  useEffect(() => {
+    contextEncounterRef.current = contextEncounter
+  }, [contextEncounter])
+
+  useEffect(() => {
+    const timers = pendingActionTimersRef.current
+    const pendingIds = pendingActionIdsRef.current
+    return () => {
+      timers.forEach(timer => clearTimeout(timer))
+      timers.clear()
+      pendingIds.clear()
+    }
+  }, [])
 
   const [selectedActorId, setSelectedActorId] = useState<string | null>(null)
   const [selectedActorShot, setSelectedActorShot] = useState<number | null>(
@@ -136,7 +152,13 @@ export function EncounterProvider({
           return
         }
         const actionId = generateActionId()
-        localActionRef.current = actionId
+        pendingActionIdsRef.current.add(actionId)
+        const cleanupTimer = setTimeout(() => {
+          pendingActionIdsRef.current.delete(actionId)
+          pendingActionTimersRef.current.delete(actionId)
+        }, 10_000)
+        pendingActionTimersRef.current.set(actionId, cleanupTimer)
+
         try {
           const response = await client.spendShots(
             activeEncounter,
@@ -154,14 +176,18 @@ export function EncounterProvider({
             throw new Error("No data in response")
           }
         } catch (err) {
+          pendingActionIdsRef.current.delete(actionId)
+          const timer = pendingActionTimersRef.current.get(actionId)
+          if (timer) {
+            clearTimeout(timer)
+            pendingActionTimersRef.current.delete(actionId)
+          }
           console.error("Error acting entity:", err)
           dispatchEncounter({
             type: FormActions.EDIT,
             name: "error",
             value: "Failed to update shot",
           })
-        } finally {
-          localActionRef.current = null
         }
       },
     }),
@@ -180,10 +206,15 @@ export function EncounterProvider({
         return
       }
       if (
-        localActionRef.current &&
-        updated.action_id === localActionRef.current
+        updated.action_id &&
+        pendingActionIdsRef.current.has(updated.action_id)
       ) {
-        localActionRef.current = null
+        pendingActionIdsRef.current.delete(updated.action_id)
+        const timer = pendingActionTimersRef.current.get(updated.action_id)
+        if (timer) {
+          clearTimeout(timer)
+          pendingActionTimersRef.current.delete(updated.action_id)
+        }
         return
       }
       dispatchEncounter({
@@ -194,11 +225,12 @@ export function EncounterProvider({
     })
   }, [encounter.id, subscribeToEntity, dispatchEncounter])
 
-  // Compute sorted ID keys so associations only re-fetch when encounter ID or its weapon/schtick set changes
+  // Compute sorted ID keys from live contextEncounter so dynamically added combatants fetch weapons/schticks
+  const activeEncounterForAssociations = contextEncounter ?? encounter
   const { weaponIdsKey, schtickIdsKey } = useMemo(() => {
     const weaponIds = new Set<string>()
     const schtickIds = new Set<string>()
-    encounter.shots?.forEach(shot => {
+    activeEncounterForAssociations?.shots?.forEach(shot => {
       shot.characters?.forEach(character => {
         character.weapon_ids?.forEach(id => weaponIds.add(id))
         character.schtick_ids?.forEach(id => schtickIds.add(id))
@@ -208,7 +240,7 @@ export function EncounterProvider({
       weaponIdsKey: Array.from(weaponIds).sort().join(","),
       schtickIdsKey: Array.from(schtickIds).sort().join(","),
     }
-  }, [encounter])
+  }, [activeEncounterForAssociations])
 
   useEffect(() => {
     let cancelled = false

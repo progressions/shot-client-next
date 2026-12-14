@@ -27,10 +27,41 @@ class ETagCache {
   private cache: Map<string, CacheEntry> = new Map()
   private maxEntries: number
   private maxAgeMs: number
+  private activeScope: string | null = null
 
   constructor(options: { maxEntries?: number; maxAgeMs?: number } = {}) {
     this.maxEntries = options.maxEntries ?? 500
     this.maxAgeMs = options.maxAgeMs ?? 5 * 60 * 1000 // 5 minutes default
+  }
+
+  /**
+   * Bind cache entries to an auth scope (e.g. JWT). Switching to a different
+   * non-null scope automatically purges cached responses from the prior user.
+   */
+  ensureScope(scope: string | undefined | null): void {
+    const normalized = scope || null
+    if (
+      this.activeScope !== null &&
+      normalized !== null &&
+      this.activeScope !== normalized
+    ) {
+      this.cache.clear()
+    }
+    if (normalized !== null) {
+      this.activeScope = normalized
+    }
+  }
+
+  private serializeParamValue(value: unknown): string {
+    if (value === null || value === undefined) return String(value)
+    if (typeof value === "object") {
+      try {
+        return JSON.stringify(value)
+      } catch {
+        return String(value)
+      }
+    }
+    return String(value)
   }
 
   /**
@@ -43,7 +74,7 @@ class ETagCache {
     // Sort params for consistent key generation
     const sortedParams = Object.keys(params)
       .sort()
-      .map(key => `${key}=${String(params[key])}`)
+      .map(key => `${key}=${this.serializeParamValue(params[key])}`)
       .join("&")
     return `${url}?${sortedParams}`
   }
@@ -179,10 +210,11 @@ class ETagCache {
   }
 
   /**
-   * Clear all cached entries
+   * Clear all cached entries and reset active user scope
    */
   clear(): void {
     this.cache.clear()
+    this.activeScope = null
   }
 
   /**

@@ -1,7 +1,11 @@
 // app/junctures/page.tsx
 import { List } from "@/components/junctures"
 import ResourcePage from "@/components/ResourcePage"
-import { requireCampaign, applyFilterDefaults, getFilterDefaults } from "@/lib"
+import {
+  requireCampaign,
+  applyFilterDefaults,
+  getFilterDefaults,
+} from "@/lib/server"
 import type { JuncturesResponse } from "@/types"
 
 export const metadata = {

@@ -1,7 +1,8 @@
 import { CircularProgress } from "@mui/material"
 import { headers, cookies } from "next/headers"
 import { Suspense } from "react"
-import { getServerClient, requireCampaign } from "@/lib"
+import { redirect } from "next/navigation"
+import { getServerClient, requireCampaign } from "@/lib/server"
 import type { Campaign } from "@/types"
 import { Dashboard } from "@/components/dashboard"
 import { MarketingLanding } from "@/components/marketing"
@@ -25,6 +26,9 @@ export default async function HomePage() {
   await requireCampaign()
 
   const client = await getServerClient()
+  if (!client) {
+    redirect("/login")
+  }
   const campaignResponse = await client.getCurrentCampaign()
   const campaign = campaignResponse.data as Campaign
 

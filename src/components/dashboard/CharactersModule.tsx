@@ -11,7 +11,8 @@ import {
 import { CharacterBadge } from "@/components/badges"
 import Link from "next/link"
 import { Icon } from "@/components/ui"
-import { ModuleHeader, ErrorModule } from "@/components/dashboard"
+import ModuleHeader from "@/components/dashboard/ModuleHeader"
+import ErrorModule from "@/components/dashboard/ErrorModule"
 import { useClient, useCampaign } from "@/contexts"
 import type { Character } from "@/types"
 

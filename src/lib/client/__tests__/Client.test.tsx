@@ -48,6 +48,7 @@ describe("createClient", () => {
     subscriptions: {
       create: jest.fn(),
     },
+    disconnect: jest.fn(),
   }
 
   const mockAuthClient = {
@@ -261,29 +262,37 @@ describe("createClient", () => {
   })
 
   describe("WebSocket consumer creation", () => {
-    it("creates WebSocket consumer with JWT", () => {
+    it("lazily creates WebSocket consumer with JWT on first consumer() call", () => {
       const jwt = "websocket-jwt-token"
 
       const client = createClient({ jwt })
 
-      expect(mockConsumerFunction).toHaveBeenCalledWith({ jwt, api: mockApi })
+      expect(mockConsumerFunction).not.toHaveBeenCalled()
       expect(client.consumer()).toBe(mockConsumerInstance)
+      expect(mockConsumerFunction).toHaveBeenCalledTimes(1)
+      expect(mockConsumerFunction).toHaveBeenCalledWith({ jwt, api: mockApi })
+      // Subsequent calls reuse the cached instance
+      expect(client.consumer()).toBe(mockConsumerInstance)
+      expect(mockConsumerFunction).toHaveBeenCalledTimes(1)
     })
 
-    it("creates consumer with no JWT", () => {
+    it("lazily creates consumer with no JWT when consumer() is invoked", () => {
       const client = createClient()
 
+      expect(mockConsumerFunction).not.toHaveBeenCalled()
+      client.consumer()
       expect(mockConsumerFunction).toHaveBeenCalledWith({
         jwt: undefined,
         api: mockApi,
       })
     })
 
-    it("returns consumer as function", () => {
-      const client = createClient()
+    it("disconnects active consumer via disconnectConsumer()", () => {
+      const client = createClient({ jwt: "ws-jwt" })
+      client.consumer()
+      client.disconnectConsumer()
 
-      expect(typeof client.consumer).toBe("function")
-      expect(client.consumer()).toBe(mockConsumerInstance)
+      expect(mockConsumerInstance.disconnect).toHaveBeenCalledTimes(1)
     })
   })
 

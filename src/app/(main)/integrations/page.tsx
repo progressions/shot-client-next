@@ -1,5 +1,5 @@
 import { CircularProgress, Typography } from "@mui/material"
-import { getCurrentUser } from "@/lib"
+import { getCurrentUser } from "@/lib/server"
 import { Suspense } from "react"
 import { IntegrationsPageClient } from "@/components/integrations"
 

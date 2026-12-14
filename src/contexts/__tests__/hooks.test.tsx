@@ -108,10 +108,10 @@ describe("useApp Hook", () => {
     expect(screen.getByTestId("has-subscribe-entity")).toHaveTextContent("true")
   })
 
-  it("initializes with default loading state", () => {
+  it("settles loading to false when unauthenticated", () => {
     renderUseAppTest()
 
-    expect(screen.getByTestId("loading")).toHaveTextContent("true")
+    expect(screen.getByTestId("loading")).toHaveTextContent("false")
     expect(screen.getByTestId("error")).toHaveTextContent("null")
     expect(screen.getByTestId("has-campaign")).toHaveTextContent("false")
     expect(screen.getByTestId("has-subscription")).toHaveTextContent("false")

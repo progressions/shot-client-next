@@ -10,7 +10,7 @@ import {
 import { Navbar, Footer } from "@/components/ui"
 import { OnboardingClientWrapper } from "@/components/onboarding"
 import { GlobalHotkeys } from "@/components/hotkeys"
-import { getCurrentUser } from "@/lib"
+import { getCurrentUser } from "@/lib/server"
 import "@/styles/global.scss"
 import { Container } from "@mui/material"
 import PopupToast from "@/components/PopupToast"
