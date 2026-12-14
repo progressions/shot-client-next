@@ -1,7 +1,6 @@
 "use client"
 import { Box, Popover, Link } from "@mui/material"
 import { useRef, useState, useEffect, useCallback } from "react"
-import type { Entity } from "@/types"
 import pluralize from "pluralize"
 import dynamic from "next/dynamic"
 import { sluggedPath } from "@/lib/slug"

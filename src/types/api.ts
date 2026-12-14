@@ -12,7 +12,6 @@ import type {
   Weapon,
   Schtick,
 } from "@/types/resources"
-import type { CharacterJson } from "@/types/types"
 import type { Location, LocationConnection } from "@/types/ui"
 
 export type ID = string | { id?: string }

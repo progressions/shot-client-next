@@ -55,7 +55,7 @@ export function useEntity<T extends Entity = Entity>(
   dispatchForm: (action: FormStateAction<any>) => void
 ) {
   const { client } = useClient()
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
   const dynamicClient = client as unknown as Record<
     string,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

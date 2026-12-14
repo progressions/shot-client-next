@@ -13,13 +13,11 @@ import type { Encounter } from "./encounters"
 import type { AiProvider } from "./ai-credentials"
 import type {
   Character,
-  CharacterType,
   CharacterCategory,
   ActionValues,
   DescriptionValues,
   SkillValues,
 } from "./character"
-import { DescriptionKeys } from "./character"
 import type { VehicleActionValues } from "./types"
 import type { OnboardingProgress } from "@/lib/onboarding"
 

@@ -3,7 +3,6 @@
 import React, { useState, useCallback, useEffect } from "react"
 import { Switch, FormControlLabel, CircularProgress, Box } from "@mui/material"
 import { useToast } from "@/contexts"
-import type { Entity } from "@/types"
 
 interface EntityTaskToggleProps {
   entity: {
