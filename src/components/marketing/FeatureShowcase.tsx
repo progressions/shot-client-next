@@ -1,199 +1,262 @@
 "use client"
 
 import { Box, Container, Typography, Grid, Stack } from "@mui/material"
-import { styled, alpha } from "@mui/material/styles"
+import { styled } from "@mui/material/styles"
 import {
-  FlashOn,
-  Timeline,
-  SmartToy,
-  Groups,
-  AutoAwesome,
+  Bolt,
+  DirectionsCarFilled,
   SportsKabaddi,
+  TempleBuddhist,
+  AutoFixHigh,
+  Groups,
 } from "@mui/icons-material"
+import { EARTH_FONTS, EARTH_PALETTE } from "./themeTokens"
 
-const FeatureSection = styled(Box)(({ theme }) => ({
-  padding: theme.spacing(12, 0),
-  background: "#0f172a", // Dark slate background
+const MechanicsSection = styled(Box)(({ theme }) => ({
+  padding: theme.spacing(11, 0),
+  backgroundColor: EARTH_PALETTE.parchment,
+  backgroundImage: `
+    radial-gradient(circle at 15% 20%, rgba(213, 154, 63, 0.22) 0%, transparent 55%),
+    radial-gradient(circle at 85% 80%, rgba(184, 50, 30, 0.12) 0%, transparent 55%),
+    linear-gradient(180deg, #e7d2ae 0%, ${EARTH_PALETTE.parchment} 50%, #dfc69c 100%)
+  `,
+  color: EARTH_PALETTE.parchmentInk,
+  borderTop: `3px solid ${EARTH_PALETTE.brassDark}`,
+  borderBottom: `3px solid ${EARTH_PALETTE.brassDark}`,
   position: "relative",
-  overflow: "hidden",
 }))
 
-// Background glow effect
-const Glow = styled(Box)(() => ({
-  position: "absolute",
-  width: "600px",
-  height: "600px",
-  background:
-    "radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, rgba(0, 0, 0, 0) 70%)",
-  borderRadius: "50%",
-  top: "50%",
-  left: "50%",
-  transform: "translate(-50%, -50%)",
-  zIndex: 0,
-}))
-
-const GlassCard = styled(Box)(({ theme }) => ({
+const ScrollLedgerCard = styled(Box)(({ theme }) => ({
   height: "100%",
-  padding: theme.spacing(4),
-  background: alpha("#1e293b", 0.5),
-  backdropFilter: "blur(12px)",
-  borderRadius: theme.spacing(3),
-  border: `1px solid ${alpha("#fff", 0.05)}`,
-  transition: "all 0.3s ease-in-out",
-  position: "relative",
-  zIndex: 1,
+  padding: theme.spacing(3.75),
+  backgroundColor: "#f3e5cb",
+  border: "1.5px solid #bfa074",
+  boxShadow:
+    "0 8px 22px rgba(35, 23, 13, 0.12), inset 0 0 0 3px rgba(243, 229, 203, 1), inset 0 0 0 4px rgba(150, 104, 33, 0.28)",
+  borderRadius: "2px",
+  display: "flex",
+  flexDirection: "column",
+  justifyContent: "space-between",
+  transition:
+    "transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease",
   "&:hover": {
-    transform: "translateY(-5px)",
-    background: alpha("#1e293b", 0.8),
-    boxShadow: `0 10px 30px -10px ${alpha(theme.palette.primary.main, 0.3)}`,
-    border: `1px solid ${alpha(theme.palette.primary.main, 0.3)}`,
+    transform: "translateY(-4px)",
+    borderColor: EARTH_PALETTE.cinnabar,
+    boxShadow:
+      "0 14px 30px rgba(35, 23, 13, 0.2), inset 0 0 0 3px rgba(243, 229, 203, 1), inset 0 0 0 4px rgba(184, 50, 30, 0.4)",
   },
 }))
 
-const IconWrapper = styled(Box)(({ theme }) => ({
-  width: 56,
-  height: 56,
-  borderRadius: "16px",
+const WaxSealIcon = styled(Box)(() => ({
+  width: 50,
+  height: 50,
+  borderRadius: "3px",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  background: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.2)} 0%, ${alpha(theme.palette.primary.dark, 0.4)} 100%)`,
-  color: theme.palette.primary.light,
-  marginBottom: theme.spacing(3),
-  border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
+  backgroundColor: EARTH_PALETTE.cinnabar,
+  color: EARTH_PALETTE.boneInk,
+  border: `1.5px solid ${EARTH_PALETTE.brassLight}`,
+  boxShadow: "0 4px 10px rgba(132, 32, 16, 0.35)",
 }))
-
-const FeatureTitle = styled(Typography)<{ component?: React.ElementType }>(
-  ({ theme }) => ({
-    fontWeight: 700,
-    marginBottom: theme.spacing(1.5),
-    color: "#fff",
-  })
-)
 
 const features = [
   {
-    icon: <FlashOn sx={{ fontSize: 28 }} />,
-    title: "Master the Art of Cinematic Combat",
+    reel: "REEL I",
+    icon: <Bolt sx={{ fontSize: 26 }} />,
+    title: "The Live Shot Counter",
     description:
-      "Real-time initiative tracking brings Hong Kong action movie excitement to your table. Manage complex fights with dynamic shot counters and dramatic timing.",
-    highlight: "Lightning-fast combat resolution",
+      "Feng Shui fights move in cinematic 3-shot beats, not rigid turns. Track every hero, boss, interrupt, and 3-shot dodge in real time without losing momentum.",
+    stamp: "Fast-Cut Initiative",
   },
   {
-    icon: <Timeline sx={{ fontSize: 28 }} />,
-    title: "Forge Legends Across Time",
+    reel: "REEL II",
+    icon: <DirectionsCarFilled sx={{ fontSize: 26 }} />,
+    title: "Breakneck Vehicle Chases",
     description:
-      "Create and manage characters across four distinct junctures: Ancient China, Colonial Hong Kong, Contemporary times, and the Cyberpunk future.",
-    highlight: "Cross-juncture character development",
+      "Narrow the gap, sideswipe, or ram war-rigs off mountain switchbacks. Built-in chase points, squeal, crunch, and driver-versus-pursuer showdowns.",
+    stamp: "Pursuit & Ramming",
   },
   {
-    icon: <SmartToy sx={{ fontSize: 28 }} />,
-    title: "AI-Powered Character Creation",
+    reel: "REEL III",
+    icon: <SportsKabaddi sx={{ fontSize: 26 }} />,
+    title: "Mook Hordes & Nemesis Bosses",
     description:
-      "Generate compelling characters instantly with AI assistance. From mysterious Shaolin monks to cybernetic street samurai, bring your vision to life.",
-    highlight: "Intelligent character generation",
+      "Sweep through dozens of nameless syndicate thugs with a single spinning kick, then burn Fortune dice when an ancient sorcerer steps from the smoke.",
+    stamp: "Schticks & Fortune",
   },
   {
-    icon: <Groups sx={{ fontSize: 28 }} />,
-    title: "Command Epic Encounters",
+    reel: "REEL IV",
+    icon: <TempleBuddhist sx={{ fontSize: 26 }} />,
+    title: "Sites, Factions & Chi Lines",
     description:
-      "Orchestrate massive battles with multiple factions, vehicles, and named characters. Keep track of complex relationships and allegiances.",
-    highlight: "Dynamic encounter management",
+      "Map sacred Feng Shui sites, rival secret societies, and cross-century conspiracies from the Ascended to the Eaters of the Lotus.",
+    stamp: "Living World Chronicle",
   },
   {
-    icon: <AutoAwesome sx={{ fontSize: 28 }} />,
-    title: "Unleash Ancient Powers",
+    reel: "REEL V",
+    icon: <AutoFixHigh sx={{ fontSize: 26 }} />,
+    title: "Instant Archetypes & Cast",
     description:
-      "Manage supernatural abilities, martial arts schticks, and cutting-edge technology. Balance mystical chi powers with modern weaponry.",
-    highlight: "Supernatural ability tracking",
+      "Pick classic Feng Shui 2 archetypes—Killer, Martial Artist, Scrappy Kid, Supernatural Creature—or improvise fresh NPCs mid-session when players go off-script.",
+    stamp: "Ready-to-Play Heroes",
   },
   {
-    icon: <SportsKabaddi sx={{ fontSize: 28 }} />,
-    title: "Rally Your Heroes",
+    reel: "REEL VI",
+    icon: <Groups sx={{ fontSize: 26 }} />,
+    title: "Around the Table or Remote",
     description:
-      "Coordinate parties, factions, and allies across multiple campaigns. Discord integration keeps your team connected for remote sessions.",
-    highlight: "Collaborative storytelling tools",
+      "Hand players a clean mobile combat view at the dining table, or sync rolls and shot alerts straight into Discord for long-distance crews.",
+    stamp: "Table & Discord Sync",
   },
 ]
 
 export function FeatureShowcase() {
   return (
-    <FeatureSection>
-      <Glow />
-      <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1 }}>
-        <Stack spacing={8} alignItems="center">
-          <Box textAlign="center" maxWidth="800px">
+    <MechanicsSection>
+      <Container maxWidth="lg">
+        <Stack spacing={7}>
+          {/* Editorial Parchment Header */}
+          <Box textAlign="center" sx={{ maxWidth: "780px", mx: "auto" }}>
+            <Typography
+              component="p"
+              sx={{
+                fontFamily: EARTH_FONTS.action,
+                fontSize: "0.86rem",
+                fontWeight: 700,
+                letterSpacing: "0.24em",
+                textTransform: "uppercase",
+                color: EARTH_PALETTE.cinnabar,
+                mb: 1,
+              }}
+            >
+              Choreographed for the Gamemaster&rsquo;s Screen
+            </Typography>
+
             <Typography
               variant="h2"
               component="h2"
-              gutterBottom
               sx={{
-                fontWeight: 800,
-                background: "linear-gradient(to right, #fff, #94a3b8)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
+                fontFamily: EARTH_FONTS.display,
+                fontWeight: 900,
+                fontSize: { xs: "2rem", sm: "2.7rem", md: "3.1rem" },
+                lineHeight: 1.14,
+                color: EARTH_PALETTE.parchmentInk,
+                mb: 2,
               }}
             >
-              Cinematic Adventures Await
+              Run the Table Like an Action Director
             </Typography>
+
             <Typography
               variant="h6"
               sx={{
-                color: "rgba(255,255,255,0.7)",
-                lineHeight: 1.6,
+                fontFamily: EARTH_FONTS.serif,
                 fontWeight: 400,
+                fontSize: { xs: "1.1rem", md: "1.24rem" },
+                lineHeight: 1.6,
+                color: "#4a3520",
               }}
             >
-              Everything you need to run epic Feng Shui 2 campaigns with the
-              flair and excitement of Hong Kong action cinema.
+              When glass shatters and forty triad hatchet-men pour through the
+              skylight, nobody wants to pause the movie for arithmetic. Chi War
+              handles the crunch so you can describe the stunts.
             </Typography>
           </Box>
 
-          <Grid container spacing={4}>
-            {features.map((feature, index) => (
-              <Grid size={{ xs: 12, md: 6, lg: 4 }} key={index}>
-                <GlassCard>
-                  <IconWrapper>{feature.icon}</IconWrapper>
+          <Grid container spacing={3.5}>
+            {features.map(feature => (
+              <Grid size={{ xs: 12, md: 6, lg: 4 }} key={feature.title}>
+                <ScrollLedgerCard>
+                  <Box>
+                    <Stack
+                      direction="row"
+                      justifyContent="space-between"
+                      alignItems="center"
+                      sx={{ mb: 2.5 }}
+                    >
+                      <WaxSealIcon>{feature.icon}</WaxSealIcon>
+                      <Typography
+                        component="span"
+                        sx={{
+                          fontFamily: EARTH_FONTS.action,
+                          fontSize: "0.78rem",
+                          fontWeight: 700,
+                          letterSpacing: "0.2em",
+                          color: "#7c5832",
+                        }}
+                      >
+                        {feature.reel}
+                      </Typography>
+                    </Stack>
 
-                  <FeatureTitle variant="h5" component="h3">
-                    {feature.title}
-                  </FeatureTitle>
+                    <Typography
+                      variant="h5"
+                      component="h3"
+                      sx={{
+                        fontFamily: EARTH_FONTS.display,
+                        fontWeight: 800,
+                        fontSize: "1.25rem",
+                        color: EARTH_PALETTE.parchmentInk,
+                        mb: 1.25,
+                      }}
+                    >
+                      {feature.title}
+                    </Typography>
 
-                  <Typography
-                    variant="body1"
-                    sx={{
-                      color: "rgba(255,255,255,0.6)",
-                      mb: 3,
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    {feature.description}
-                  </Typography>
+                    <Typography
+                      variant="body1"
+                      sx={{
+                        fontFamily: EARTH_FONTS.serif,
+                        fontSize: "1.05rem",
+                        lineHeight: 1.6,
+                        color: "#3f2c1a",
+                        mb: 3,
+                      }}
+                    >
+                      {feature.description}
+                    </Typography>
+                  </Box>
 
                   <Box
                     sx={{
-                      display: "inline-block",
-                      px: 1.5,
-                      py: 0.5,
-                      borderRadius: "6px",
-                      background: alpha("#38bdf8", 0.1), // Light blue tint
-                      border: `1px solid ${alpha("#38bdf8", 0.2)}`,
+                      pt: 1.5,
+                      borderTop: "1px dashed rgba(124, 88, 50, 0.38)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
                     }}
                   >
                     <Typography
                       variant="caption"
-                      fontWeight="bold"
-                      sx={{ color: "#38bdf8", letterSpacing: "0.5px" }}
+                      sx={{
+                        fontFamily: EARTH_FONTS.action,
+                        fontWeight: 700,
+                        fontSize: "0.78rem",
+                        letterSpacing: "0.14em",
+                        textTransform: "uppercase",
+                        color: EARTH_PALETTE.cinnabar,
+                      }}
                     >
-                      {feature.highlight.toUpperCase()}
+                      {feature.stamp}
                     </Typography>
+                    <Box
+                      component="span"
+                      aria-hidden="true"
+                      sx={{
+                        color: EARTH_PALETTE.brassDark,
+                        fontSize: "0.8rem",
+                      }}
+                    >
+                      &#10022;
+                    </Box>
                   </Box>
-                </GlassCard>
+                </ScrollLedgerCard>
               </Grid>
             ))}
           </Grid>
         </Stack>
       </Container>
-    </FeatureSection>
+    </MechanicsSection>
   )
 }

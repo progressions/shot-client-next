@@ -8,9 +8,9 @@ import { Dashboard } from "@/components/dashboard"
 import { MarketingLanding } from "@/components/marketing"
 
 export const metadata = {
-  title: "Chi War - Master Epic Cinematic Adventures",
+  title: "Chi War — Feng Shui 2 Cinematic Action Across Time",
   description:
-    "The ultimate Feng Shui 2 campaign management platform. Real-time combat, AI character generation, and cross-juncture storytelling await.",
+    "Kick down the doors of history. Run fast-cut Feng Shui 2 action movie campaigns across 690 AD sorcery, 1850s kung fu, neon Hong Kong gunfights, and 2056 wasteland road wars.",
 }
 
 export default async function HomePage() {

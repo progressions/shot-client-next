@@ -2,101 +2,98 @@
 
 import {
   Box,
+  Container,
   Typography,
   Button,
   Stack,
   Grid,
-  Paper,
-  Divider,
   useTheme,
   useMediaQuery,
 } from "@mui/material"
-import { styled, alpha } from "@mui/material/styles"
+import { styled } from "@mui/material/styles"
 import Link from "next/link"
 import Image from "next/image"
 import {
-  RocketLaunch,
+  LocalFireDepartment,
   Login,
   MenuBook,
-  ArrowForward,
+  Explore,
 } from "@mui/icons-material"
 import { MARKETING_IMAGES } from "@/lib/marketingImages"
+import {
+  EARTH_FONTS,
+  EARTH_PALETTE,
+  brassCornerBracketsSx,
+} from "./themeTokens"
 
-const SectionWrapper = styled(Box)(({ theme }) => ({
+const FinaleStage = styled(Box)(({ theme }) => ({
   position: "relative",
-  minHeight: "850px",
+  minHeight: "680px",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
   overflow: "hidden",
-  padding: theme.spacing(4),
+  padding: theme.spacing(9, 2),
+  backgroundColor: EARTH_PALETTE.obsidianUmber,
+  borderTop: `2px solid ${EARTH_PALETTE.brassBorderStrong}`,
   [theme.breakpoints.down("sm")]: {
-    padding: theme.spacing(2),
+    padding: theme.spacing(6, 2),
     minHeight: "auto",
   },
 }))
 
-const GlassCard = styled(Paper)(({ theme }) => ({
-  position: "relative",
-  zIndex: 2,
-  padding: theme.spacing(6, 8),
-  maxWidth: "900px",
-  width: "100%",
-  // Fully transparent - no glass effect
-  background: "transparent",
-  backdropFilter: "none",
-  borderRadius: theme.spacing(3),
-  border: "none",
-  boxShadow: "none",
-  color: "white",
-  [theme.breakpoints.down("md")]: {
-    padding: theme.spacing(4),
-  },
-}))
-
-const ActionButton = styled(Button)(({ theme }) => ({
-  padding: theme.spacing(1.5, 4),
-  fontSize: "1.1rem",
-  fontWeight: 600,
-  borderRadius: "50px", // Pill shape
-  textTransform: "none",
-  boxShadow: "0 4px 14px 0 rgba(0,0,0,0.3)",
-  transition: "all 0.2s ease-in-out",
+const CinnabarCTA = styled(Button)(({ theme }) => ({
+  fontFamily: EARTH_FONTS.action,
+  fontSize: "1.12rem",
+  fontWeight: 700,
+  letterSpacing: "0.08em",
+  textTransform: "uppercase",
+  padding: theme.spacing(1.75, 4.25),
+  borderRadius: "3px",
+  color: EARTH_PALETTE.boneInk,
+  background: `linear-gradient(180deg, ${EARTH_PALETTE.cinnabarBright} 0%, ${EARTH_PALETTE.cinnabar} 55%, ${EARTH_PALETTE.cinnabarDeep} 100%)`,
+  border: `1.5px solid ${EARTH_PALETTE.brassLight}`,
+  boxShadow:
+    "0 10px 28px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 226, 173, 0.35)",
+  transition: "transform 0.2s ease, filter 0.2s ease",
   "&:hover": {
     transform: "translateY(-2px)",
-    boxShadow: "0 6px 20px rgba(0,0,0,0.4)",
+    filter: "brightness(1.08)",
+    background: `linear-gradient(180deg, ${EARTH_PALETTE.cinnabarBright} 0%, ${EARTH_PALETTE.cinnabar} 40%, ${EARTH_PALETTE.cinnabarDeep} 100%)`,
   },
 }))
 
-const PrimaryButton = styled(ActionButton)(({ theme }) => ({
-  background: `linear-gradient(135deg, ${theme.palette.secondary.main} 0%, ${theme.palette.secondary.dark} 100%)`,
-  color: theme.palette.secondary.contrastText,
-  border: "1px solid rgba(255,255,255,0.2)",
+const BrassSecondaryCTA = styled(Button)(({ theme }) => ({
+  fontFamily: EARTH_FONTS.action,
+  fontSize: "1.08rem",
+  fontWeight: 600,
+  letterSpacing: "0.08em",
+  textTransform: "uppercase",
+  padding: theme.spacing(1.75, 3.75),
+  borderRadius: "3px",
+  color: EARTH_PALETTE.parchment,
+  backgroundColor: "rgba(20, 14, 9, 0.85)",
+  border: `1.5px solid ${EARTH_PALETTE.brass}`,
   "&:hover": {
-    background: `linear-gradient(135deg, ${theme.palette.secondary.light} 0%, ${theme.palette.secondary.main} 100%)`,
+    transform: "translateY(-2px)",
+    backgroundColor: "rgba(47, 33, 22, 0.94)",
+    borderColor: EARTH_PALETTE.brassLight,
+    color: "#ffffff",
   },
 }))
 
-const SecondaryButton = styled(ActionButton)(({ theme }) => ({
-  background: "rgba(0,0,0,0.6)",
-  color: "white",
-  border: `2px solid ${alpha("#fff", 0.5)}`,
-  "&:hover": {
-    background: alpha("#000", 0.8),
-    border: `2px solid ${theme.palette.secondary.main}`,
-  },
-}))
-
-const quickFeatures = [
+const tablePromises = [
   {
-    icon: <RocketLaunch sx={{ fontSize: 32, color: "secondary.main" }} />,
-    title: "Quick Setup",
-    description: "Create your first campaign in under 5 minutes",
+    icon: <Explore sx={{ fontSize: 28, color: EARTH_PALETTE.brassLight }} />,
+    title: "Set the Scene in Minutes",
+    description:
+      "Spin up a campaign, drop in archetypal heroes and mooks, and start the first firefight right away.",
   },
   {
-    icon: <MenuBook sx={{ fontSize: 32, color: "secondary.main" }} />,
-    title: "Learn Fast",
-    description: "Comprehensive documentation and tutorials",
+    icon: <MenuBook sx={{ fontSize: 28, color: EARTH_PALETTE.brassLight }} />,
+    title: "True to Feng Shui 2",
+    description:
+      "Built specifically around Swerve rolls, Shot costs, Fortune, Marks of Death, and cross-juncture play.",
   },
 ]
 
@@ -105,222 +102,244 @@ export function CallToAction() {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"))
 
   return (
-    <SectionWrapper>
-      {/* Background Image */}
+    <FinaleStage>
       <Image
         src={MARKETING_IMAGES.assets.eatersOfTheLotus}
-        alt="Eaters of the Lotus background"
+        alt="Sorcerous palace of the Eaters of the Lotus"
         fill
-        style={{ objectFit: "cover" }}
+        style={{ objectFit: "cover", objectPosition: "center 30%" }}
         quality={90}
-        priority
-        unoptimized // Using external CDN
+        unoptimized
       />
 
-      <GlassCard elevation={0}>
-        <Stack spacing={5} alignItems="center" textAlign="center">
-          {/* Header Section */}
-          <Box>
-            <Typography
-              variant={isMobile ? "h4" : "h2"}
-              component="h2"
+      {/* Torchlit temple vignette */}
+      <Box
+        sx={{
+          position: "absolute",
+          inset: 0,
+          background: `
+            radial-gradient(ellipse 75% 70% at 50% 50%, rgba(20, 14, 9, 0.62) 0%, rgba(18, 13, 9, 0.92) 85%),
+            linear-gradient(180deg, ${EARTH_PALETTE.obsidianUmber} 0%, rgba(18, 13, 9, 0.4) 20%, rgba(18, 13, 9, 0.72) 80%, ${EARTH_PALETTE.obsidianUmber} 100%)
+          `,
+          zIndex: 1,
+        }}
+      />
+
+      <Container maxWidth="md" sx={{ position: "relative", zIndex: 2 }}>
+        <Box
+          sx={{
+            ...brassCornerBracketsSx,
+            p: { xs: 3.5, sm: 5.5, md: 6.5 },
+            backgroundColor: "rgba(22, 15, 10, 0.84)",
+            border: `1px solid ${EARTH_PALETTE.brassBorderStrong}`,
+            boxShadow: "0 24px 64px rgba(0, 0, 0, 0.8)",
+            textAlign: "center",
+          }}
+        >
+          <Stack spacing={4} alignItems="center">
+            <Box>
+              <Typography
+                component="p"
+                sx={{
+                  fontFamily: EARTH_FONTS.action,
+                  fontSize: "0.84rem",
+                  fontWeight: 700,
+                  letterSpacing: "0.22em",
+                  textTransform: "uppercase",
+                  color: EARTH_PALETTE.brassLight,
+                  mb: 1.25,
+                }}
+              >
+                The Portals Are Open
+              </Typography>
+
+              <Typography
+                variant={isMobile ? "h4" : "h2"}
+                component="h2"
+                sx={{
+                  fontFamily: EARTH_FONTS.display,
+                  fontWeight: 900,
+                  lineHeight: 1.14,
+                  color: EARTH_PALETTE.boneInk,
+                  textShadow: "0 4px 16px rgba(0,0,0,0.9)",
+                  mb: 2,
+                }}
+              >
+                Gather Your Crew.{" "}
+                <Box component="span" sx={{ color: EARTH_PALETTE.brassLight }}>
+                  Light the Fuse.
+                </Box>
+              </Typography>
+
+              <Typography
+                variant="h6"
+                sx={{
+                  fontFamily: EARTH_FONTS.serif,
+                  fontWeight: 400,
+                  fontSize: { xs: "1.08rem", md: "1.22rem" },
+                  lineHeight: 1.6,
+                  color: EARTH_PALETTE.parchment,
+                  maxWidth: 620,
+                  mx: "auto",
+                }}
+              >
+                The Eaters of the Lotus are marshaling sorcerers in 690 AD, the
+                Architects are wiring skyscrapers in Hong Kong, and only your
+                band of unlikely heroes stands in the way.
+              </Typography>
+            </Box>
+
+            <Grid
+              container
+              spacing={3}
               sx={{
-                fontWeight: 800,
-                letterSpacing: "-0.02em",
-                mb: 2,
-                color: "#fff",
-                textShadow:
-                  "0 4px 12px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.6)",
+                py: 2.5,
+                borderTop: `1px solid ${EARTH_PALETTE.brassBorder}`,
+                borderBottom: `1px solid ${EARTH_PALETTE.brassBorder}`,
+                textAlign: "left",
               }}
             >
-              Your Epic Adventure Awaits
-            </Typography>
+              {tablePromises.map(promise => (
+                <Grid size={{ xs: 12, sm: 6 }} key={promise.title}>
+                  <Stack direction="row" spacing={2} alignItems="flex-start">
+                    <Box
+                      sx={{
+                        p: 1.25,
+                        borderRadius: "2px",
+                        backgroundColor: "rgba(184, 50, 30, 0.24)",
+                        border: `1px solid ${EARTH_PALETTE.brassBorder}`,
+                        display: "flex",
+                      }}
+                    >
+                      {promise.icon}
+                    </Box>
+                    <Box>
+                      <Typography
+                        variant="subtitle1"
+                        sx={{
+                          fontFamily: EARTH_FONTS.display,
+                          fontWeight: 800,
+                          color: EARTH_PALETTE.boneInk,
+                          mb: 0.5,
+                        }}
+                      >
+                        {promise.title}
+                      </Typography>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          fontFamily: EARTH_FONTS.serif,
+                          fontSize: "0.98rem",
+                          lineHeight: 1.5,
+                          color: EARTH_PALETTE.sandstoneText,
+                        }}
+                      >
+                        {promise.description}
+                      </Typography>
+                    </Box>
+                  </Stack>
+                </Grid>
+              ))}
+            </Grid>
 
-            <Typography
-              variant="h6"
-              sx={{
-                color: "#fff",
-                maxWidth: 600,
-                mx: "auto",
-                lineHeight: 1.6,
-                fontWeight: 400,
-                textShadow: "0 2px 8px rgba(0,0,0,0.9)",
-              }}
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              spacing={2.5}
+              width="100%"
+              justifyContent="center"
             >
-              The ultimate Feng Shui 2 campaign management platform. Real-time
-              combat, AI character generation, and cross-juncture storytelling
-              await.
-            </Typography>
-          </Box>
-
-          <Divider flexItem sx={{ borderColor: "rgba(255,255,255,0.2)" }} />
-
-          {/* Features - Now inline/cleaner */}
-          <Grid container spacing={4} justifyContent="center">
-            {quickFeatures.map((feature, index) => (
-              <Grid size={{ xs: 12, sm: 6 }} key={index}>
-                <Stack
-                  direction="row"
-                  spacing={2}
-                  alignItems="center"
-                  justifyContent={{ xs: "flex-start", sm: "center" }}
-                  sx={{
-                    p: 1,
-                    textAlign: "left",
-                  }}
+              <Link
+                href="/register"
+                passHref
+                style={{
+                  textDecoration: "none",
+                  width: isMobile ? "100%" : "auto",
+                }}
+              >
+                <CinnabarCTA
+                  variant="contained"
+                  size="large"
+                  startIcon={<LocalFireDepartment />}
+                  fullWidth={isMobile}
                 >
-                  <Box
-                    sx={{
-                      p: 1.5,
-                      borderRadius: "12px",
-                      background: alpha(theme.palette.secondary.main, 0.2), // Increased visibility
-                      display: "flex",
-                      border: `1px solid ${alpha(theme.palette.secondary.main, 0.4)}`,
-                      boxShadow: "0 4px 8px rgba(0,0,0,0.5)",
-                    }}
-                  >
-                    {feature.icon}
-                  </Box>
-                  <Box>
-                    <Typography
-                      variant="h6"
-                      fontWeight="bold"
-                      sx={{
-                        mb: 0.5,
-                        color: "#fff",
-                        textShadow: "0 2px 4px rgba(0,0,0,0.9)",
-                      }}
-                    >
-                      {feature.title}
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        color: "rgba(255,255,255,0.95)",
-                        textShadow: "0 1px 3px rgba(0,0,0,0.9)",
-                      }}
-                    >
-                      {feature.description}
-                    </Typography>
-                  </Box>
-                </Stack>
-              </Grid>
-            ))}
-          </Grid>
+                  Start a New Campaign
+                </CinnabarCTA>
+              </Link>
 
-          {/* Main Actions */}
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={2}
-            width="100%"
-            justifyContent="center"
-            sx={{ pt: 2 }}
-          >
-            <Link href="/register" passHref style={{ textDecoration: "none" }}>
-              <PrimaryButton
-                variant="contained"
-                size="large"
-                endIcon={<ArrowForward />}
-                fullWidth={isMobile}
+              <Link
+                href="/login"
+                passHref
+                style={{
+                  textDecoration: "none",
+                  width: isMobile ? "100%" : "auto",
+                }}
               >
-                Start Your Legendary Campaign
-              </PrimaryButton>
-            </Link>
+                <BrassSecondaryCTA
+                  variant="outlined"
+                  size="large"
+                  startIcon={<Login />}
+                  fullWidth={isMobile}
+                >
+                  Sign In to Chi War
+                </BrassSecondaryCTA>
+              </Link>
+            </Stack>
 
-            <Link href="/login" passHref style={{ textDecoration: "none" }}>
-              <SecondaryButton
-                variant="outlined"
-                size="large"
-                startIcon={<Login />}
-                fullWidth={isMobile}
-              >
-                Already a Hero? Login
-              </SecondaryButton>
-            </Link>
-          </Stack>
-
-          {/* Footer Links */}
-          <Stack
-            spacing={2}
-            alignItems="center"
-            sx={{
-              pt: 2,
-              borderTop: "1px solid rgba(255,255,255,0.2)",
-              width: "100%",
-            }}
-          >
             <Stack
               direction={{ xs: "column", sm: "row" }}
               spacing={{ xs: 1, sm: 3 }}
               alignItems="center"
+              justifyContent="center"
             >
-              <Link href="/documentation" passHref>
-                <Button
-                  size="small"
-                  sx={{
-                    color: "#fff",
-                    textShadow: "0 1px 3px rgba(0,0,0,0.9)",
-                    "&:hover": { color: "white", textDecoration: "underline" },
-                  }}
+              {[
+                { label: "Field Manual & Docs", href: "/documentation" },
+                { label: "Support", href: "/support" },
+                { label: "About Chi War", href: "/about" },
+              ].map((nav, index) => (
+                <Stack
+                  key={nav.href}
+                  direction="row"
+                  spacing={3}
+                  alignItems="center"
                 >
-                  Explore Documentation
-                </Button>
-              </Link>
-
-              {!isMobile && (
-                <Typography sx={{ color: "rgba(255,255,255,0.6)" }}>
-                  •
-                </Typography>
-              )}
-
-              <Link href="/support" passHref>
-                <Button
-                  size="small"
-                  sx={{
-                    color: "#fff",
-                    textShadow: "0 1px 3px rgba(0,0,0,0.9)",
-                    "&:hover": { color: "white", textDecoration: "underline" },
-                  }}
-                >
-                  Get Support
-                </Button>
-              </Link>
-
-              {!isMobile && (
-                <Typography sx={{ color: "rgba(255,255,255,0.6)" }}>
-                  •
-                </Typography>
-              )}
-
-              <Link href="/about" passHref>
-                <Button
-                  size="small"
-                  sx={{
-                    color: "#fff",
-                    textShadow: "0 1px 3px rgba(0,0,0,0.9)",
-                    "&:hover": { color: "white", textDecoration: "underline" },
-                  }}
-                >
-                  Learn About Chi War
-                </Button>
-              </Link>
+                  <Link
+                    href={nav.href}
+                    passHref
+                    style={{ textDecoration: "none" }}
+                  >
+                    <Typography
+                      component="span"
+                      sx={{
+                        fontFamily: EARTH_FONTS.action,
+                        fontSize: "0.82rem",
+                        letterSpacing: "0.14em",
+                        textTransform: "uppercase",
+                        color: EARTH_PALETTE.sandstoneText,
+                        transition: "color 0.15s ease",
+                        "&:hover": { color: EARTH_PALETTE.brassLight },
+                      }}
+                    >
+                      {nav.label}
+                    </Typography>
+                  </Link>
+                  {!isMobile && index < 2 && (
+                    <Box
+                      component="span"
+                      aria-hidden="true"
+                      sx={{
+                        color: EARTH_PALETTE.brassDark,
+                        fontSize: "0.7rem",
+                      }}
+                    >
+                      &#9670;
+                    </Box>
+                  )}
+                </Stack>
+              ))}
             </Stack>
-
-            <Typography
-              variant="body2"
-              sx={{
-                color: "rgba(255,255,255,0.9)",
-                fontStyle: "italic",
-                fontSize: "0.85rem",
-                textShadow: "0 1px 3px rgba(0,0,0,0.9)",
-              }}
-            >
-              &ldquo;Master the Art of Cinematic Combat. Forge Legends Across
-              Time.&rdquo;
-            </Typography>
           </Stack>
-        </Stack>
-      </GlassCard>
-    </SectionWrapper>
+        </Box>
+      </Container>
+    </FinaleStage>
   )
 }

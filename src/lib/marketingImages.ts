@@ -41,12 +41,12 @@ export const PLACEHOLDER_BLUR = {
 
 // Fallback gradient styles for missing images
 export const FALLBACK_GRADIENTS = {
-  hero: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-  ancient: "linear-gradient(135deg, #d4af37 0%, #8b4513 100%)",
-  past: "linear-gradient(135deg, #4a5d23 0%, #8b4513 100%)",
-  modern: "linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)",
-  future: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-  default: "linear-gradient(135deg, #ff8f00 0%, #f50057 100%)",
+  hero: "linear-gradient(135deg, #2a180d 0%, #842010 100%)",
+  ancient: "linear-gradient(135deg, #966821 0%, #5c2014 100%)",
+  past: "linear-gradient(135deg, #4a4020 0%, #7a3e18 100%)",
+  modern: "linear-gradient(135deg, #2c2219 0%, #5e4324 100%)",
+  future: "linear-gradient(135deg, #4f2412 0%, #1c140e 100%)",
+  default: "linear-gradient(135deg, #b8321e 0%, #3b2414 100%)",
 }
 
 interface ImageWithFallback {

@@ -1,135 +1,218 @@
 "use client"
 
-import { Box, Container, Typography, Stack, Chip } from "@mui/material"
-import { styled, alpha } from "@mui/material/styles"
+import { Box, Container, Typography, Stack } from "@mui/material"
+import { styled } from "@mui/material/styles"
 import Image from "next/image"
 import { MARKETING_IMAGES } from "@/lib/marketingImages"
+import { EARTH_FONTS, EARTH_PALETTE } from "./themeTokens"
 
-const GallerySection = styled(Box)(({ theme }) => ({
-  padding: theme.spacing(12, 0),
-  background: "#0f172a", // Dark slate
+const StoryboardSection = styled(Box)(({ theme }) => ({
+  padding: theme.spacing(11, 0),
+  backgroundColor: EARTH_PALETTE.smokedTimber,
+  backgroundImage: `linear-gradient(180deg, ${EARTH_PALETTE.obsidianUmber} 0%, ${EARTH_PALETTE.smokedTimber} 100%)`,
+  borderBottom: `1px solid ${EARTH_PALETTE.brassBorder}`,
   position: "relative",
 }))
 
-const ScreenshotCard = styled(Box)(({ theme }) => ({
+const StoryboardFrame = styled(Box)(() => ({
   overflow: "hidden",
-  borderRadius: theme.spacing(3),
-  background: alpha("#1e293b", 0.4),
-  backdropFilter: "blur(10px)",
-  border: `1px solid ${alpha("#fff", 0.05)}`,
-  transition: "all 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
+  borderRadius: "3px",
+  backgroundColor: EARTH_PALETTE.kilnTerracotta,
+  border: `1.5px solid ${EARTH_PALETTE.brassBorder}`,
+  boxShadow: "0 18px 40px rgba(0, 0, 0, 0.65)",
   height: "100%",
   display: "flex",
   flexDirection: "column",
+  transition: "transform 0.3s ease, border-color 0.3s ease",
   "&:hover": {
-    transform: "translateY(-8px)",
-    boxShadow: `0 20px 40px -5px ${alpha("#000", 0.4)}`,
-    border: `1px solid ${alpha(theme.palette.primary.main, 0.3)}`,
+    transform: "translateY(-5px)",
+    borderColor: EARTH_PALETTE.brassLight,
   },
 }))
 
 const screenshots = [
   {
-    imageUrl: MARKETING_IMAGES.screenshots.dashboard,
-    title: "Campaign Dashboard",
-    description: "Central command for managing your entire campaign",
-    features: ["Real-time updates", "Quick navigation", "Campaign overview"],
-  },
-  {
-    imageUrl: MARKETING_IMAGES.screenshots.characterSheet,
-    title: "Character Sheet Interface",
-    description: "Comprehensive character management with cinematic flair",
-    features: ["Attribute tracking", "Schtick management", "Gear inventory"],
-  },
-  {
+    scene: "SCENE 01 // LIVE FIGHT TRACKER",
     imageUrl: MARKETING_IMAGES.screenshots.combat,
-    title: "Live Combat Session",
-    description: "Dynamic encounter management in real-time",
-    features: ["Initiative tracking", "Action resolution", "Multi-participant"],
+    title: "The Shot Counter in Full Flight",
+    description:
+      "Watch initiative count down tick by tick as heroes spend shots, apply wounds and impairments, and trigger schticks mid-brawl.",
+    notes: [
+      "Shot-by-shot countdown",
+      "Wounds & Marks of Death",
+      "Multi-target attacks",
+    ],
   },
   {
+    scene: "SCENE 02 // HERO DOSSIER",
+    imageUrl: MARKETING_IMAGES.screenshots.characterSheet,
+    title: "Cinematic Character Sheets",
+    description:
+      "Action Values, Fortune pools, martial arts schticks, and signature weapons laid out cleanly for fast mid-fight reference.",
+    notes: ["Action Values & Skills", "Schtick cards", "Signature arsenal"],
+  },
+  {
+    scene: "SCENE 03 // THE WAR ROOM",
+    imageUrl: MARKETING_IMAGES.screenshots.dashboard,
+    title: "Campaign Command & Plot Web",
+    description:
+      "Keep active fights, rival factions, attuned Feng Shui sites, and your cast of PCs and villains one click away.",
+    notes: ["Active encounters", "Parties & factions", "Cross-era sites"],
+  },
+  {
+    scene: "SCENE 04 // CASTING CALL",
     imageUrl: MARKETING_IMAGES.screenshots.aiGeneration,
-    title: "AI Character Generation",
-    description: "Intelligent character creation with backstory generation",
-    features: ["AI assistance", "Visual generation", "Instant backstories"],
+    title: "Improvised Allies & Foils",
+    description:
+      "Flesh out unexpected recurring rivals, portraits, and melodramatic hooks whenever the story swerves into a new juncture.",
+    notes: ["Instant NPCs", "Portrait framing", "Melodramatic hooks"],
   },
 ]
 
 export function ScreenshotGallery() {
   return (
-    <GallerySection>
+    <StoryboardSection>
       <Container maxWidth="xl">
-        <Stack spacing={8}>
-          <Box textAlign="center">
+        <Stack spacing={7}>
+          <Box textAlign="center" sx={{ maxWidth: "780px", mx: "auto" }}>
+            <Typography
+              component="p"
+              sx={{
+                fontFamily: EARTH_FONTS.action,
+                fontSize: "0.86rem",
+                fontWeight: 600,
+                letterSpacing: "0.24em",
+                textTransform: "uppercase",
+                color: EARTH_PALETTE.brassLight,
+                mb: 1,
+              }}
+            >
+              Inside the Screening Room
+            </Typography>
+
             <Typography
               variant="h2"
               component="h2"
-              gutterBottom
               sx={{
+                fontFamily: EARTH_FONTS.display,
                 fontWeight: 800,
-                background: "linear-gradient(to right, #fff, #94a3b8)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
+                fontSize: { xs: "2rem", sm: "2.7rem", md: "3.1rem" },
+                lineHeight: 1.15,
+                color: EARTH_PALETTE.boneInk,
+                mb: 2,
               }}
             >
-              See Chi War in Action
+              Built for Fast Nights at the Table
             </Typography>
+
             <Typography
               variant="h6"
               sx={{
-                maxWidth: 800,
-                mx: "auto",
-                color: "rgba(255,255,255,0.7)",
+                fontFamily: EARTH_FONTS.serif,
                 fontWeight: 400,
+                fontSize: { xs: "1.08rem", md: "1.2rem" },
+                lineHeight: 1.6,
+                color: EARTH_PALETTE.sandstoneText,
               }}
             >
-              Explore the intuitive interface designed for cinematic
-              storytelling and seamless campaign management.
+              Warm, legible dark-room screens designed to sit beside dice trays,
+              character folios, and late-night tea.
             </Typography>
           </Box>
 
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+              gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
               gap: 4,
             }}
           >
-            {screenshots.map((screenshot, index) => (
-              <ScreenshotCard key={index}>
+            {screenshots.map(item => (
+              <StoryboardFrame key={item.scene}>
+                {/* Film Slate Top Strip */}
+                <Box
+                  sx={{
+                    px: 2.5,
+                    py: 1,
+                    backgroundColor: EARTH_PALETTE.obsidianUmber,
+                    borderBottom: `1px solid ${EARTH_PALETTE.brassBorder}`,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <Typography
+                    component="span"
+                    sx={{
+                      fontFamily: EARTH_FONTS.action,
+                      fontSize: "0.76rem",
+                      fontWeight: 600,
+                      letterSpacing: "0.18em",
+                      color: EARTH_PALETTE.brassLight,
+                    }}
+                  >
+                    {item.scene}
+                  </Typography>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      gap: 0.75,
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: 7,
+                        height: 7,
+                        borderRadius: "50%",
+                        backgroundColor: EARTH_PALETTE.cinnabarBright,
+                      }}
+                    />
+                    <Box
+                      sx={{
+                        width: 7,
+                        height: 7,
+                        borderRadius: "50%",
+                        backgroundColor: EARTH_PALETTE.brass,
+                      }}
+                    />
+                  </Box>
+                </Box>
+
+                {/* Screenshot Viewport */}
                 <Box
                   position="relative"
                   sx={{
-                    aspectRatio: "16/9",
-                    backgroundColor: "#000",
+                    aspectRatio: "16 / 9",
+                    backgroundColor: "#0c0906",
                     overflow: "hidden",
-                    borderBottom: `1px solid ${alpha("#fff", 0.05)}`,
+                    borderBottom: `1px solid ${EARTH_PALETTE.brassBorder}`,
                   }}
                 >
                   <Image
-                    src={screenshot.imageUrl}
-                    alt={screenshot.title}
+                    src={item.imageUrl}
+                    alt={item.title}
                     fill
                     style={{
                       objectFit: "cover",
-                      objectPosition: "center",
+                      objectPosition: "center top",
                     }}
-                    sizes="(max-width: 768px) 100vw, 50vw"
+                    sizes="(max-width: 900px) 100vw, 50vw"
                     unoptimized
                   />
                   <Box
                     sx={{
                       position: "absolute",
                       inset: 0,
-                      background:
-                        "linear-gradient(to top, rgba(15, 23, 42, 0.8) 0%, transparent 40%)",
+                      boxShadow: "inset 0 0 28px rgba(18, 13, 9, 0.55)",
+                      pointerEvents: "none",
                     }}
                   />
                 </Box>
 
+                {/* Storyboard Caption */}
                 <Box
                   sx={{
-                    p: 4,
+                    p: { xs: 3, sm: 3.5 },
                     flexGrow: 1,
                     display: "flex",
                     flexDirection: "column",
@@ -137,49 +220,70 @@ export function ScreenshotGallery() {
                 >
                   <Typography
                     variant="h5"
-                    gutterBottom
-                    fontWeight="bold"
-                    sx={{ color: "#fff" }}
+                    component="h3"
+                    sx={{
+                      fontFamily: EARTH_FONTS.display,
+                      fontWeight: 800,
+                      fontSize: "1.3rem",
+                      color: EARTH_PALETTE.boneInk,
+                      mb: 1,
+                    }}
                   >
-                    {screenshot.title}
+                    {item.title}
                   </Typography>
 
                   <Typography
                     variant="body1"
-                    sx={{ color: "rgba(255,255,255,0.6)", mb: 3, flexGrow: 1 }}
+                    sx={{
+                      fontFamily: EARTH_FONTS.serif,
+                      fontSize: "1.05rem",
+                      lineHeight: 1.6,
+                      color: EARTH_PALETTE.sandstoneText,
+                      mb: 2.5,
+                      flexGrow: 1,
+                    }}
                   >
-                    {screenshot.description}
+                    {item.description}
                   </Typography>
 
-                  <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
-                    {screenshot.features.map((feature, featureIndex) => (
-                      <Chip
-                        key={featureIndex}
-                        label={feature}
-                        size="small"
+                  <Stack
+                    direction="row"
+                    spacing={1.25}
+                    flexWrap="wrap"
+                    useFlexGap
+                  >
+                    {item.notes.map(note => (
+                      <Box
+                        key={note}
                         sx={{
-                          background: alpha("#fff", 0.1),
-                          color: "rgba(255,255,255,0.8)",
-                          border: `1px solid ${alpha("#fff", 0.1)}`,
-                          "&:hover": { background: alpha("#fff", 0.2) },
+                          px: 1.25,
+                          py: 0.4,
+                          backgroundColor: "rgba(18, 13, 9, 0.7)",
+                          border: `1px solid ${EARTH_PALETTE.brassSubtle}`,
+                          borderRadius: "2px",
                         }}
-                      />
+                      >
+                        <Typography
+                          component="span"
+                          sx={{
+                            fontFamily: EARTH_FONTS.action,
+                            fontSize: "0.74rem",
+                            letterSpacing: "0.1em",
+                            textTransform: "uppercase",
+                            color: EARTH_PALETTE.parchment,
+                          }}
+                        >
+                          {note}
+                        </Typography>
+                      </Box>
                     ))}
                   </Stack>
                 </Box>
-              </ScreenshotCard>
+              </StoryboardFrame>
             ))}
-          </Box>
-
-          <Box textAlign="center">
-            <Typography variant="body1" sx={{ color: "rgba(255,255,255,0.5)" }}>
-              Experience the full power and elegance of the Chi War interface.
-              <br />
-              Where intuitive design meets Hong Kong action cinema aesthetics.
-            </Typography>
           </Box>
         </Stack>
       </Container>
-    </GallerySection>
+    </StoryboardSection>
   )
 }
