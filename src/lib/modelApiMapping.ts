@@ -1,13 +1,5 @@
 import type { AxiosResponse } from "axios"
 
-// Type for a record from the API
-interface ApiRecord {
-  id: number | string
-  name?: string
-  title?: string
-  [key: string]: unknown
-}
-
 // Type for the client instance from useClient
 // Using a minimal interface to avoid circular dependencies
 interface ClientInstance {
@@ -126,27 +118,6 @@ export const modelApiMethods: Record<
   Campaigns: (client, filters) => client.getCampaigns(filters),
 }
 
-// Transform generic filters to API-specific parameters
-// This handles cases like character_id, campaign_id, etc.
-export function transformFiltersForModel(
-  model: string,
-  filters: Record<string, unknown>
-): Record<string, unknown> {
-  const transformed = { ...filters }
-
-  // Remove any empty string values
-  Object.keys(transformed).forEach(key => {
-    if (transformed[key] === "") {
-      delete transformed[key]
-    }
-  })
-
-  // Model-specific transformations can be added here
-  // For example, if certain models need special parameter names
-
-  return transformed
-}
-
 // Get the appropriate API method for a model
 export function getApiMethodForModel(
   model: string
@@ -164,7 +135,3 @@ export function getApiMethodForModel(
   const modelLower = model.toLowerCase()
   return modelApiMethods[modelLower] || null
 }
-
-// Ensure all methods are preserved during compilation by explicitly referencing them
-// This prevents tree-shaking from removing "unused" methods
-export const preservedMethods = Object.values(modelApiMethods)

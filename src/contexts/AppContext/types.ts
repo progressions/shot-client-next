@@ -11,7 +11,7 @@ import type { ActionDispatch } from "react"
 import type { Client } from "@/lib"
 import type { User, Campaign, CampaignCableData } from "@/types"
 import type { UserStateAction, UserStateType } from "@/reducers"
-import type { Subscription } from "@rails/actioncable"
+import type { ChannelSubscription } from "@/lib/client/websocketClient"
 
 /**
  * Callback function for entity update subscriptions.
@@ -72,7 +72,7 @@ export interface AppContextType {
   campaign: Campaign | null
   /** WebSocket subscription for real-time campaign updates */
   subscription:
-    | Subscription
+    | ChannelSubscription
     | { disconnect?: () => void; unsubscribe?: () => void }
     | null
   /** Latest data received from campaign WebSocket channel */

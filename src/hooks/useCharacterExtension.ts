@@ -11,10 +11,10 @@
 
 import { useState, useEffect, useCallback, useRef } from "react"
 import type { Character, CableData } from "@/types"
-import type { Subscription } from "@rails/actioncable"
+import type { ChannelSubscription } from "@/lib/client/websocketClient"
 
 type ChannelSub =
-  | (Subscription & { disconnect?: () => void })
+  | ChannelSubscription
   | { disconnect?: () => void; unsubscribe?: () => void }
 
 function cleanupSub(sub: ChannelSub | null) {

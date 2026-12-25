@@ -454,23 +454,6 @@ export function initializeAttackerProperties({
 }
 
 /**
- * Calculate attack value with impairments
- */
-export const calculateAttackWithImpairments = (
-  baseAttack: number,
-  attacker?: Character
-): number => {
-  if (!attacker) return baseAttack
-
-  // Apply impairments
-  if (attacker.impairments > 0) {
-    return baseAttack - attacker.impairments
-  }
-
-  return baseAttack
-}
-
-/**
  * Calculate wounds based on attack outcome
  */
 export const calculateWounds = (

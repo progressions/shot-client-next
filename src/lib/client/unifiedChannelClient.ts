@@ -1,14 +1,9 @@
 /**
  * Unified Channel Client
  *
- * Provides a consistent API for WebSocket channels that works with both:
- * - Rails ActionCable (shot-server)
- * - Phoenix Channels (shot-elixir)
- *
- * This allows the frontend to support both backends without code changes.
+ * Provides a consistent API for Phoenix Channels WebSocket connections (shot-elixir).
  */
 
-import { createConsumer, Consumer } from "@rails/actioncable"
 import { Socket, Channel } from "phoenix"
 
 export type ChannelCallback = (data: unknown) => void
@@ -30,40 +25,6 @@ export interface UnifiedChannelClient {
     options: ChannelOptions
   ) => UnifiedChannel
   disconnect: () => void
-}
-
-/**
- * ActionCable implementation (for Rails backend)
- */
-class ActionCableClient implements UnifiedChannelClient {
-  private consumer: Consumer
-
-  constructor(websocketUrl: string) {
-    this.consumer = createConsumer(websocketUrl)
-  }
-
-  subscribe(
-    channelName: string,
-    params: Record<string, unknown>,
-    options: ChannelOptions
-  ): UnifiedChannel {
-    const subscription = this.consumer.subscriptions.create(
-      { channel: channelName, ...params },
-      {
-        connected: options.connected || (() => {}),
-        disconnected: options.disconnected || (() => {}),
-        received: options.received,
-      }
-    )
-
-    return {
-      disconnect: () => subscription.unsubscribe(),
-    }
-  }
-
-  disconnect(): void {
-    this.consumer.disconnect()
-  }
 }
 
 interface TopicEntry {
@@ -243,36 +204,11 @@ class PhoenixChannelClient implements UnifiedChannelClient {
 }
 
 /**
- * Factory function that creates the appropriate client based on backend type
+ * Factory function that creates a Phoenix Channels client
  */
 export function createUnifiedChannelClient(
   websocketUrl: string,
-  token: string,
-  backendType: "rails" | "phoenix" = "rails"
+  token: string
 ): UnifiedChannelClient {
-  if (backendType === "phoenix") {
-    return new PhoenixChannelClient(websocketUrl, token)
-  }
-
-  // Default to ActionCable for backwards compatibility
-  return new ActionCableClient(websocketUrl)
-}
-
-/**
- * Detect backend type from environment or URL
- */
-export function detectBackendType(): "rails" | "phoenix" {
-  const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || ""
-  const websocketUrl = process.env.NEXT_PUBLIC_WEBSOCKET_URL || ""
-
-  // Check if using Elixir backend (port 4002) or Phoenix-specific env var
-  if (
-    serverUrl.includes(":4002") ||
-    websocketUrl.includes(":4002") ||
-    process.env.NEXT_PUBLIC_BACKEND_TYPE === "phoenix"
-  ) {
-    return "phoenix"
-  }
-
-  return "rails"
+  return new PhoenixChannelClient(websocketUrl, token)
 }

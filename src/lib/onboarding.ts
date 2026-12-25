@@ -88,53 +88,6 @@ export const ONBOARDING_MILESTONES: OnboardingMilestone[] = [
 ]
 
 /**
- * Get the current milestone based on onboarding progress
- */
-export function getCurrentMilestone(
-  progress: OnboardingProgress
-): OnboardingMilestone | null {
-  if (progress.onboarding_complete) {
-    return null
-  }
-
-  // If no campaign created yet, always show campaign milestone
-  if (!progress.first_campaign_created_at) {
-    return ONBOARDING_MILESTONES[0]
-  }
-
-  // If campaign created but not activated, show activation milestone
-  if (
-    progress.first_campaign_created_at &&
-    !progress.first_campaign_activated_at
-  ) {
-    return ONBOARDING_MILESTONES[1] // activate-campaign milestone
-  }
-
-  // Find the next uncompleted milestone
-  return (
-    ONBOARDING_MILESTONES.find(milestone => {
-      const timestampField = milestone.timestampField
-      return !progress[timestampField]
-    }) || null
-  )
-}
-
-/**
- * Get milestones relevant to the current page
- */
-export function getMilestonesForPage(
-  currentPath: string
-): OnboardingMilestone[] {
-  return ONBOARDING_MILESTONES.filter(milestone =>
-    milestone.targetPages.some(
-      page =>
-        page === currentPath ||
-        currentPath.match(new RegExp(page.replace(/\[.*?\]/g, "[^/]+")))
-    )
-  )
-}
-
-/**
  * Check if the current page is relevant for the given milestone
  */
 export function isRelevantPage(

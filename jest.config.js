@@ -26,7 +26,7 @@ const customJestConfig = {
   coverageReporters: ["text", "lcov", "html"],
   testTimeout: 15000,
   transformIgnorePatterns: [
-    "node_modules/(?!(.*\\.mjs$|@rails/actioncable|axios|uuid))",
+    "node_modules/(?!(.*\\.mjs$|axios|uuid))",
   ],
   maxWorkers: "50%",
   workerIdleMemoryLimit: "512MB",

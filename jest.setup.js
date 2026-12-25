@@ -82,61 +82,6 @@ jest.mock("axios", () => ({
   delete: jest.fn(() => Promise.resolve({ data: {} })),
 }))
 
-// Enhanced @rails/actioncable mock for context testing
-jest.mock("@rails/actioncable", () => ({
-  createConsumer: jest.fn((url) => {
-    const subscriptions = new Map()
-    const consumer = {
-      url,
-      subscriptions: {
-        create: jest.fn((channelName, callbacks = {}) => {
-          const subscription = {
-            identifier: JSON.stringify(channelName),
-            unsubscribe: jest.fn(() => {
-              subscriptions.delete(subscription.identifier)
-            }),
-            send: jest.fn(),
-            perform: jest.fn(),
-            // Store callbacks for manual triggering in tests
-            _callbacks: callbacks,
-            // Helper to trigger callbacks manually in tests
-            _trigger: (callbackName, data) => {
-              if (callbacks[callbackName]) {
-                callbacks[callbackName](data)
-              }
-            },
-          }
-          
-          subscriptions.set(subscription.identifier, subscription)
-          
-          // Auto-trigger connected callback after subscription
-          setTimeout(() => {
-            if (callbacks.connected) {
-              callbacks.connected()
-            }
-          }, 0)
-          
-          return subscription
-        }),
-        // Helper to get subscription for testing
-        _getSubscription: (channelName) => {
-          return subscriptions.get(JSON.stringify(channelName))
-        },
-        _getAllSubscriptions: () => Array.from(subscriptions.values()),
-      },
-      // Consumer connection state for testing
-      _connected: true,
-      _connect: jest.fn(),
-      _disconnect: jest.fn(),
-    }
-    
-    // Store consumer instance for test access
-    global._mockActionCableConsumer = consumer
-    
-    return consumer
-  }),
-}))
-
 // Mock lodash.debounce
 jest.mock("lodash.debounce", () => jest.fn((fn) => fn))
 
