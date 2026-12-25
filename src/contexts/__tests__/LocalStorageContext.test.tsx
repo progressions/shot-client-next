@@ -359,34 +359,6 @@ describe("LocalStorageProvider", () => {
     })
   })
 
-  describe("server-side rendering (SSR) handling", () => {
-    let originalWindow: (Window & typeof globalThis) | undefined
-
-    beforeEach(() => {
-      // Store original window and remove it to simulate SSR
-      originalWindow = global.window
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      delete (global as any).window
-    })
-
-    afterEach(() => {
-      // Restore original window
-      if (originalWindow) {
-        global.window = originalWindow
-      }
-    })
-
-    it.skip("handles saveLocally gracefully when window is undefined", () => {
-      // Skipped: Cannot easily mock window in jsdom environment while rendering React components
-      // The actual SSR behavior is tested through the globalThis.window check in the implementation
-    })
-
-    it.skip("handles getLocally gracefully when window is undefined", () => {
-      // Skipped: Cannot easily mock window in jsdom environment while rendering React components
-      // The actual SSR behavior is tested through the globalThis.window check in the implementation
-    })
-  })
-
   describe("complex data structures", () => {
     it("handles nested objects correctly", () => {
       const complexObject = {
