@@ -3,6 +3,7 @@
 import { Box, ButtonBase, Container, Typography, Stack } from "@mui/material"
 import Link from "next/link"
 import Image from "next/image"
+import { imageKitLoader } from "@/lib/imageKitLoader"
 import { MARKETING_IMAGES } from "@/lib/marketingImages"
 import {
   AGED_PARCHMENT_SX,
@@ -86,7 +87,7 @@ export function CallToAction() {
                   style={{ objectFit: "cover", objectPosition: "center 32%" }}
                   sizes="55vw"
                   loading="eager"
-                  unoptimized
+                  loader={imageKitLoader}
                 />
               </Box>
 
