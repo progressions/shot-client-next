@@ -2,6 +2,7 @@
 
 import { Box, Container, Typography, Grid, Stack } from "@mui/material"
 import Image from "next/image"
+import { imageKitLoader } from "@/lib/imageKitLoader"
 import { MARKETING_IMAGES } from "@/lib/marketingImages"
 import {
   AGED_PARCHMENT_SX,
@@ -131,7 +132,7 @@ export function JunctureShowcase() {
                           }}
                           sizes="(max-width: 900px) 100vw, 25vw"
                           loading="eager"
-                          unoptimized
+                          loader={imageKitLoader}
                         />
 
                         {/* Top-Right Woodblock Era Stamp Badge (matching MA9KDJHHJ60RN) */}
@@ -260,9 +261,9 @@ export function JunctureShowcase() {
                     objectPosition: "center 64%",
                     filter: "brightness(1.85) contrast(1.08) saturate(1.2)",
                   }}
-                  sizes="220px"
+                  sizes="(max-width: 900px) 100vw, 220px"
                   loading="eager"
-                  unoptimized
+                  loader={imageKitLoader}
                 />
               </Box>
 

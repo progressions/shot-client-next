@@ -2,6 +2,7 @@
 
 import { Box, Container, Typography, Stack } from "@mui/material"
 import Image from "next/image"
+import { imageKitLoader } from "@/lib/imageKitLoader"
 import { MARKETING_IMAGES } from "@/lib/marketingImages"
 import {
   AGED_PARCHMENT_SX,
@@ -212,7 +213,7 @@ export function ScreenshotGallery() {
                         }}
                         sizes="(max-width: 900px) 100vw, 48vw"
                         loading="eager"
-                        unoptimized
+                        loader={imageKitLoader}
                       />
                     </Box>
 

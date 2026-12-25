@@ -3,6 +3,7 @@
 import { Box, ButtonBase, Container, Typography, Stack } from "@mui/material"
 import Link from "next/link"
 import Image from "next/image"
+import { imageKitLoader } from "@/lib/imageKitLoader"
 import { MARKETING_IMAGES } from "@/lib/marketingImages"
 import {
   AGED_PARCHMENT_SX,
@@ -368,8 +369,8 @@ export function HeroSection() {
                       objectPosition: "28% 22%",
                     }}
                     priority
-                    quality={92}
-                    unoptimized
+                    loader={imageKitLoader}
+                    sizes="(max-width: 900px) 500px, 880px"
                   />
                 </Box>
 
@@ -409,7 +410,8 @@ export function HeroSection() {
                       objectPosition: "52% 28%",
                     }}
                     priority
-                    unoptimized
+                    loader={imageKitLoader}
+                    sizes="(max-width: 900px) 300px, 510px"
                   />
                 </Box>
 
@@ -449,7 +451,8 @@ export function HeroSection() {
                       objectPosition: "50% 34%",
                     }}
                     priority
-                    unoptimized
+                    loader={imageKitLoader}
+                    sizes="(max-width: 900px) 40vw, 450px"
                   />
                 </Box>
 
