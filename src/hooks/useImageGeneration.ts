@@ -12,7 +12,7 @@
 
 import { useState, useEffect } from "react"
 import type { Entity, CableData } from "@/types"
-import { Subscription } from "@rails/actioncable"
+import type { ChannelSubscription } from "@/lib/client/websocketClient"
 import { FormActions, type FormStateAction } from "@/reducers"
 import { useClient } from "@/contexts"
 import { handleError } from "@/lib"
@@ -81,7 +81,7 @@ export function useImageGeneration({
   const { client } = useClient()
   const [pending, setPending] = useState(false)
   type ChannelSub =
-    | (Subscription & { disconnect?: () => void })
+    | ChannelSubscription
     | { disconnect?: () => void; unsubscribe?: () => void }
   const cleanupSub = (sub: ChannelSub | null) => {
     if (!sub) return

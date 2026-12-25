@@ -115,36 +115,6 @@ export const createMockCookies = (
   remove: jest.fn(),
 })
 
-// Mock ActionCable consumer for testing
-export const createMockActionCableConsumer = () => ({
-  subscriptions: {
-    create: jest.fn((channel: string | object, callbacks: object) => {
-      const subscription = {
-        unsubscribe: jest.fn(),
-        send: jest.fn(),
-        channel: typeof channel === "string" ? channel : channel,
-        callbacks: callbacks,
-      }
-
-      // Store reference for manual triggering in tests
-      ;(subscription as Record<string, unknown>).__triggerCallback = (
-        name: string,
-        data: unknown
-      ) => {
-        if ((callbacks as Record<string, unknown>)[name]) {
-          ;(
-            (callbacks as Record<string, unknown>)[name] as (
-              data: unknown
-            ) => void
-          )(data)
-        }
-      }
-
-      return subscription
-    }),
-  },
-})
-
 interface EnhancedRenderOptions extends Omit<RenderOptions, "wrapper"> {
   // User state options
   initialUser?: User
@@ -157,9 +127,6 @@ interface EnhancedRenderOptions extends Omit<RenderOptions, "wrapper"> {
   // Storage options
   mockLocalStorage?: ReturnType<typeof createMockLocalStorage>
   mockCookies?: ReturnType<typeof createMockCookies>
-
-  // WebSocket options
-  mockConsumer?: ReturnType<typeof createMockActionCableConsumer>
 
   // JWT token for authentication tests
   mockJWT?: string
@@ -181,7 +148,6 @@ const EnhancedTestProviders = ({
   mockClient = createMockClient(),
   mockLocalStorage = createMockLocalStorage(),
   mockCookies: _mockCookies = createMockCookies(),
-  mockConsumer = createMockActionCableConsumer(),
   mockJWT = "test-jwt-token",
   withRealProviders = false,
   skipProviders = [],
@@ -250,7 +216,7 @@ const EnhancedTestProviders = ({
     logout: jest.fn(),
     isGamemaster: initialUser?.gamemaster || false,
     isAdmin: initialUser?.admin || false,
-    subscription: mockConsumer.subscriptions.create("CampaignChannel", {}),
+    subscription: mockClient.consumer().subscriptions.create(),
   }
 
   const _mockToastContextValue = {

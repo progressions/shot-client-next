@@ -63,33 +63,3 @@ export const getDefenseModifiersText = (
   const prefix = effectType ? `${effectType}: ` : "Defense: "
   return modifiers.length > 0 ? `${prefix}${modifiers.join(", ")}` : ""
 }
-
-/**
- * Get defense modifiers as an array (for custom formatting)
- */
-export const getDefenseModifiers = (
-  char: Character,
-  stunt: boolean,
-  defenseChoice?: "none" | "dodge" | "fortune",
-  fortuneDie?: string
-): string[] => {
-  const modifiers: string[] = []
-
-  if (stunt) {
-    modifiers.push("+2 Stunt")
-  }
-
-  if (defenseChoice === "dodge") {
-    modifiers.push("+3 Dodge")
-  } else if (defenseChoice === "fortune") {
-    const fortuneDieValue = parseInt(fortuneDie || "0")
-    modifiers.push(`+${3 + fortuneDieValue} Fortune`)
-  }
-
-  if (char.impairments && char.impairments > 0) {
-    const impairmentText = char.impairments === 1 ? "impairment" : "impairments"
-    modifiers.push(`-${char.impairments} ${impairmentText}`)
-  }
-
-  return modifiers
-}

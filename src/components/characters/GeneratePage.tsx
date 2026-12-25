@@ -23,7 +23,7 @@ import { Editor } from "@/components/editor"
 import { HeroTitle, SaveButton, SaveCancelButtons } from "@/components/ui"
 import { CS } from "@/services"
 import { FormEvent, useState, useEffect } from "react"
-import { Subscription } from "@rails/actioncable"
+import type { ChannelSubscription } from "@/lib/client/websocketClient"
 import { SpeedDial } from "@/components/characters"
 
 type FormStateData = {
@@ -51,7 +51,9 @@ export default function GeneratePage({
   const { description, json, character } = formState.data
 
   const [pending, setPending] = useState(false)
-  const [subscription, setSubscription] = useState<Subscription | null>(null)
+  const [subscription, setSubscription] = useState<ChannelSubscription | null>(
+    null
+  )
 
   useEffect(() => {
     return () => {
@@ -90,7 +92,7 @@ export default function GeneratePage({
           },
         }
       )
-      setSubscription(sub as unknown as Subscription)
+      setSubscription(sub)
     } catch (err) {
       handleError(err)
       setPending(false)

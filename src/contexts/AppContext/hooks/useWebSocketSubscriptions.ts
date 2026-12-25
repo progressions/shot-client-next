@@ -9,7 +9,7 @@
 import { useState, useCallback, useEffect, useRef } from "react"
 import type { Client } from "@/lib"
 import { defaultCampaign, type Campaign, type CampaignCableData } from "@/types"
-import type { Subscription } from "@rails/actioncable"
+import type { ChannelSubscription } from "@/lib/client/websocketClient"
 import {
   isValidNotificationData,
   type EntityUpdateCallback,
@@ -17,7 +17,7 @@ import {
 } from "../types"
 
 interface UseWebSocketSubscriptionsResult {
-  subscription: Subscription | null
+  subscription: ChannelSubscription | null
   campaignData: CampaignCableData | null
   subscribeToEntity: (
     entityType: string,
@@ -64,7 +64,9 @@ export function useWebSocketSubscriptions({
   setCampaign,
   loading = false,
 }: UseWebSocketSubscriptionsProps): UseWebSocketSubscriptionsResult {
-  const [subscription, setSubscription] = useState<Subscription | null>(null)
+  const [subscription, setSubscription] = useState<ChannelSubscription | null>(
+    null
+  )
   const [campaignData, setCampaignData] = useState<CampaignCableData | null>(
     null
   )
@@ -226,7 +228,7 @@ export function useWebSocketSubscriptions({
         },
       }
     )
-    setSubscription(sub as unknown as Subscription)
+    setSubscription(sub)
     return () => {
       sub.unsubscribe()
       setSubscription(null)

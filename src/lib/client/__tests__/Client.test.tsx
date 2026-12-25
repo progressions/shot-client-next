@@ -1,13 +1,11 @@
 import Cookies from "js-cookie"
 import createClient from "../Client"
-import { createConsumer } from "@rails/actioncable"
 
 // Mock dependencies
 jest.mock("js-cookie")
 jest.mock("@/lib/Api")
 jest.mock("@/lib/ApiV2")
 jest.mock("@/lib/queryParams")
-jest.mock("@rails/actioncable")
 jest.mock("@/lib/client/websocketClient")
 
 // Import mocked functions after mocking
@@ -35,9 +33,6 @@ const mockCookies = Cookies as unknown as {
   set: jest.Mock
   remove: jest.Mock
 }
-const mockCreateConsumer = createConsumer as jest.MockedFunction<
-  typeof createConsumer
->
 const mockConsumerFunction = consumer as jest.MockedFunction<typeof consumer>
 
 describe("createClient", () => {
@@ -141,10 +136,7 @@ describe("createClient", () => {
       queryParams as jest.MockedFunction<typeof queryParams>
     ).mockImplementation(params => JSON.stringify(params || ""))
 
-    // Mock createConsumer
-    mockCreateConsumer.mockReturnValue(
-      mockConsumerInstance as unknown as ReturnType<typeof createConsumer>
-    )
+    // Mock consumer
     mockConsumerFunction.mockReturnValue(
       mockConsumerInstance as unknown as ReturnType<typeof consumer>
     )

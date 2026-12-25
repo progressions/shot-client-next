@@ -97,8 +97,7 @@ describe("Audit Hardening Regressions", () => {
     it("shares a single Phoenix channel join across multiple subscribers and only leaves when last disconnects", () => {
       const client = createUnifiedChannelClient(
         "ws://localhost:4002/socket",
-        "jwt-123",
-        "phoenix"
+        "jwt-123"
       )
 
       const receivedA = jest.fn()

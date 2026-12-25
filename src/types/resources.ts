@@ -166,31 +166,6 @@ export function isAiCreditsExhausted(
 }
 
 /**
- * Helper function to determine if Grok API credits are exhausted.
- * LEGACY - kept for backward compatibility. Use isAiCreditsExhausted instead.
- * Relies on the server-computed flag to maintain single source of truth.
- *
- * Only returns true if:
- * 1. Credits are actually exhausted (is_grok_credits_exhausted === true)
- * 2. The campaign is using Grok as the AI provider (ai_provider is null/undefined or "grok")
- *
- * If the user has switched to a different provider (openai, gemini),
- * this returns false since Grok credit exhaustion doesn't affect them.
- */
-export function isGrokCreditsExhausted(
-  campaign: Campaign | null | undefined
-): boolean {
-  if (!campaign) return false
-  if (campaign.is_grok_credits_exhausted !== true) return false
-
-  // If using a non-Grok provider, credit exhaustion doesn't apply
-  const provider = campaign.ai_provider
-  if (provider && provider !== "grok") return false
-
-  return true
-}
-
-/**
  * Helper function to determine if AI generation is enabled for a campaign.
  * Defaults to true if the field is not set (backwards compatibility).
  */

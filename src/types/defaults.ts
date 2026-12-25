@@ -5,11 +5,8 @@ import type {
   Vehicle,
   Fight,
   User,
-  Effect,
   Campaign,
-  CharacterEffect,
   Schtick,
-  Advancement,
   Juncture,
   Site,
   Party,
@@ -17,8 +14,7 @@ import type {
   Adventure,
 } from "./resources"
 import type { VehicleActionValues } from "./types"
-import type { PaginationMeta } from "./responses"
-import type { Toast, Location } from "./ui"
+import type { Toast } from "./ui"
 import type { Swerve } from "./types"
 
 export const defaultFaction: Faction = {
@@ -193,17 +189,6 @@ export const defaultUser: User = {
   gamemaster: false,
 }
 
-export const defaultEffect: Effect = {
-  id: "",
-  name: "",
-  description: "",
-  severity: "error",
-  start_sequence: 1,
-  end_sequence: 2,
-  start_shot: 15,
-  end_shot: 15,
-}
-
 export const defaultToast: Toast = {
   open: false,
   message: "",
@@ -225,16 +210,6 @@ export const defaultCampaign: Campaign = {
   updated_at: "",
 }
 
-export const defaultCharacterEffect: CharacterEffect = {
-  id: "",
-  name: "",
-  description: "",
-  severity: "info",
-  character_id: "",
-  shot_id: "",
-  vehicle_id: "",
-}
-
 export const defaultSchtick: Schtick = {
   entity_class: "Schtick",
   id: "",
@@ -249,10 +224,6 @@ export const defaultSchtick: Schtick = {
   image_url: "",
   created_at: "",
   updated_at: "",
-}
-
-export const defaultAdvancement: Advancement = {
-  description: "",
 }
 
 export const defaultJuncture: Juncture = {
@@ -338,27 +309,6 @@ export const defaultWeapon: Weapon = {
   mook_bonus: 0,
   kachunk: false,
   image_url: "",
-  created_at: "",
-  updated_at: "",
-}
-
-export const defaultPaginationMeta: PaginationMeta = {
-  current_page: 1,
-  next_page: null,
-  prev_page: null,
-  total_pages: 1,
-  total_count: 1,
-}
-
-export const defaultLocation: Location = {
-  id: "",
-  name: "",
-  description: "",
-  color: "",
-  image_url: "",
-  fight_id: "",
-  site_id: "",
-  copied_from_location_id: "",
   created_at: "",
   updated_at: "",
 }
