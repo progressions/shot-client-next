@@ -127,7 +127,7 @@ export default function AboutPage() {
                 Modern Technology
               </Typography>
               <Typography>
-                Built with Next.js 15, Ruby on Rails 8, and real-time WebSocket
+                Built with Next.js 16, Phoenix/Elixir, and real-time WebSocket
                 connections to provide a fast, responsive, and reliable
                 experience for your gaming sessions.
               </Typography>
